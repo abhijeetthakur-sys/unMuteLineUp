@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Talent at Artium avenue switcher (pill, menu, branded transitions between Artium's avenues). -->
+<script>if (/[?&]via=/.test(location.search)) document.documentElement.style.background = '#16120F';</script>
+<script src="https://talent-at-artium.vercel.app/avenues.js" data-avenue="unmute"></script>
 <title>unMute Mumbai — Artium Academy</title>
 <meta name="description" content="The unMute Mumbai lineup, and how to start training with Artium.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,6 +85,11 @@
 
   <div style="border-top: 2px dashed rgba(28,20,16,0.25); margin: 8px 24px 0;"></div>
 
+  <!-- MORE FROM UNMUTE: filled by UM.moreFromUnmute() in site.js -->
+  <div id="more" data-ed="mumbai-2026" style="padding: 32px 24px 8px;"></div>
+
+  <div style="border-top: 2px dashed rgba(28,20,16,0.25); margin: 8px 24px 0;"></div>
+
   <!-- ABOUT -->
   <div id="about" style="padding: 32px 24px 8px;">
     <div style="font-family: 'Anton', sans-serif; font-size: 22px; line-height: 1.25; margin-bottom: 16px; max-width: 320px;">We think learning music should lead to a stage.</div>
@@ -128,10 +136,14 @@
       var img = pic
         ? '<img src="' + U.esc(U.photo(pic, 440, 560).src) + '" alt="' + U.esc(a.name) + '" style="' + base + 'object-fit:cover;object-position:' + (U.photo(pic).op || U.photo(pic).pos + ' 25%') + ';">'
         : '<div role="img" aria-label="' + U.esc(a.name) + ', photo to come" style="' + base + "display:grid;place-items:center;background:rgba(28,20,16,0.08);font-family:'Anton',sans-serif;font-size:30px;color:rgba(28,20,16,0.45);\">" + U.esc(a.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</div>';
-      return '<div style="display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px dashed rgba(28,20,16,0.25);">' + img +
+      // once their show is over and their content is out, the row opens their artist page
+      var live = U.released && U.released(a);
+      var row = 'display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px dashed rgba(28,20,16,0.25);';
+      return (live ? '<a href="' + U.artistURL(a.slug) + '" style="' + row + 'text-decoration:none;color:inherit;">' : '<div style="' + row + '">') + img +
         '<div style="flex-grow:1;"><div style="font-weight:700;font-size:13px;color:var(--pink);margin-bottom:5px;">' + (i < 9 ? '0' : '') + (i + 1) + '</div>' +
         '<div style="font-family:\'Anton\',sans-serif;font-size:21px;line-height:1.12;text-transform:uppercase;">' + U.esc(a.name) + '</div>' +
-        (a.with ? '<div style="font-size:12px;color:rgba(28,20,16,0.55);margin-top:5px;">' + U.esc(a.with) + '</div>' : '') + '</div></div>';
+        (a.with ? '<div style="font-size:12px;color:rgba(28,20,16,0.55);margin-top:5px;">' + U.esc(a.with) + '</div>' : '') +
+        (live ? '<div style="font-size:12px;font-weight:700;color:var(--pink);margin-top:8px;">See their page \u2192</div>' : '') + '</div>' + (live ? '</a>' : '</div>');
     }).join('');
     var sub = document.getElementById('lineup-sub'), ed = U.ed(box.getAttribute('data-ed'));
     // after the show it says how many took the stage, counted from the lineup itself
@@ -141,6 +153,7 @@
       sub.textContent = people.length < all ? 'The first names are in. The rest are coming soon.' : (WORDS[all] || all) + ' performers, one stage.';
     }
   } catch (err) { /* keep the written lineup */ }
+  try { var more = document.getElementById('more'); if (window.UM && UM.moreFromUnmute) UM.moreFromUnmute(more, more.getAttribute('data-ed')); } catch (err) {}
 })();
 </script>
 <script>

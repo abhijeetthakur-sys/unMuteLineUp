@@ -181,14 +181,26 @@
   }
 
   /* ---- header / footer ---- */
+  /* Talent at Artium: the way out to Artium's other avenues. Opens the shared switcher menu
+     (avenues.js, TAA.open()); without it, the link simply goes to the portal.
+     The portal lives at talent-at-artium.vercel.app. */
+  var TAA_PORTAL = 'https://talent-at-artium.vercel.app/';
+  var TAA_ENTRY = '<a class="taa-entry" href="' + TAA_PORTAL + '" data-taa-open aria-haspopup="dialog"><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span>Talent at Artium</a>';
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-taa-open]');
+    if (!a || !window.TAA || !window.TAA.open || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    window.TAA.open();
+  });
+
   function header(active, mode) {
     var home = mode === 'home';
     var links = [['Shows', ROOT + 'index.html#shows', 'shows'], ['Artists', ROOT + 'artists/index.html', 'artists'], ['Watch', ROOT + 'index.html#watch', 'watch'], ['Editions', ROOT + 'index.html#editions', 'editions'], ['The Stage', STAGE, 'stage']];
     var nav = links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] === 'stage' ? ' target="_blank" rel="noopener"' : '') + (l[2] === active ? ' aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     return '<header class="top' + (home ? ' home' : mode === 'dark' ? ' dark' : '') + '"><div class="wrap">' +
       (home ? '<span class="mark mark-slot" aria-hidden="true"></span>' : '<a class="mark" href="' + ROOT + 'index.html" aria-label="unMute home">' + logo('', 'artium unMute') + '</a>') +
-      '<nav aria-label="Main"><span class="navlinks">' + nav + '</span><a class="btn light" href="' + trial('NAV') + '">Book a free class</a></nav>' +
-      '</div><div class="mnav">' + nav + '</div></header>';
+      '<nav aria-label="Main"><span class="navlinks">' + nav + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</span><a class="btn light" href="' + trial('NAV') + '">Book a free class</a></nav>' +
+      '</div><div class="mnav">' + nav + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</div></header>';
   }
   function footer() {
     return '<footer class="foot"><div class="wrap">' +
@@ -267,7 +279,39 @@
     }
   }
 
-  window.UM = { D: D, ROOT: ROOT, esc: esc, logo: logo, ed: ed, artist: artist, artistsOf: artistsOf, released: released, shown: shown, revealed: revealed, upcoming: upcoming, past: past, nextShow: nextShow,
+  /* ---- postcard pages (what the printed QR codes open): "More from unMute", so a scan leads
+     into the rest of the site. Performers from other cities whose content is out, newest city first,
+     at most two per city so the row shows the range. ---- */
+  function moreFromUnmute(el, edId) {
+    if (!el) return;
+    var per = {}, list = [];
+    shown().filter(function (a) { return a.ed !== edId && a.photos && a.photos.length; })
+      .sort(function (x, y) { return dayMs(ed(y.ed).date) - dayMs(ed(x.ed).date); })
+      .forEach(function (a) { per[a.ed] = (per[a.ed] || 0) + 1; if (per[a.ed] <= 2 && list.length < 8) list.push(a); });
+    var tiles = list.map(function (a, i) {
+      var p = photo(a.photos[0], 400, 500), e = ed(a.ed);
+      return '<a href="' + artistURL(a.slug) + '" style="flex:0 0 136px;scroll-snap-align:start;text-decoration:none;color:inherit;">' +
+        '<img src="' + esc(p.src) + '" alt="" loading="lazy" style="display:block;width:136px;height:170px;object-fit:cover;object-position:' + (p.op || p.pos + ' 25%') + ';' +
+        'border:2px solid var(--ink);border-radius:2px;box-shadow:4px 4px 0 ' + (i % 2 ? 'var(--gold)' : 'var(--pink)') + ';transform:rotate(' + (i % 2 ? '2' : '-2') + 'deg);">' +
+        '<div style="font-family:\'Anton\',sans-serif;font-size:15px;line-height:1.15;text-transform:uppercase;margin-top:14px;">' + esc(a.name) + '</div>' +
+        '<div style="font-size:12px;color:rgba(28,20,16,0.55);margin-top:3px;">unMute ' + esc(e.city) + ', ' + year(e) + '</div></a>';
+    }).join('');
+    var row = function (href, label) {
+      return '<a href="' + href + '" style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px dashed rgba(28,20,16,0.25);' +
+        'text-decoration:none;color:inherit;font-weight:700;font-size:15px;">' + label + '<span style="color:var(--pink);">→</span></a>';
+    };
+    el.innerHTML =
+      '<div style="font-family:\'Anton\',sans-serif;font-size:24px;margin-bottom:4px;">More from unMute</div>' +
+      '<div style="font-size:13px;color:rgba(28,20,16,0.6);">Performances from every city so far. Tap anyone to watch them and read their story.</div>' +
+      (tiles ? '<div style="display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:22px 6px 26px;margin:0 -6px;">' + tiles + '</div>' : '') +
+      '<div style="border-top:1px dashed rgba(28,20,16,0.25);">' +
+        row(ROOT + 'index.html#watch', 'Watch the performances') +
+        row(ROOT + 'artists/index.html', 'Meet every unMute artist') +
+        row(ROOT + 'index.html#editions', 'Every city so far') +
+      '</div>';
+  }
+
+  window.UM = { D: D, ROOT: ROOT, esc: esc, logo: logo, ed: ed, artist: artist, artistsOf: artistsOf, released: released, shown: shown, moreFromUnmute: moreFromUnmute, revealed: revealed, upcoming: upcoming, past: past, nextShow: nextShow,
     isPast: isPast, daysTo: daysTo, now: now, reached: reached, dayLabel: dayLabel, ytId: ytId, videoURL: videoURL, feed: feed, isLive: isLive, liveCities: liveCities, postCard: postCard, announce: announce, KIND: KIND, desig: desig, postTitle: postTitle, shortDay: shortDay, dateLong: dateLong, dateMed: dateMed, year: year, parts: parts, MONTHS: MONTHS,
     meter: meter, artistURL: artistURL, editionURL: editionURL, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
 })();

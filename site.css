@@ -172,3 +172,21 @@ h2.d { font-size: clamp(30px, 4.6vw, 58px); }
 .announce .x { position: absolute; top: -10px; right: -6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 body.announcing .nextbar { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .announce { transition: none; } }
+
+/* ---------- arriving from another Artium avenue (avenues.js) ---------- */
+/* the cover's logo lands on the hero logo, so the hero logo is already in place underneath */
+html.taa-arrived .flylogo .unmute-logo { animation: none; opacity: 1; }
+/* phones: keep the next-show bar clear of the avenue pill */
+@media (max-width: 859px) {
+  html.taa-pill .nextbar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
+  html.taa-pill .nextbar:not(.show) { transform: translateY(calc(160% + 62px)); }
+}
+
+/* ---------- Talent at Artium entry in the header (opens the avenue switcher) ---------- */
+.taa-sep { align-self: center; width: 1px; height: 16px; background: currentColor; opacity: .22; flex: none; }
+.taa-entry { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.navlinks .taa-entry, .mnav .taa-entry { opacity: .8; }
+.navlinks .taa-entry:hover, .mnav .taa-entry:hover { opacity: 1; }
+.taa-dots { display: inline-flex; gap: 3px; }
+.taa-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+.taa-dots i:nth-child(1) { background: #E8A33D; } .taa-dots i:nth-child(2) { background: #E00073; } .taa-dots i:nth-child(3) { background: #4C6FFF; }
