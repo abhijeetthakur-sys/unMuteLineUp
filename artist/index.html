@@ -226,6 +226,25 @@
     } else bioEl.classList.remove('clamp');
   });
 
+  /* Artium Originals: if this artist is on a release, link to their page there (read live from the Originals data, so new releases appear on their own) */
+  (function () {
+    var txt = page.querySelector('.about .txt'); if (!txt) return;
+    var sc = document.createElement('script'); sc.async = true; sc.src = 'https://talent-at-artium.vercel.app/originals/releases.js';
+    sc.onload = function () {
+      try {
+        var want = a.name.toLowerCase().trim(), songs = ((window.ORIGINALS || {}).songs || []).filter(function (s) {
+          return [s.lead].concat(s.singers || [], s.music || [], s.lyrics || []).some(function (n) { return n && n.toLowerCase().trim() === want; });
+        });
+        if (!songs.length) return;
+        var slug = a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        var led = songs.filter(function (s) { return (s.lead || '').toLowerCase().trim() === want; });
+        var shown = (led.length ? led : songs).slice(0, 2).map(function (s) { return s.title; }).join(' and ');
+        txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="https://talent-at-artium.vercel.app/originals/#p/' + slug + '" data-avenue-link="originals" data-avenue-deep>Hear ' + esc(first) + ' on Artium Originals: ' + esc(shown) + '</a>');
+      } catch (err) {}
+    };
+    document.head.appendChild(sc);
+  })();
+
   U.wire(page);
   U.nextbar(700);
   U.announce(a);
