@@ -68,6 +68,38 @@
   .watch li small { grid-column: 2; display: block; font-size: 13px; color: var(--soft); }
   .watch .ext { font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
   .watch .ext:hover { color: var(--pink); }
+
+  /* Originals card stacked under the unMute card, and the photo gallery (data from the portal) */
+  .watchset { display: grid; gap: 16px; }
+  .watch.orig .yt i { background: #4C6FFF; }
+  .watch.orig .yt i::after { border-left-color: #fff; }
+  .vpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; align-content: start; }
+  .vtile { display: grid; gap: 8px; text-decoration: none; color: inherit; align-content: start; }
+  .vth { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); }
+  .vth img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+  .vtile:hover .vth img, .vtile:focus-visible .vth img { transform: scale(1.05); }
+  .vplay { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(251,250,248,.94); box-shadow: 0 10px 26px -8px rgba(0,0,0,.55); transition: transform .35s var(--ease); }
+  .vplay::after { content: ""; position: absolute; left: 20px; top: 16px; border-left: 14px solid var(--ink); border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+  .vtile:hover .vplay { transform: scale(1.1); }
+  .vk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  .vk b { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .vt { font-size: 17px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vtile:hover .vt { color: var(--pink); }
+  .agal { padding: clamp(40px, 6vw, 72px) 0; }
+  .agrid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+  .atile { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--ink); cursor: zoom-in; }
+  .atile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: grayscale(1); transition: filter .5s var(--ease), transform .7s var(--ease); }
+  .atile:hover img, .atile:focus-visible img { filter: none; transform: scale(1.05); }
+  .atile span { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; text-align: left; font: 600 12.5px/1.35 var(--font); color: #fff; background: linear-gradient(0deg, rgba(14,10,8,.88), transparent); opacity: 0; transition: opacity .3s; }
+  .atile:hover span, .atile:focus-visible span { opacity: 1; }
+  .alb { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(14,10,8,.94); }
+  .alb[hidden] { display: none; }
+  .alb figure { margin: 0; max-width: min(92vw, 1100px); display: grid; gap: 14px; justify-items: center; }
+  .alb img { max-width: 100%; max-height: 76vh; border-radius: 4px; }
+  .alb p { margin: 0; max-width: 60ch; text-align: center; font-size: 15px; color: rgba(255,255,255,.85); }
+  .alb .x, .alb .n { position: absolute; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 26px; cursor: pointer; }
+  .alb .x { top: 18px; right: 18px; } .alb .n { right: 18px; top: 50%; transform: translateY(-50%); }
+  @media (max-width: 620px) { .agrid { grid-template-columns: repeat(3, 1fr); gap: 6px; } .atile span { display: none; } }
   .watch .ext svg { width: 12px; height: 12px; }
   .watch.empty .r { display: none; }
   .watch.empty { grid-template-columns: 1fr; }
@@ -226,23 +258,74 @@
     } else bioEl.classList.remove('clamp');
   });
 
-  /* Artium Originals: if this artist is on a release, link to their page there (read live from the Originals data, so new releases appear on their own) */
+  /* Artium Originals, read live from the portal so new releases and photos appear on their own:
+     a link to their page there, an Originals YouTube card beside the unMute one, and their photo gallery */
   (function () {
-    var txt = page.querySelector('.about .txt'); if (!txt) return;
-    var sc = document.createElement('script'); sc.async = true; sc.src = 'https://talent-at-artium.vercel.app/originals/releases.js';
-    sc.onload = function () {
-      try {
-        var want = a.name.toLowerCase().trim(), songs = ((window.ORIGINALS || {}).songs || []).filter(function (s) {
-          return [s.lead].concat(s.singers || [], s.music || [], s.lyrics || []).some(function (n) { return n && n.toLowerCase().trim() === want; });
+    var PORTAL = 'https://talent-at-artium.vercel.app/';
+    var slug = a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), want = a.name.toLowerCase().trim();
+    function load(src, cb) { var sc = document.createElement('script'); sc.async = true; sc.src = PORTAL + src; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+    var pending = 2, done = function () { if (--pending) return; try { render(); } catch (err) {} };
+    load('originals/releases.js', done); load('originals/people.js', done);
+    function render() {
+      var songs = ((window.ORIGINALS || {}).songs || []).filter(function (s) { return [s.lead].concat(s.singers || [], s.music || [], s.lyrics || []).some(function (n) { return n && n.toLowerCase().trim() === want; }); });
+      var led = songs.filter(function (s) { return (s.lead || '').toLowerCase().trim() === want; }), mine = led.length ? led : songs;
+      var profileUrl = PORTAL + 'originals/#p/' + slug;
+      // 1. the link in the About panel
+      var txt = page.querySelector('.about .txt');
+      if (txt && mine.length) txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="' + profileUrl + '" data-avenue-link="originals" data-avenue-deep>Hear ' + esc(first) + ' on Artium Originals: ' + esc(mine.slice(0, 2).map(function (s) { return s.title; }).join(' and ')) + '</a>');
+      // 2. YouTube tiles side by side: their unMute performance and their Originals release (compact: thumbnail, label, one-line title)
+      var vids = mine.filter(function (s) { return s.yt; }).slice(0, 2), w1 = page.querySelector('.event .watch');
+      if (vids.length && w1) {
+        if (a.video) {
+          var tile = function (id, kicker, title, color) {
+            return '<a class="vtile" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(title) + ' on YouTube">' +
+              '<span class="vth"><img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="" loading="lazy"><i class="vplay"></i></span>' +
+              '<span class="vk"><b style="background:' + color + '"></b>' + esc(kicker) + '</span><span class="vt">' + esc(title) + '</span></a>';
+          };
+          var um = (a.vids || [{ id: a.video, song: song }]).slice(0, 2).map(function (v) { return tile(v.id, 'unMute ' + e.city, v.song || song || 'Live', '#E00073'); });
+          var og = vids.map(function (s) { return tile(s.yt, 'Artium Originals', s.title, '#4C6FFF'); });
+          var pair = document.createElement('div'); pair.className = 'vpair'; pair.innerHTML = um.concat(og).join('');
+          w1.parentNode.replaceChild(pair, w1);
+        } else {
+          // no unMute video yet: keep their setlist card and put the Originals video under it
+          var v0 = vids[0], yurl = 'https://www.youtube.com/watch?v=' + v0.yt;
+          var card = document.createElement('div'); card.className = 'watch orig';
+          card.innerHTML = '<div class="l"><span class="yt"><i></i>YouTube, Artium Originals</span><a class="th" href="' + yurl + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(v0.title) + ' on YouTube"><img src="https://i.ytimg.com/vi/' + v0.yt + '/maxresdefault.jpg" alt="" loading="lazy"></a><a class="btn" href="' + yurl + '" target="_blank" rel="noopener"><span class="tri"></span>Play</a></div>' +
+            '<div class="r"><ol>' + vids.map(function (s) { return '<li><a class="song" href="https://www.youtube.com/watch?v=' + s.yt + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></li>'; }).join('') + '</ol>' +
+            '<a class="ext" href="' + profileUrl + '" data-avenue-link="originals" data-avenue-deep>' + esc(first) + ' on Artium Originals ' + ext + '</a></div>';
+          var set = document.createElement('div'); set.className = 'watchset'; w1.parentNode.insertBefore(set, w1); set.appendChild(w1); set.appendChild(card);
+        }
+      }
+      // 3. their photo gallery (same data as their Originals page)
+      var d = ((window.ORIGINALS_PEOPLE || {})[slug]) || {}, seen = {}, pics = [];
+      function add(img, cap) { if (img && !seen[img] && img !== d.hero) { seen[img] = 1; pics.push({ src: PORTAL + img, cap: cap || '' }); } }
+      (d.gallery || []).forEach(function (x) { add(x.img, x.caption); });
+      (d.journey || []).forEach(function (x) { add(x.img, x.caption); });
+      ((d.studio || {}).photos || []).forEach(function (x) { add(x, ''); });
+      (d.extra || []).forEach(function (x) { add(x.img, x.caption); });
+      var about = page.querySelector('.about');
+      if (pics.length && about) {
+        var sec = document.createElement('section'); sec.className = 'agal'; sec.setAttribute('aria-labelledby', 'agal-h');
+        sec.innerHTML = '<div class="wrap"><h2 class="d" id="agal-h">Photos</h2><div class="agrid">' + pics.map(function (x, i) {
+          return '<button type="button" class="atile" data-i="' + i + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '"><img src="' + esc(x.src) + '" alt="" loading="lazy">' + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
+        }).join('') + '</div></div>';
+        about.insertAdjacentElement('afterend', sec);
+        var lb, at = 0;
+        function show() { var it = pics[at]; lb.querySelector('img').src = it.src; lb.querySelector('p').textContent = it.cap; lb.querySelector('p').hidden = !it.cap; lb.querySelector('.n').hidden = pics.length < 2; }
+        function close() { lb.hidden = true; document.removeEventListener('keydown', key); }
+        function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') { at = (at + 1) % pics.length; show(); } else if (e.key === 'ArrowLeft') { at = (at - 1 + pics.length) % pics.length; show(); } }
+        sec.addEventListener('click', function (e) {
+          var t = e.target.closest('.atile'); if (!t) return;
+          if (!lb) {
+            lb = document.createElement('div'); lb.className = 'alb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.hidden = true;
+            lb.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><figure><img alt=""><p></p></figure><button type="button" class="n" aria-label="Next photo">&rsaquo;</button>';
+            document.body.appendChild(lb);
+            lb.addEventListener('click', function (ev) { if (ev.target.closest('.n')) { at = (at + 1) % pics.length; show(); } else if (!ev.target.closest('img')) close(); });
+          }
+          at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
         });
-        if (!songs.length) return;
-        var slug = a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-        var led = songs.filter(function (s) { return (s.lead || '').toLowerCase().trim() === want; });
-        var shown = (led.length ? led : songs).slice(0, 2).map(function (s) { return s.title; }).join(' and ');
-        txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="https://talent-at-artium.vercel.app/originals/#p/' + slug + '" data-avenue-link="originals" data-avenue-deep>Hear ' + esc(first) + ' on Artium Originals: ' + esc(shown) + '</a>');
-      } catch (err) {}
-    };
-    document.head.appendChild(sc);
+      }
+    }
   })();
 
   U.wire(page);
