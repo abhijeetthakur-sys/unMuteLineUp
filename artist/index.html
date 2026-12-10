@@ -258,6 +258,20 @@
     } else bioEl.classList.remove('clamp');
   });
 
+  /* ATDP, read live from the portal: if this artist is an ATDP student, say so and link to the programme */
+  (function () {
+    var PORTAL = 'https://talent-at-artium.vercel.app/', want = a.name.toLowerCase().trim();
+    var sc = document.createElement('script'); sc.async = true; sc.src = PORTAL + 'atdp/students.js';
+    sc.onload = function () {
+      try {
+        var yes = ((window.ATDP || {}).people || []).some(function (p) { return p.name.toLowerCase().trim() === want; });
+        var txt = page.querySelector('.about .txt');
+        if (yes && txt) txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="' + PORTAL + 'atdp/" data-avenue-link="atdp">' + esc(first) + ' is in ATDP, Artium’s invitation-only programme</a>');
+      } catch (err) {}
+    };
+    document.head.appendChild(sc);
+  })();
+
   /* Artium Originals, read live from the portal so new releases and photos appear on their own:
      a link to their page there, an Originals YouTube card beside the unMute one, and their photo gallery */
   (function () {
