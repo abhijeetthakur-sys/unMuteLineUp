@@ -270,6 +270,16 @@
       } catch (err) {}
     };
     document.head.appendChild(sc);
+    /* ATDP mentors: if this artist is one of the programme's mentors, link to their card */
+    var mp = document.createElement('script'); mp.async = true; mp.src = PORTAL + 'atdp/programme.js';
+    mp.onload = function () {
+      try {
+        var m = ((window.ATDP_PROGRAMME || {}).mentors || []).filter(function (x) { return x.name.toLowerCase().trim() === want; })[0];
+        var txt = page.querySelector('.about .txt');
+        if (m && txt) txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="' + PORTAL + 'atdp/#mentor-' + m.id + '" data-avenue-link="atdp">' + esc(first) + ' mentors in ATDP, Artium’s invitation-only programme</a>');
+      } catch (err) {}
+    };
+    document.head.appendChild(mp);
   })();
 
   /* Artium Originals, read live from the portal so new releases and photos appear on their own:
