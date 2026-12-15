@@ -49,10 +49,10 @@ window.UNMUTE = {
       note: 'Seven performers at Ameyaa Social. Carnatic classical, and Hindi and Telugu film songs, from learners and teachers.' },
     { id: 'london-2026', n: 5, city: 'London', date: '2026-07-25', venue: 'CoLabs, OPEN Southall',
       note: 'The first edition outside India, held at CoLabs in Southall.' },
-    { id: 'mumbai-2026', n: 6, city: 'Mumbai', date: '2026-12-16', venue: '', count: 8,
+    { id: 'mumbai-2026', n: 6, city: 'Mumbai', date: '2026-12-16', venue: '', count: 9,
       page: 'mumbai/dec-2026/', postcard: 'cl:v1794481164/unMute_Postcard_Mumbai_hl37xm.png',
       postcardCrop: 'c_crop,x_44,y_42,w_1652,h_1150',
-      note: 'Eight performers.' },
+      note: 'Nine performers.' },
     { id: 'kolkata-2027', n: 7, city: 'Kolkata', date: '2027-01-22', venue: '', count: 10,
       page: 'kolkata/jan-2027/', postcard: 'cl:v1794481163/unMute_Postcard_Kolkata-2_llrej4.png',
       postcardCrop: 'c_crop,x_40,y_40,w_1666,h_1158',
@@ -169,14 +169,15 @@ window.UNMUTE = {
     { slug: 'rajat-nigam', name: 'Rajat Nigam', ed: 'london-2026', line: 'Artium learner' },
 
     // Mumbai, December 2026 (7 of 11 so far)
-    { slug: 'ian-daniel', name: 'Ian Daniel', ed: 'mumbai-2026' },
+    { slug: 'radnyee-marotkar', name: 'Radnyee Marotkar', ed: 'mumbai-2026' },
+    { slug: 'anvita-mohod', name: 'Anvita Mohod', ed: 'mumbai-2026' },
     { slug: 'anay-pratapwar', name: 'Anay Pratapwar', ed: 'mumbai-2026' },
+    { slug: 'sarah-shinde', name: 'Sarah Shinde', ed: 'mumbai-2026' },
+    { slug: 'rachel-dohling', name: 'Rachel Dohling', ed: 'mumbai-2026' },
     { slug: 'apeksha-panchal', name: 'Apeksha Panchal', ed: 'mumbai-2026' },
     { slug: 'aadya-mohanty', name: 'Aadya Mohanty', ed: 'mumbai-2026' },
-    { slug: 'sarah-shinde', name: 'Sarah Shinde', ed: 'mumbai-2026' },
-    { slug: 'anvita-mohod', name: 'Anvita Mohod', ed: 'mumbai-2026' },
+    { slug: 'ian-daniel', name: 'Ian Daniel', ed: 'mumbai-2026' },
     { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', ed: 'mumbai-2026' },
-    { slug: 'radnyee-marotkar', name: 'Radnyee Marotkar', ed: 'mumbai-2026' },
 
 
     /* ---- Kolkata, 22 Jan 2027 (source: Kolkata lineup page) ---- */
@@ -288,7 +289,8 @@ window.UNMUTE.artists.forEach(function (a) {
   "sarah-shinde": "img/mumbai-2026/sarah-shinde-lineup.jpg",
   "anvita-mohod": "img/mumbai-2026/anvita-mohod-lineup.jpg",
   "kaustubh-bagchi": "img/mumbai-2026/kaustubh-bagchi-lineup.jpg",
-  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-lineup.jpg"
+  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-lineup.jpg",
+  "rachel-dohling": "img/mumbai-2026/rachel-dohling-lineup.jpg"
  },
  "hero": {
   "bhavya-tumuluru": "img/hyderabad-2026/bhavya-tumuluru-hero.jpg",
