@@ -64,6 +64,8 @@
      T is the clock of the motion version, in seconds; null draws the still (every element in its final place).
      The looks ask at(start, duration) how far an element has come in, so the last frame of a video is the still. */
   var T = null, DUR = 8, FPS = 30;
+  // CLIP: a <video> of the performance (clips/<youtube-id>.mp4) to play in the song card's square; set only while a motion frame is drawn
+  var CLIP = null;
   function ease(p) { return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 4); }
   function at(start, dur) { return T == null ? 1 : ease((T - start) / dur); }
   // draw fn() faded and risen in from dy below (and grown from scale s0 about cx, cy); returns what fn returns
@@ -331,7 +333,12 @@
       inn(ctx, .15, 1.2, 60, function () {
         ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = story ? 90 : 60; ctx.shadowOffsetY = story ? 36 : 24;
         rrect(ctx, px, py, size, size, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
-        if (ph) { ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip(); photoZ(ctx, ph, px, py, size, size, .4, bw, drift(1.1)); ctx.restore(); }
+        if (CLIP && CLIP.readyState >= 2) {   // the performance itself, in the square
+          ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip();
+          if (bw && CAN_FILTER) ctx.filter = 'grayscale(1)';
+          var vw = CLIP.videoWidth, vh = CLIP.videoHeight, vs = Math.min(vw, vh);
+          ctx.drawImage(CLIP, (vw - vs) / 2, (vh - vs) / 2, vs, vs, px, py, size, size); ctx.restore();
+        } else if (ph) { ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip(); photoZ(ctx, ph, px, py, size, size, .4, bw, drift(1.1)); ctx.restore(); }
       }, .94, px + size / 2, py + size / 2);
       if (o.play) {
         var pc = [px + size / 2, py + size / 2], pr = size * .11;
@@ -565,7 +572,7 @@
     return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'vendor/mp4-muxer.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function encodeVideo(paint, W, H, onProg, cancelled) {
+  function encodeVideo(paint, W, H, onProg, cancelled, before) {
     var codecs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'], cfg = null;
     function pick(i) {
       if (i >= codecs.length) return Promise.reject(new Error('This browser cannot make H.264 video'));
@@ -582,15 +589,37 @@
         if (cancelled()) { try { enc.close(); } catch (e) {} return null; }
         if (err) throw err;
         if (i >= N) return enc.flush().then(function () { enc.close(); if (err) throw err; muxer.finalize(); return new Blob([muxer.target.buffer], { type: 'video/mp4' }); });
-        // the last frame lands exactly on the still
-        var keep = T; T = i === N - 1 ? null : i / FPS; paint(x, W, H); T = keep;
-        var f = new VideoFrame(cnv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-        enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
-        i++;
-        var go = function () { return enc.encodeQueueSize > 6 ? wait(4).then(go) : null; };
-        return Promise.resolve(go()).then(function () { if (i % 6 === 0) { onProg(i / N); return wait(0).then(step); } return step(); });
+        return Promise.resolve(before ? before(i / FPS) : null).then(function () {
+          if (cancelled()) return null;
+          // the last frame lands exactly on the still
+          var keep = T; T = i === N - 1 ? null : i / FPS; paint(x, W, H); T = keep;
+          var f = new VideoFrame(cnv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+          enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+          i++;
+          var go = function () { return enc.encodeQueueSize > 6 ? wait(4).then(go) : null; };
+          return Promise.resolve(go()).then(function () { if (i % 6 === 0) { onProg(i / N); return wait(0).then(step); } return step(); });
+        });
       }
       return step();
+    });
+  }
+
+  function clipEl(src) {
+    var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    v.src = src; return v;
+  }
+  function loaded(v) {
+    return new Promise(function (res, rej) {
+      if (v.readyState >= 2) return res(v);
+      v.addEventListener('loadeddata', function () { res(v); }, { once: true });
+      v.addEventListener('error', function () { rej(new Error('no clip')); }, { once: true });
+    });
+  }
+  function seekTo(v, t) {
+    return new Promise(function (res) {
+      if (Math.abs(v.currentTime - t) < .001 && v.readyState >= 2) return res();
+      var done = function () { v.removeEventListener('seeked', done); clearTimeout(k); res(); }, k = setTimeout(done, 2000);
+      v.addEventListener('seeked', done); v.currentTime = Math.min(t, (v.duration || 99) - .05);
     });
   }
 
@@ -656,19 +685,36 @@
         sp.textContent = a === 'share' ? (mv ? 'Share video' : 'Share') : touch ? (mv ? 'Save video' : 'Save image') : (mv ? 'Download video' : 'Download');
       });
     }
-    function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    // the performance clip (unMute song cards): one element plays in the preview, another is stepped frame by frame for the MP4
+    var clipOK = !!o.clip && CAN_MOTION, pvClip = clipOK ? clipEl(o.clip) : null, encClip = null;
+    if (pvClip) { pvClip.loop = true; pvClip.addEventListener('error', function () { clipOK = false; }); }
+    function useClip() { return clipOK && state.look === 'cover'; }
+    function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; if (pvClip) pvClip.pause(); }
     function startPreview() {
-      var t0 = performance.now(), last = 0, s = SIZE[state.fmt];
+      var t0 = performance.now(), last = 0, s = SIZE[state.fmt], cl = useClip() ? pvClip : null;
+      if (cl) { try { cl.currentTime = 0; } catch (e) {} var pp = cl.play(); if (pp && pp.catch) pp.catch(function () {}); }
       (function tick(now) {
         if (!el.isConnected) return;
-        if (now - last > 30) { last = now; var keep = T; T = Math.min(DUR, ((now - t0) / 1000) % (DUR + 1.2)); paint(ctx, s[0], s[1]); T = keep; }
+        if (now - last > 30) {
+          last = now; var keep = T, tt = ((now - t0) / 1000) % (DUR + 1.2);
+          if (cl && tt < .05 && cl.currentTime > 1) cl.currentTime = 0;
+          T = Math.min(DUR, tt); CLIP = cl; paint(ctx, s[0], s[1]); CLIP = null; T = keep;
+        }
         raf = requestAnimationFrame(tick);
       })(t0);
     }
     function makeVideo() {
       var my = ++job, s = SIZE[state.fmt];
       labels('Making the video\u2026');
-      encodeVideo(paint, s[0], s[1], function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; })
+      var withClip = useClip();
+      if (withClip && !encClip) encClip = clipEl(o.clip);
+      (withClip ? loaded(encClip).then(function () { return true; }, function () { clipOK = false; return false; }) : Promise.resolve(false))
+        .then(function (on) {
+          if (my !== job) return null;
+          return encodeVideo(function (c, W, H) { CLIP = on ? encClip : null; paint(c, W, H); CLIP = null; }, s[0], s[1],
+            function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; },
+            on ? function (t) { return seekTo(encClip, t); } : null);
+        })
         .then(function (blob) {
           if (!blob || my !== job) return;
           file = new File([blob], (o.file || 'unmute') + '-' + state.fmt + '.mp4', { type: 'video/mp4' });
