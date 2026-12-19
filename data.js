@@ -401,7 +401,16 @@ window.UNMUTE.artists.forEach(function (a) {
   "pt-gayathri": "img/hyderabad-2026/pt-gayathri-about.jpg",
   "alyna-shaikh": "img/hyderabad-2026/alyna-shaikh-about.jpg",
   "thanika-varunkumar": "img/london-2026/thanika-varunkumar-about.jpg",
-  "preksha-mathur": "img/london-2026/preksha-mathur-about.jpg"
+  "preksha-mathur": "img/london-2026/preksha-mathur-about.jpg",
+  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-about.jpg",
+  "anvita-mohod": "img/mumbai-2026/anvita-mohod-about.jpg",
+  "anay-pratapwar": "img/mumbai-2026/anay-pratapwar-about.jpg",
+  "sarah-shinde": "img/mumbai-2026/sarah-shinde-about.jpg",
+  "rachel-dohling": "img/mumbai-2026/rachel-dohling-about.jpg",
+  "apeksha-panchal": "img/mumbai-2026/apeksha-panchal-about.jpg",
+  "aadya-mohanty": "img/mumbai-2026/aadya-mohanty-about.jpg",
+  "ian-daniel": "img/mumbai-2026/ian-daniel-about.jpg",
+  "kaustubh-bagchi": "img/mumbai-2026/kaustubh-bagchi-about.jpg"
  },
  "aboutTall": {
   "pt-gayathri": "img/hyderabad-2026/pt-gayathri-about-tall.jpg"
@@ -1138,6 +1147,42 @@ window.UNMUTE.artists.forEach(function (a) {
   "yt:zfrRiUW48uY:0": [
    0.311,
    0.226
+  ],
+  "img/mumbai-2026/radnyee-marotkar-about.jpg": [
+   0.499,
+   0.266
+  ],
+  "img/mumbai-2026/anvita-mohod-about.jpg": [
+   0.361,
+   0.292
+  ],
+  "img/mumbai-2026/anay-pratapwar-about.jpg": [
+   0.346,
+   0.282
+  ],
+  "img/mumbai-2026/sarah-shinde-about.jpg": [
+   0.501,
+   0.297
+  ],
+  "img/mumbai-2026/rachel-dohling-about.jpg": [
+   0.5,
+   0.312
+  ],
+  "img/mumbai-2026/apeksha-panchal-about.jpg": [
+   0.66,
+   0.302
+  ],
+  "img/mumbai-2026/aadya-mohanty-about.jpg": [
+   0.517,
+   0.049
+  ],
+  "img/mumbai-2026/ian-daniel-about.jpg": [
+   0.497,
+   0.369
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-about.jpg": [
+   0.501,
+   0.293
   ]
  }
 });
