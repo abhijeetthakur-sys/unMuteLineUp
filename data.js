@@ -317,8 +317,7 @@ window.UNMUTE.artists.forEach(function (a) {
   "apeksha-panchal": [
    "img/mumbai-2026/apeksha-panchal-1.jpg",
    "img/mumbai-2026/apeksha-panchal-2.jpg",
-   "img/mumbai-2026/apeksha-panchal-3.jpg",
-   "img/mumbai-2026/apeksha-panchal-4.jpg"
+   "img/mumbai-2026/apeksha-panchal-3.jpg"
   ],
   "aadya-mohanty": [
    "img/mumbai-2026/aadya-mohanty-1.jpg",
@@ -581,8 +580,8 @@ window.UNMUTE.artists.forEach(function (a) {
    0.234
   ],
   "img/hyderabad-2026/chinmayee-madha-hero.jpg": [
-   0.48,
-   0.25
+   0.498,
+   0.22
   ],
   "img/hyderabad-2026/inaya-sharma-hero.jpg": [
    0.473,
@@ -765,12 +764,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.25
   ],
   "img/mumbai-2026/aadya-mohanty-3.jpg": [
-   0.501,
-   0.225
+   0.499,
+   0.256
   ],
   "img/mumbai-2026/aadya-mohanty-4.jpg": [
-   0.499,
-   0.234
+   0.5,
+   0.259
   ],
   "img/mumbai-2026/aadya-mohanty-about.jpg": [
    0.517,
@@ -793,12 +792,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.329
   ],
   "img/mumbai-2026/anay-pratapwar-3.jpg": [
-   0.499,
-   0.224
+   0.431,
+   0.255
   ],
   "img/mumbai-2026/anay-pratapwar-4.jpg": [
-   0.501,
-   0.154
+   0.506,
+   0.26
   ],
   "img/mumbai-2026/anay-pratapwar-about.jpg": [
    0.346,
@@ -821,12 +820,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.184
   ],
   "img/mumbai-2026/anvita-mohod-3.jpg": [
-   0.502,
-   0.228
+   0.499,
+   0.258
   ],
   "img/mumbai-2026/anvita-mohod-4.jpg": [
-   0.495,
-   0.229
+   0.555,
+   0.253
   ],
   "img/mumbai-2026/anvita-mohod-about.jpg": [
    0.361,
@@ -850,7 +849,7 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/mumbai-2026/apeksha-panchal-3.jpg": [
    0.499,
-   0.232
+   0.241
   ],
   "img/mumbai-2026/apeksha-panchal-4.jpg": [
    0.501,
@@ -881,12 +880,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.167
   ],
   "img/mumbai-2026/ian-daniel-3.jpg": [
-   0.497,
-   0.222
+   0.498,
+   0.262
   ],
   "img/mumbai-2026/ian-daniel-4.jpg": [
-   0.499,
-   0.224
+   0.498,
+   0.185
   ],
   "img/mumbai-2026/ian-daniel-about.jpg": [
    0.497,
@@ -909,12 +908,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.195
   ],
   "img/mumbai-2026/kaustubh-bagchi-3.jpg": [
-   0.395,
-   0.235
+   0.499,
+   0.274
   ],
   "img/mumbai-2026/kaustubh-bagchi-4.jpg": [
-   0.501,
-   0.236
+   0.546,
+   0.255
   ],
   "img/mumbai-2026/kaustubh-bagchi-about.jpg": [
    0.501,
@@ -937,12 +936,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.224
   ],
   "img/mumbai-2026/rachel-dohling-3.jpg": [
-   0.505,
-   0.226
+   0.502,
+   0.295
   ],
   "img/mumbai-2026/rachel-dohling-4.jpg": [
-   0.5,
-   0.226
+   0.503,
+   0.301
   ],
   "img/mumbai-2026/rachel-dohling-about.jpg": [
    0.5,
@@ -965,12 +964,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.283
   ],
   "img/mumbai-2026/radnyee-marotkar-3.jpg": [
-   0.502,
-   0.141
+   0.5,
+   0.264
   ],
   "img/mumbai-2026/radnyee-marotkar-4.jpg": [
-   0.467,
-   0.237
+   0.548,
+   0.196
   ],
   "img/mumbai-2026/radnyee-marotkar-about.jpg": [
    0.499,
@@ -993,12 +992,12 @@ window.UNMUTE.artists.forEach(function (a) {
    0.237
   ],
   "img/mumbai-2026/sarah-shinde-3.jpg": [
-   0.499,
-   0.24
+   0.443,
+   0.251
   ],
   "img/mumbai-2026/sarah-shinde-4.jpg": [
-   0.357,
-   0.25
+   0.497,
+   0.256
   ],
   "img/mumbai-2026/sarah-shinde-about.jpg": [
    0.501,
