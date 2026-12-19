@@ -115,6 +115,7 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
   function visible(q) {
     var rc = roleCode();
     if (q.who !== 'LTM' && (!rc || q.who.indexOf(rc) < 0)) return false;
+    if (q.p && q.p.always && parentMode()) return true;
     if (q.show) {
       var v = q.show[0] === 'photos' ? (photos.length ? ['x'] : []) : [].concat(A[q.show[0]] || []);
       if (q.show[1][0] === '*') return v.length > 0;
@@ -122,9 +123,31 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
     }
     return true;
   }
-  function pageItems(i) { return PAGES[i].items.filter(visible); }
+  /* ---- a parent or guardian filling it in with a young performer: the same questions, reworded ---- */
+  function parentMode() { return roleCode() === 'L' && /parent/i.test(A.filler || ''); }
+  function first() { return String(A.caption_name || A.name || '').trim().split(/\s+/)[0]; }
+  function fill(t) {
+    var f = first();
+    t = t.replace(/\{first\}'s/g, f ? f + "'s" : "your child's").replace(/\{first\}/g, f || 'your child');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function L(q) {   // the question as this person should read it
+    if (!q.p || !parentMode()) return q;
+    var o = {}; for (var k in q) o[k] = q[k];
+    if (q.p.q) o.q = fill(q.p.q);
+    if (q.p.help != null) o.help = fill(q.p.help);
+    if (q.p.opts) o.opts = q.p.opts.map(fill);
+    return o;
+  }
+  function secTitle(p) { return parentMode() && p.ptitle ? fill(p.ptitle) : p.title; }
+  function secHelp(p) { return parentMode() && p.phelp ? fill(p.phelp) : p.help; }
+  function pageItems(i) { return PAGES[i].items.filter(visible).map(L); }
   function steps() { var s = []; PAGES.forEach(function (p, i) { if (i === 0 || pageItems(i).length) s.push(i); }); return s; }
-  function empty(q) { var v = q.t === 'photos' ? photos : A[q.id]; return v == null || (Array.isArray(v) ? !v.length : !String(v).trim()); }
+  function empty(q) {
+    var v = q.t === 'photos' ? photos : A[q.id];
+    if ((q.t === 'choice' || q.t === 'check') && q.opts) v = [].concat(v || []).filter(function (x) { return q.opts.indexOf(x) > -1; });   // ticks from the other wording don't count
+    return v == null || (Array.isArray(v) ? !v.length : !String(v).trim());
+  }
 
   /* ---- one question ---- */
   function field(q) {
@@ -152,7 +175,7 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
     document.getElementById('prog').style.width = step < 0 ? '0' : step >= PAGES.length ? '100%' : Math.round(pos / s.length * 100) + '%';
     nav.hidden = step < 0 || step === 'done';
     document.getElementById('back').hidden = step < 0;
-    document.getElementById('next').textContent = step >= PAGES.length ? 'Send my answers' : pos === s.length - 1 ? 'Review' : 'Next';
+    document.getElementById('next').textContent = step >= PAGES.length ? (parentMode() ? 'Send the answers' : 'Send my answers') : pos === s.length - 1 ? 'Review' : 'Next';
   }
 
   function intro() {
@@ -172,7 +195,8 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
   function show(i) {
     step = i;
     var p = PAGES[i];
-    app.innerHTML = '<h2 class="d">' + esc(p.title) + '</h2>' + (p.help ? '<p class="sechelp">' + esc(p.help) + '</p>' : '') +
+    var h = secHelp(p);
+    app.innerHTML = '<h2 class="d">' + esc(secTitle(p)) + '</h2>' + (h ? '<p class="sechelp" id="sechelp">' + esc(h) + '</p>' : '<p class="sechelp" id="sechelp" hidden></p>') +
       '<div id="qs">' + pageItems(i).map(field).join('') + '</div>';
     wire();
     chrome();
@@ -183,13 +207,16 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
   function refresh() {
     var keep = document.activeElement && document.activeElement.id;
     document.getElementById('qs').innerHTML = pageItems(step).map(field).join('');
+    var p = PAGES[step], h = secHelp(p), sh = document.getElementById('sechelp');
+    app.querySelector('h2.d').textContent = secTitle(p);
+    if (sh) { sh.textContent = h || ''; sh.hidden = !h; }
     wire(); chrome();
     if (keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
 
   function wire() {
     app.querySelectorAll('.fq').forEach(function (box) {
-      var qid = box.getAttribute('data-q'), q = find(qid);
+      var qid = box.getAttribute('data-q'), q = L(find(qid));
       box.addEventListener('input', function () { read(q, box); box.classList.remove('bad'); var er = box.querySelector('.err'); if (er) er.remove(); });
       box.addEventListener('change', function () { read(q, box); if (q.t === 'choice' || q.t === 'check' || q.t === 'list') refresh(); });
     });
@@ -269,13 +296,13 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
     var v = A[q.id]; return Array.isArray(v) ? v.join('\n') : (v || '');
   }
   function readable() {
-    return steps().map(function (i) { return { section: PAGES[i].title, items: pageItems(i).map(function (q) { return { id: q.id, q: q.q, a: answerText(q) }; }) }; });
+    return steps().map(function (i) { return { idx: i, section: secTitle(PAGES[i]), items: pageItems(i).map(function (q) { return { id: q.id, q: q.q, a: answerText(q) }; }) }; });
   }
   function review() {
     step = PAGES.length;
-    app.innerHTML = '<h2 class="d">Check your answers</h2><p class="sechelp">Make any changes, then send.</p>' +
+    app.innerHTML = '<h2 class="d">Check ' + (parentMode() ? 'the' : 'your') + ' answers</h2><p class="sechelp">Make any changes, then send.</p>' +
       readable().map(function (s) {
-        var idx = PAGES.map(function (p) { return p.title; }).indexOf(s.section);
+        var idx = s.idx;
         return '<section class="rv"><div class="rv-h"><h3>' + esc(s.section) + '</h3><button type="button" data-p="' + idx + '">Edit</button></div><dl>' +
           s.items.map(function (x) { return '<dt>' + esc(x.q) + '</dt><dd' + (x.a ? '' : ' class="none"') + '>' + (x.a ? esc(x.a) : 'Not answered') + '</dd>'; }).join('') + '</dl></section>';
       }).join('');
@@ -308,7 +335,8 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5e
   function done() {
     try { localStorage.removeItem(KEY); } catch (e) {}
     step = 'done';
-    app.innerHTML = '<div class="intro done"><h1 class="d">Thank you' + (A.caption_name || A.name ? ', ' + esc((A.caption_name || A.name).split(' ')[0]) : '') + '</h1><p>' + esc(F.thanks) + '</p>' +
+    var pm = parentMode();
+    app.innerHTML = '<div class="intro done"><h1 class="d">Thank you' + (!pm && first() ? ', ' + esc(first()) : '') + '</h1><p>' + esc(pm && F.pthanks ? fill(F.pthanks) : F.thanks) + '</p>' +
       '<a class="btn" href="/">Go to the unMute site</a></div>';
     document.getElementById('prog').style.width = '100%'; document.getElementById('count').textContent = 'Sent';
     nav.hidden = true; window.scrollTo(0, 0);

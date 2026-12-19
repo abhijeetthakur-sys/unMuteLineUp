@@ -55,6 +55,9 @@ function doPost(e) {
     var a = d.answers || {}, p = PropertiesService.getScriptProperties();
     var name = clean(a.name) || 'Unnamed', edition = clean(a.edition) || 'No edition';
     var partLabel = d.part === 'after' ? 'After the show' : 'Performer form';
+    var byParent = /parent/i.test(a.filler || '');   // a parent or guardian filled it in with a young performer
+    var first = (clean(a.caption_name) || name).split(' ')[0];
+    var parentName = byParent ? clean(a.guardian).split(/[ ,]/)[0] : '';
 
     // folder: unMute performer forms / Kolkata, January 2027 / Sohini Chandra
     var root = DriveApp.getFolderById(p.getProperty('FOLDER'));
@@ -71,7 +74,8 @@ function doPost(e) {
     var doc = DocumentApp.create(name + ', ' + partLabel + ', ' + stamp);
     var body = doc.getBody();
     body.appendParagraph(name).setHeading(DocumentApp.ParagraphHeading.TITLE);
-    body.appendParagraph(partLabel + '. unMute ' + edition + '. ' + (a.role || '') + '. Sent ' + stamp + ' IST.');
+    body.appendParagraph(partLabel + '. unMute ' + edition + '. ' + (a.role || '') + '. Sent ' + stamp + ' IST.' +
+      (byParent ? ' Filled in with ' + first + ' by their parent or guardian' + (a.guardian ? ': ' + clean(a.guardian) : '') + '.' : ''));
     (d.readable || []).forEach(function (s) {
       body.appendParagraph(s.section).setHeading(DocumentApp.ParagraphHeading.HEADING1);
       s.items.forEach(function (x) {
@@ -100,9 +104,13 @@ function doPost(e) {
     // emails
     var subject = 'unMute ' + edition + ': ' + name + ' (' + partLabel + ')';
     if (TEAM_EMAIL) MailApp.sendEmail({ to: TEAM_EMAIL, subject: subject, attachments: [pdf.getBlob()],
-      body: name + ' sent the ' + partLabel.toLowerCase() + '.\n\nFolder: ' + me.getUrl() + '\nSheet: ' + sh.getParent().getUrl() });
-    if (SEND_PERFORMER_COPY && /^\S+@\S+\.\S+$/.test(a.email || '')) MailApp.sendEmail({ to: a.email, subject: 'Your unMute answers', attachments: [pdf.getBlob()],
-      body: 'Hi ' + name.split(' ')[0] + ',\n\nThank you for filling in the unMute form. A copy of your answers is attached.\n' +
+      body: (byParent ? name + '\'s parent or guardian' + (a.guardian ? ' (' + clean(a.guardian) + ')' : '') + ' sent the ' : name + ' sent the ') + partLabel.toLowerCase() + '.\n\nFolder: ' + me.getUrl() + '\nSheet: ' + sh.getParent().getUrl() });
+    if (SEND_PERFORMER_COPY && /^\S+@\S+\.\S+$/.test(a.email || '')) MailApp.sendEmail({ to: a.email,
+      subject: byParent ? first + '\'s unMute answers' : 'Your unMute answers', attachments: [pdf.getBlob()],
+      body: byParent
+        ? 'Hi' + (parentName ? ' ' + parentName : '') + ',\n\nThank you for filling in the unMute form with ' + first + '. A copy of the answers is attached.\n' +
+          'We will send you the written version to approve before anything is published.\n\nThe unMute team, Artium Academy'
+        : 'Hi ' + first + ',\n\nThank you for filling in the unMute form. A copy of your answers is attached.\n' +
             'We will send you the written version to approve before anything is published.\n\nThe unMute team, Artium Academy' });
 
     return out({ ok: true });

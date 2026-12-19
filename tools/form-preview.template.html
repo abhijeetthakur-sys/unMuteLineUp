@@ -94,7 +94,16 @@
 (function () {
   var F = __FORM__;
   var USE = { W: 'Website', N: 'Newsletter', I: 'Instagram', P: 'Private' };
-  var WHO = { L: 'Learner', T: 'Teacher or mentor', M: 'Artium team' };
+  var WHO = { L: 'Learner', T: 'Teacher or mentor', M: 'Artium team', P: 'Parent filling in with a young learner' };
+  function fill(t) { t = t.replace(/\{first\}'s/g, "your child's").replace(/\{first\}/g, 'your child'); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function L(q) {   // a parent's wording, for the "Parents" view
+    if (who !== 'P' || !q.p) return q;
+    var o = {}; for (var k in q) o[k] = q[k];
+    if (q.p.q) o.q = fill(q.p.q); if (q.p.help != null) o.help = fill(q.p.help); if (q.p.opts) o.opts = q.p.opts.map(fill);
+    if (q.p.always) o.show = null;
+    return o;
+  }
+  function W() { return who === 'P' ? 'L' : who; }
   var KIND = { text: 'Short answer', email: 'Email', para: 'Paragraph', choice: 'Pick one', check: 'Tick all that apply', list: 'Dropdown', photos: 'Photo upload' };
   var who = 'L', use = '';
   var QT = {}; F.before.concat(F.after).forEach(function (s) { s.items.forEach(function (q) { QT[q.id] = q.q; }); });
@@ -106,9 +115,10 @@
   }
   function part(title, pages, offset) {
     return '<h2 class="part">' + esc(title) + '</h2>' + pages.map(function (s, n) {
-      var items = s.items.filter(function (q) { return q.who.indexOf(who) > -1 && (!use || q.use.indexOf(use) > -1); });
+      var items = s.items.filter(function (q) { return q.who.indexOf(W()) > -1 && (!use || q.use.indexOf(use) > -1); }).map(L);
+      var title = who === 'P' && s.ptitle ? fill(s.ptitle) : s.title, help = who === 'P' && s.phelp ? fill(s.phelp) : s.help;
       if (!items.length) return '';
-      return '<section class="pg"><div class="pg-h"><span class="no">' + (n + 1 + offset) + '</span><h2>' + esc(s.title) + '</h2>' + (s.help ? '<p>' + esc(s.help) + '</p>' : '') + '</div>' +
+      return '<section class="pg"><div class="pg-h"><span class="no">' + (n + 1 + offset) + '</span><h2>' + esc(title) + '</h2>' + (help ? '<p>' + esc(help) + '</p>' : '') + '</div>' +
         items.map(function (q) {
           var opts = q.opts || [];
           var body = q.t === 'text' || q.t === 'email' ? '<div class="field"></div>' : q.t === 'para' ? '<div class="field para"></div>' : q.t === 'photos' ? '<div class="field para"></div>' :
@@ -117,16 +127,17 @@
           return '<div class="q"><div class="q-top"><h3>' + esc(q.q) + (q.req ? '<span class="req" aria-label="required">*</span>' : '') + '</h3><span class="kind">' + KIND[q.t] + '</span></div>' +
             (q.help ? '<p class="help">' + esc(q.help) + '</p>' : '') + body + cond +
             '<div class="uses">' + q.use.split('').map(function (k) { return '<span class="use ' + k + '">' + USE[k] + '</span>'; }).join('') +
-            (q.who !== 'LTM' ? '<span class="only">Only for ' + q.who.split('').map(function (k) { return WHO[k].toLowerCase(); }).join(', ') + 's</span>' : '') + '</div></div>';
+            (q.who !== 'LTM' ? '<span class="only">Only for ' + q.who.split('').map(function (k) { return WHO[k].toLowerCase(); }).join(', ') + 's</span>' : '') +
+            (q.p && who !== 'P' ? '<span class="only" style="background:none;border:1px solid var(--line);color:var(--soft)">Reworded for parents</span>' : '') + '</div></div>';
         }).join('') + '</section>';
     }).join('');
   }
   function render() {
-    chips(document.getElementById('who'), [['L', 'Learners'], ['T', 'Teachers and mentors'], ['M', 'Artium team']], who, 'data-who');
+    chips(document.getElementById('who'), [['L', 'Learners'], ['P', 'Parents filling in'], ['T', 'Teachers and mentors'], ['M', 'Artium team']], who, 'data-who');
     chips(document.getElementById('filters'), [['', 'All uses']].concat(Object.keys(USE).map(function (k) { return [k, USE[k]]; })), use, 'data-use');
     var n = 0, req = 0;
-    F.before.concat(F.after).forEach(function (s) { s.items.forEach(function (q) { if (q.who.indexOf(who) > -1) { n++; if (q.req) req++; } }); });
-    document.getElementById('stats').innerHTML = '<span>For ' + esc(WHO[who].toLowerCase()) + 's: <b>' + n + '</b> questions, <b>' + req + '</b> required</span><span>One form, sent the day after the show. About 20 minutes</span>';
+    F.before.concat(F.after).forEach(function (s) { s.items.forEach(function (q) { if (q.who.indexOf(W()) > -1) { n++; if (q.req) req++; } }); });
+    document.getElementById('stats').innerHTML = '<span>' + (who === 'P' ? 'A parent filling it in with a young learner' : 'For ' + esc(WHO[who].toLowerCase()) + 's') + ': <b>' + n + '</b> questions, <b>' + req + '</b> required</span><span>One form, sent the day after the show. About 20 minutes</span>';
     document.getElementById('form').innerHTML = part('Sent the day after the show', F.before, 0);
   }
   document.querySelector('.bar').addEventListener('click', function (e) {

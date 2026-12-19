@@ -64,7 +64,7 @@ Edition banners use the group photo if there is one, then a mosaic of at least 3
 - The owner commits and pushes. Give them exact steps; don't push for them.
 - Check every script with `node --check` after editing, and check new image URLs load.
 - Internal files (`*.md`, `tools/`, `photos/`, `hub-old.html`, `demo.html`) are kept off the live site by `.vercelignore`.
-- The performer form is live at `form/` (custom page, posts to the Apps Script in `tools/form-backend.gs`, which writes to a Google Sheet + per-performer Drive folder with PDF). Questions are defined once in `tools/form_spec.py`; running it regenerates `form/spec.js` and `tools/form-preview.html`. `artist-form.md` explains it.
+- The performer form is live at `form/` (custom page, posts to the Apps Script in `tools/form-backend.gs`, which writes to a Google Sheet + per-performer Drive folder with PDF). Questions are defined once in `tools/form_spec.py` (each can carry a parent's wording in `p`, used when a parent fills it in with a young learner); running it regenerates `form/spec.js` and `tools/form-preview.html`. `artist-form.md` explains it.
 - Wording: "learner", never "student". Don't mention ATDP. Arrangements are by Artium (Akshay and team), not the performer.
 - Lineup cards show a designation ("Vocalist & Artium Learner"), never the song. It comes from `desig()` in site.js; set `desig` on an artist to override.
 - Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. On the artist page they sit with the newsletter tile and photos in one "<First>, on and off stage" section. `photo-prompts.md` has AI photo prompts.

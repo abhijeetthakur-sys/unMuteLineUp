@@ -8,7 +8,9 @@ The part after `/form/` is the show's id in data.js: city-year. If a city has tw
 
 Permission to film and to show names and photos before the show belongs in the lineup sign-up, since the practice clip is shot before the show and the show page lists the lineup.
 
-Learners, teachers or mentors, and Artium team members each see only their own questions. To see every question, use the overview page that Claude published, or open `tools/form-preview.html`.
+Learners, teachers or mentors, and Artium team members each see only their own questions.
+
+A parent or guardian can fill it in with a young learner: the form's first page asks learners who is filling it in. When a parent is, the factual questions switch to the child's name ("When did Aadya start music?"), the ones that become quotes read "Ask Aadya: ..." so the answers stay in the child's own words, and the Private page asks for the parent's own email, phone, name and consent. Each question's parent wording is its `p` in `tools/form_spec.py`; `v=True` makes the "Ask ..." version. The sheet's `filler` column says who filled it in, and the copy email goes to the parent. To see every question, use the overview page that Claude published, or open `tools/form-preview.html`.
 
 ## Where answers go
 

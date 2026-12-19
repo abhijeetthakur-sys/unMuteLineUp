@@ -4,12 +4,14 @@ window.UNMUTE_FORM = {
  "intro": [
   "Thank you for performing at unMute. This form gives us what we need for your page on the unMute website, your Artium newsletter and our Instagram posts about you.",
   "Answer the way you would talk to us. Short and honest is better than polished. Anything without a star is optional. We write it up and send it to you to approve before anything is published.",
+  "Performer under 13, or would rather not write? A parent or guardian can fill it in with them. Sit together, read the questions out and write their answers in their own words. The form changes to suit.",
   "It takes about 20 minutes. Your answers are saved on this device as you go, so you can stop and come back."
  ],
  "after_intro": [
   "Thank you for performing at unMute. A few questions about the night, while it is fresh. About 5 minutes."
  ],
  "thanks": "Thank you. We have your answers, and a copy is on its way to your email. We will send you the written version to approve before anything is published.",
+ "pthanks": "Thank you for sitting down with {first}. We have the answers, and a copy is on its way to your email. We will send you the written version to approve before anything is published.",
  "before": [
   {
    "title": "About you",
@@ -28,7 +30,25 @@ window.UNMUTE_FORM = {
      ],
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first} performed as"
+     }
+    },
+    {
+     "id": "filler",
+     "t": "choice",
+     "q": "Who is filling this in?",
+     "help": "For a young performer, a parent or guardian can fill this in with them. Sit together, read the questions out and write their answers in their own words.",
+     "req": true,
+     "opts": [
+      "Me, the performer",
+      "A parent or guardian, sitting with the performer"
+     ],
+     "use": "P",
+     "who": "L",
+     "show": null,
+     "p": null
     },
     {
      "id": "name",
@@ -39,7 +59,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "The performer's full name, exactly as it should appear"
+     }
     },
     {
      "id": "caption_name",
@@ -50,7 +73,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "I",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "help": "Their first name, or the name people call them."
+     }
     },
     {
      "id": "say_name",
@@ -61,7 +87,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "I",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "How do you say {first}'s name?"
+     }
     },
     {
      "id": "city",
@@ -72,7 +101,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "The city {first} lives in now"
+     }
     },
     {
      "id": "grew_up",
@@ -83,7 +115,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Where did {first} grow up?"
+     }
     },
     {
      "id": "outside",
@@ -94,7 +129,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "What does {first} love doing outside music?",
+      "help": "School and class, sports, hobbies. For example: Class 4 at Podar International, loves football and drawing."
+     }
     }
    ]
   },
@@ -120,7 +159,10 @@ window.UNMUTE_FORM = {
      ],
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s unMute"
+     }
     },
     {
      "id": "format",
@@ -135,7 +177,10 @@ window.UNMUTE_FORM = {
      ],
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "How did {first} perform?"
+     }
     },
     {
      "id": "partners",
@@ -152,13 +197,15 @@ window.UNMUTE_FORM = {
        "In a duet",
        "In a group"
       ]
-     ]
+     ],
+     "p": null
     }
    ]
   },
   {
    "title": "You at Artium",
    "help": "This becomes the line under your name, for example \"Vocalist & Artium Learner\".",
+   "phelp": "This becomes the line under {first}'s name, for example \"Vocalist & Artium Learner\".",
    "items": [
     {
      "id": "performs",
@@ -178,7 +225,10 @@ window.UNMUTE_FORM = {
      ],
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "What does {first} perform?"
+     }
     },
     {
      "id": "styles",
@@ -199,7 +249,10 @@ window.UNMUTE_FORM = {
      ],
      "use": "WN",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s styles"
+     }
     },
     {
      "id": "course",
@@ -210,7 +263,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s Artium course"
+     }
     },
     {
      "id": "teacher",
@@ -221,7 +277,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s Artium teacher",
+      "help": "Full name. They are credited alongside {first}."
+     }
     },
     {
      "id": "teaches",
@@ -232,7 +292,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "teaching_since",
@@ -243,7 +304,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "gurus_before",
@@ -254,7 +316,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s teachers or gurus before Artium"
+     }
     },
     {
      "id": "gurus",
@@ -265,7 +330,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "training",
@@ -276,7 +342,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "started",
@@ -287,7 +354,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "When did {first} start music?"
+     }
     },
     {
      "id": "joined",
@@ -298,13 +368,18 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "When did {first} join Artium?"
+     }
     }
    ]
   },
   {
    "title": "Your music story",
+   "ptitle": "{first}'s music story",
    "help": "This is the heart of your newsletter and the About section on your page.",
+   "phelp": "The heart of {first}'s newsletter and page. Where it says \"Ask {first}\", read the question out and write what they say, in their words. Short and real is perfect.",
    "items": [
     {
      "id": "origin",
@@ -315,7 +390,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "How did music start for {first}?",
+      "help": "A person, a song, a place, a moment. Your memories and theirs both count. A few sentences is plenty."
+     }
     },
     {
      "id": "first_song",
@@ -326,7 +405,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: the first song you remember singing or playing"
+     }
     },
     {
      "id": "turning_point",
@@ -337,7 +419,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Was there a turning point for {first}?",
+      "help": "A moment music became serious for them, or they nearly gave it up."
+     }
     },
     {
      "id": "since_artium",
@@ -348,7 +434,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "What has changed since {first} started at Artium?",
+      "help": "A class, a teacher, the first time you or they noticed the change."
+     }
     },
     {
      "id": "milestones",
@@ -359,7 +449,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s milestones so far"
+     }
     },
     {
      "id": "career",
@@ -370,7 +463,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "teaching",
@@ -381,7 +475,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "learnt_from_learners",
@@ -392,7 +487,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "influences",
@@ -403,7 +499,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WN",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: which singers or musicians do you love listening to?"
+     }
     },
     {
      "id": "signature_song",
@@ -414,12 +513,16 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: which song do you love most, and why?"
+     }
     }
    ]
   },
   {
    "title": "Your songs",
+   "ptitle": "{first}'s songs",
    "help": "Arrangements are made by the Artium team. We add the full song credits ourselves.",
    "items": [
     {
@@ -431,7 +534,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "The songs {first} performed"
+     }
     },
     {
      "id": "song_meaning",
@@ -442,13 +548,17 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: what does your song mean to you?"
+     }
     }
    ]
   },
   {
    "title": "Getting ready",
    "help": "Used for your practice clip and your newsletter.",
+   "phelp": "Used for {first}'s practice clip and newsletter.",
    "items": [
     {
      "id": "stage_before",
@@ -463,7 +573,15 @@ window.UNMUTE_FORM = {
      ],
      "use": "NI",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Before unMute, how often had {first} performed on a stage?",
+      "opts": [
+       "Never, this was their first time",
+       "A few times",
+       "Many times"
+      ]
+     }
     },
     {
      "id": "prep_time",
@@ -474,7 +592,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "How long did {first} prepare?"
+     }
     },
     {
      "id": "practice_day",
@@ -485,7 +606,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "What did a practice day look like for {first}?",
+      "help": "Your view as a parent is welcome here."
+     }
     },
     {
      "id": "hardest",
@@ -496,7 +621,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: what was the hardest part?"
+     }
     },
     {
      "id": "teacher_advice",
@@ -507,7 +635,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: the best advice your teacher gave you for this"
+     }
     },
     {
      "id": "alongside",
@@ -518,7 +649,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "audience_feel",
@@ -529,13 +661,15 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     }
    ]
   },
   {
    "title": "The night",
    "help": "Your words here become quotes on your page, in your newsletter and in your testimonial clip.",
+   "phelp": "{first}'s words here become quotes on their page and in their newsletter, so write them as they say them.",
    "items": [
     {
      "id": "before_walking_on",
@@ -546,7 +680,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: what did you feel just before you walked on?"
+     }
     },
     {
      "id": "moment",
@@ -557,7 +694,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: what was your favourite moment of the night?"
+     }
     },
     {
      "id": "watching_learners",
@@ -568,7 +708,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "T",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "who_came",
@@ -579,7 +720,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Who came to watch {first}?"
+     }
     },
     {
      "id": "what_they_said",
@@ -590,7 +734,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "What did people say to {first} afterwards?"
+     }
     },
     {
      "id": "advice",
@@ -601,13 +748,18 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "NI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: what would you tell a friend who is about to go on stage for the first time?"
+     }
     }
    ]
   },
   {
    "title": "In your own words",
+   "ptitle": "In {first}'s words",
    "help": "Short lines for your Instagram carousel and the top of your page.",
+   "phelp": "Short lines for {first}'s Instagram carousel and the top of their page.",
    "items": [
     {
      "id": "intro_line",
@@ -618,7 +770,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Introduce {first} in one line",
+      "help": "Under 15 words. For example: A nine-year-old Carnatic singer from Chennai who started at five."
+     }
     },
     {
      "id": "quote",
@@ -629,7 +785,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first} to finish this sentence: \"When I sing (or play), I...\"",
+      "help": "Write exactly what they say, under 20 words. This often becomes their quote."
+     }
     },
     {
      "id": "leave_out",
@@ -640,13 +800,17 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "P",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Is there anything about {first} you would rather we did not mention?"
+     }
     }
    ]
   },
   {
    "title": "Behind every artist",
    "help": "The newsletter thanks the people behind you by name.",
+   "phelp": "The newsletter thanks the people behind {first} by name.",
    "items": [
     {
      "id": "thanks",
@@ -657,7 +821,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Ask {first}: who would you like to thank?"
+     }
     },
     {
      "id": "close_line",
@@ -668,13 +835,18 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "N",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "A line from you about {first}",
+      "help": "What is it like watching them perform? Put your name and relationship after it, for example: Priya, mother."
+     }
     }
    ]
   },
   {
    "title": "Photos, videos and links",
    "help": "We take the stage photos and videos. These are optional extras of your own.",
+   "phelp": "We take the stage photos and videos. These are optional extras from the family.",
    "items": [
     {
      "id": "photos",
@@ -685,7 +857,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "help": "Up to 5, straight from your phone. A baby photo with music, {first} practising, with their teacher or family. Clear and unfiltered, no screenshots."
+     }
     },
     {
      "id": "media_link",
@@ -696,7 +871,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WNI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "photo_credit",
@@ -707,7 +883,8 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": null
     },
     {
      "id": "instagram",
@@ -718,7 +895,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "WI",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "help": "A family or parent-run account is fine. We tag it when the posts go up."
+     }
     },
     {
      "id": "youtube",
@@ -729,7 +909,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "YouTube channel, if {first} has one"
+     }
     },
     {
      "id": "spotify",
@@ -740,13 +923,15 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "W",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": null
     }
    ]
   },
   {
    "title": "Private",
    "help": "Only for our team. Never published.",
+   "phelp": "Your details, as their parent or guardian. Only for our team, never published.",
    "items": [
     {
      "id": "email",
@@ -757,7 +942,11 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "P",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Your email",
+      "help": "We send you a copy of these answers, and the written version to approve."
+     }
     },
     {
      "id": "phone",
@@ -768,7 +957,10 @@ window.UNMUTE_FORM = {
      "opts": null,
      "use": "P",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "Your phone number (WhatsApp)"
+     }
     },
     {
      "id": "age",
@@ -783,7 +975,10 @@ window.UNMUTE_FORM = {
      ],
      "use": "P",
      "who": "L",
-     "show": null
+     "show": null,
+     "p": {
+      "q": "{first}'s age"
+     }
     },
     {
      "id": "guardian",
@@ -800,7 +995,12 @@ window.UNMUTE_FORM = {
        "Under 13",
        "13 to 17"
       ]
-     ]
+     ],
+     "p": {
+      "q": "Your name, and how you are related to {first}",
+      "help": "For example: Priya Sharma, mother.",
+      "always": true
+     }
     },
     {
      "id": "consent",
@@ -816,7 +1016,15 @@ window.UNMUTE_FORM = {
      ],
      "use": "P",
      "who": "LTM",
-     "show": null
+     "show": null,
+     "p": {
+      "opts": [
+       "{first}'s name, photos, videos and words can appear on the unMute website.",
+       "They can appear in the Artium newsletter.",
+       "They can appear on Artium's Instagram, YouTube and other social media, and {first} can be tagged.",
+       "I understand I will see the written version to approve before anything is published."
+      ]
+     }
     },
     {
      "id": "guardian_ok",
@@ -835,7 +1043,13 @@ window.UNMUTE_FORM = {
        "Under 13",
        "13 to 17"
       ]
-     ]
+     ],
+     "p": {
+      "opts": [
+       "I am {first}'s parent or guardian, and I agree to everything ticked above on their behalf."
+      ],
+      "always": true
+     }
     }
    ]
   }
