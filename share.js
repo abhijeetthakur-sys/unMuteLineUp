@@ -195,6 +195,9 @@
     '.ums-v canvas{display:block;height:min(74svh,720px);width:auto;max-width:100%;border-radius:12px;box-shadow:0 24px 48px -24px rgba(22,18,15,.55);background:' + INK + ';transition:opacity .2s}' +
     '.ums-v canvas.post{height:auto;width:min(74svh,600px)}' +
     '.ums-v canvas.busy{opacity:.55}' +
+    '.ums-cw{position:relative;display:block;max-width:100%;line-height:0}' +
+    '.ums-cw img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;opacity:0;-webkit-touch-callout:default;user-select:auto}' +
+    '.ums-cw img.on{opacity:1}' +
     '.ums-c{display:flex;flex-direction:column;gap:20px;min-width:0;overflow:auto}' +
     '.ums-c h2{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:26px;line-height:.95;margin:0;padding-right:36px}' +
     '.ums-c .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(22,18,15,.62);margin:0 0 8px}' +
@@ -243,11 +246,12 @@
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var state = { fmt: touch ? 'story' : 'post', look: 'poster', bw: false, ph: 0 };
     var canShareFiles = !!(navigator.canShare && window.File);
+    var inApp = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|Barcelona/.test(navigator.userAgent);   // in-app browsers can't download
     function ev(name) { log(o.endpoint, { event: name, artist: o.file, name: o.name, size: state.fmt, look: state.look, colour: state.bw ? 'black and white' : 'colour' }); }
     var el = document.createElement('div'); el.className = 'ums'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share ' + o.name);
     el.innerHTML =
       '<div class="ums-p"><button type="button" class="ums-x" aria-label="Close">&times;</button>' +
-        '<div class="ums-v"><canvas></canvas></div>' +
+        '<div class="ums-v"><div class="ums-cw"><canvas></canvas><img alt="' + esc(o.name) + ', unMute share image"></div></div>' +
         '<div class="ums-c"><h2>Share ' + esc(o.name.split(' ')[0]) + '</h2>' +
           '<div class="ums-g half"><p class="k">Size</p><div class="ums-seg" data-k="fmt"><button type="button" data-v="story">Story<small>9:16</small></button><button type="button" data-v="post">Post<small>1:1</small></button></div></div>' +
           '<div class="ums-g half"><p class="k">Look</p><div class="ums-seg" data-k="look"><button type="button" data-v="poster">Poster</button><button type="button" data-v="card">Card</button></div></div>' +
@@ -255,15 +259,18 @@
           (o.photos.length > 1 ? '<div class="ums-g"><p class="k">Photo</p><div class="ums-ph">' + o.photos.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.src) + '" alt="" style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"></button>'; }).join('') + '</div></div>' : '') +
           '<div class="ums-a">' +
             (canShareFiles ? '<button type="button" class="go" data-a="share">' + ICON_SHARE + 'Share</button>' : '') +
-            '<button type="button"' + (canShareFiles ? '' : ' class="go"') + ' data-a="save">Download</button>' +
+            '<button type="button"' + (canShareFiles ? '' : ' class="go"') + ' data-a="save">' + (touch ? 'Save image' : 'Download') + '</button>' +
             '<button type="button" data-a="link">Copy link</button>' +
           '</div>' +
-          '<p class="ums-hint">' + (canShareFiles ? 'Share opens Instagram, WhatsApp and the rest. On a story, add the link as a sticker so people can tap through.' : 'Download the image, then post it with the link.') + '</p>' +
+          '<p class="ums-hint">' + (inApp ? 'Press and hold the image to save it, then post it with the link. ' : '') +
+            (canShareFiles ? 'Share opens Instagram, WhatsApp and the rest. On a story, add the link as a sticker so people can tap through.' : touch ? 'Save the image, or press and hold it, then post it with the link.' : 'Download the image, then post it with the link.') + '</p>' +
         '</div></div>';
     // on <html>, not <body>: the page transitions can put a transform on body, which would trap a fixed overlay inside it
     document.documentElement.appendChild(el);
     var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), file = null, logoImg = null, imgs = [];
+    var pv = el.querySelector('.ums-cw img'), pvURL = '';
+    function cw() { pv.parentNode.style.borderRadius = getComputedStyle(cv).borderRadius; }
 
     function sync() {
       el.querySelectorAll('.ums-seg').forEach(function (g) {
@@ -276,16 +283,21 @@
       var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
       var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
       (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
-      file = null;
+      file = null; pv.classList.remove('on'); cw();
       // made ahead of the tap, so Share runs straight from the click (Safari needs that)
       try {
-        cv.toBlob(function (b) { if (b) file = new File([b], (o.file || 'unmute') + '-' + state.fmt + '.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', .92);
+        cv.toBlob(function (b) {
+          if (!b) return;
+          file = new File([b], (o.file || 'unmute') + '-' + state.fmt + '.jpg', { type: 'image/jpeg' });
+          if (pvURL) URL.revokeObjectURL(pvURL);
+          pvURL = URL.createObjectURL(b); pv.src = pvURL; pv.classList.add('on');   // a real image over the canvas: press and hold saves it
+        }, 'image/jpeg', .92);
       } catch (err) { file = null; }
     }
     function set(k, v) { state[k] = v; sync(); draw(); }
 
-    el.addEventListener('click', function (ev) {
-      var t = ev.target;
+    el.addEventListener('click', function (e) {
+      var t = e.target;
       if (t === el || t.closest('.ums-x')) return close();
       var seg = t.closest('.ums-seg button');
       if (seg) { var k = seg.parentNode.getAttribute('data-k'), v = seg.getAttribute('data-v'); return set(k, k === 'bw' ? v === '1' : v); }
@@ -300,6 +312,10 @@
       } else if (a === 'share' && file && navigator.canShare({ files: [file] })) {
         ev('share tapped');
         navigator.share({ files: [file], title: o.name, text: o.name + ' at unMute: ' + o.url }).then(function () { ev('shared'); }, function () {});
+      } else if (a === 'save' && touch && file && canShareFiles && navigator.canShare({ files: [file] })) {
+        // on a phone, the share sheet's "Save Image" puts it in Photos; a download would land in Files
+        ev('save tapped');
+        navigator.share({ files: [file] }).then(function () { ev('downloaded'); }, function () {});
       } else if (file || a === 'save' || a === 'share') {
         ev('downloaded');
         var go = function (f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); };
@@ -307,7 +323,7 @@
       }
     });
     function key(ev) { if (ev.key === 'Escape') close(); }
-    function close() { document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
+    function close() { if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
     document.addEventListener('keydown', key);
 
     sync();
