@@ -76,6 +76,24 @@ def og_image(a, focus):
     return ref if ref.startswith('http') else ''
 
 
+# Names the app a visitor came from, for the "Came from" column in the Shares sheet: the in-app browser's
+# user agent first (Instagram, Facebook, LinkedIn, Snapchat...), then the referrer, then tags apps add to links.
+# Phones never say which app an artist picked in the share menu, and WhatsApp and Messages leave no trace.
+VIA = """function via() {
+    var u = navigator.userAgent, r = document.referrer, q = location.search, h = '';
+    try { h = r ? new URL(r).hostname.replace(/^www\\./, '') : ''; } catch (e) {}
+    var app = /Instagram/.test(u) ? 'Instagram' : /Barcelona/.test(u) ? 'Threads' : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/.test(u) ? 'Facebook' :
+      /LinkedInApp/.test(u) ? 'LinkedIn' : /Snapchat/.test(u) ? 'Snapchat' : /Twitter/.test(u) ? 'X' : /WhatsApp/.test(u) ? 'WhatsApp' :
+      /Telegram/.test(u) ? 'Telegram' : /Pinterest/.test(u) ? 'Pinterest' : '';
+    if (!app && h) app = /instagram/.test(h) ? 'Instagram' : /threads\\.net/.test(h) ? 'Threads' : /facebook|fb\\.|messenger/.test(h) ? 'Facebook' :
+      /whatsapp/.test(h) ? 'WhatsApp' : /^t\\.co$|twitter|^x\\.com/.test(h) ? 'X' : /linkedin|lnkd/.test(h) ? 'LinkedIn' : /youtube/.test(h) ? 'YouTube' :
+      /google\\./.test(h) ? 'Google search' : /snapchat/.test(h) ? 'Snapchat' : /telegram/.test(h) ? 'Telegram' : /artium/.test(h) ? 'Artium site' : h;
+    if (!app && /[?&](igsh|igshid)=/.test(q)) app = 'Instagram';
+    if (!app && /[?&]fbclid=/.test(q)) app = 'Facebook or Instagram';
+    if (!app && /android-app:\\/\\/com\\.whatsapp/.test(r)) app = 'WhatsApp';
+    return app || 'No trace (WhatsApp, Messages or typed)';
+  }"""
+
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -94,9 +112,10 @@ PAGE = """<!doctype html>
 <style>html{{background:#16120F;color:#FBFAF8;font:16px system-ui,sans-serif}}a{{color:inherit}}p{{margin:40vh auto 0;text-align:center}}</style>
 <script>
 (function () {{
+  {via}
   var go = '{dest}' + (location.search ? '&' + location.search.slice(1) : '');
   try {{
-    var body = JSON.stringify({{ kind: 'share', event: 'visit', artist: '{slug}', name: {name_js}, page: location.href, ref: document.referrer,
+    var body = JSON.stringify({{ kind: 'share', event: 'visit', artist: '{slug}', name: {name_js}, page: location.href, ref: via(),
       device: /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'phone' : 'computer' }});
     if ('{endpoint}' && navigator.sendBeacon) navigator.sendBeacon('{endpoint}', body);
   }} catch (e) {{}}
@@ -113,8 +132,9 @@ FALLBACK = """<!doctype html>
 <meta property="og:title" content="unMute by Artium Academy"><meta property="og:description" content="Live performances by the learners and teachers of Artium Academy.">
 <script>
 (function () {{
+  {via}
   var slug = (location.pathname.match(/\\/a\\/([^\\/]+)/) || [])[1] || '';
-  try {{ if (slug && '{endpoint}' && navigator.sendBeacon) navigator.sendBeacon('{endpoint}', JSON.stringify({{ kind: 'share', event: 'visit', artist: slug, page: location.href, ref: document.referrer }})); }} catch (e) {{}}
+  try {{ if (slug && '{endpoint}' && navigator.sendBeacon) navigator.sendBeacon('{endpoint}', JSON.stringify({{ kind: 'share', event: 'visit', artist: slug, page: location.href, ref: via(), device: /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'phone' : 'computer' }})); }} catch (e) {{}}
   location.replace(slug ? '/artist/?a=' + slug : '/');
 }})();
 </script></head><body style="background:#16120F"></body></html>
@@ -142,12 +162,12 @@ def main():
         out = PAGE.format(
             title=html.escape(title), desc=html.escape(desc), short=SITE + '/a/' + a['slug'] + '/',
             img=('<meta property="og:image" content="%s">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' % html.escape(img)) if img else '',
-            dest=dest, dest_abs=SITE + dest, slug=a['slug'], name=html.escape(a['name']), name_js=json.dumps(a['name']), endpoint=ep)
+            dest=dest, dest_abs=SITE + dest, slug=a['slug'], name=html.escape(a['name']), name_js=json.dumps(a['name']), endpoint=ep, via=VIA)
         d = os.path.join(ROOT, 'a', a['slug'])
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(out)
         n += 1
-    open(os.path.join(ROOT, 'a', 'index.html'), 'w').write(FALLBACK.format(endpoint=ep))
+    open(os.path.join(ROOT, 'a', 'index.html'), 'w').write(FALLBACK.format(endpoint=ep, via=VIA))
     print('Share links: %d artists (artiumunmute.vercel.app/a/<artist>/)' % n)
 
 
