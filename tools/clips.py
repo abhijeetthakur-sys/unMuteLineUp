@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Footage clips for the motion song card: clips/<youtube-id>.mp4
 
-For every published unMute performance in data.js (an artist's `vids`, or `video`), cut 8.5 seconds
+For every published unMute performance in data.js (an artist's `vids`, or `video`), cut 8.5 seconds at 25 fps (every source is 25 or 50 fps: 30 would repeat a frame in six, which judders)
 from the middle of the performance (40% in, never before 0:25, past any opening name card),
 crop a centre square from the top 87% (the captions sit in the bottom 13%; the corner logos fall outside it), grade it soft and faded, no sound.
 share.js plays it inside the song card's square when someone makes a motion video; without a clip
@@ -47,8 +47,8 @@ def make(v, starts):
         # find where s lands in the downloaded piece (it starts at a keyframe a little before s - 3)
         first = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=start_time', '-of', 'csv=p=0', os.path.join(tmp, got)], text=True).strip() or 0)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', os.path.join(tmp, got), '-t', str(LEN), '-an',
-                        '-vf', 'crop=trunc(ih*.87/2)*2:trunc(ih*.87/2)*2:(iw-ow)/2:0,scale=%d:%d:flags=lanczos,fps=30,%s' % (SIZE, SIZE, GRADE),
-                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-g', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
+                        '-vf', 'crop=trunc(ih*.87/2)*2:trunc(ih*.87/2)*2:(iw-ow)/2:0,scale=%d:%d:flags=lanczos,fps=25,%s' % (SIZE, SIZE, GRADE),
+                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
         shutil.rmtree(tmp, ignore_errors=True)
         return vid, 'ok %.0fs in, %d KB' % (s, os.path.getsize(dst) // 1024)
     except Exception as e:
@@ -155,8 +155,8 @@ def make_vertical(v, starts):
         shots, notes = plan(track, cutlist, cw / W)
         x = expr(shots, W, cw)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', src, '-t', str(LEN), '-an', '-vf',
-                        "setpts=PTS-STARTPTS,crop=w=%d:h=%d:x='%s':y=0,scale=1080:1920:flags=lanczos,fps=30,%s" % (cw, ch, x, GRADE),
-                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-g', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
+                        "setpts=PTS-STARTPTS,crop=w=%d:h=%d:x='%s':y=0,scale=1080:1920:flags=lanczos,fps=25,%s" % (cw, ch, x, GRADE),
+                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
         return vid, 'ok %dp, %d shots, %d KB%s' % (H, len(shots), os.path.getsize(dst) // 1024, ('  NOTE: ' + '; '.join(notes)) if notes else '')
     except Exception as e:
         return vid, 'FAILED ' + str(e)[:160]

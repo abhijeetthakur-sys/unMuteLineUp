@@ -63,7 +63,7 @@
   /* ---------- motion ----------
      T is the clock of the motion version, in seconds; null draws the still (every element in its final place).
      The looks ask at(start, duration) how far an element has come in, so the last frame of a video is the still. */
-  var T = null, DUR = 8, FPS = 30;
+  var T = null, DUR = 8, FPS = 30, CLIP_FPS = 25;   // the clips are 25 fps like every source: a video with footage is made at 25, so no frame repeats
   // CLIP: a <video> of the performance (clips/<youtube-id>.mp4) to play in the song card's square; set only while a motion frame is drawn
   var CLIP = null;
   // the Artium Academy logo (white, with its tagline), signed on every card: img/brand/artium-academy.svg on this site
@@ -82,7 +82,7 @@
     var r = fn(); ctx.restore(); return r;
   }
   // a slow push over the whole video: from z0 at the start to 1 at the end (the still), easing out
-  function drift(z0) { return T == null ? 1 : 1 + (z0 - 1) * (1 - ease(T / DUR) * .9 - .1 * Math.min(1, T / DUR)); }
+  function drift(z0) { return T == null ? 1 : 1 + (z0 - 1) * (1 - ease(T / DUR) * .5 - .5 * Math.min(1, T / DUR)); }
   // layers are made once per photo and size, so a video's 240 frames don't rebuild them
   var CACHE = new Map(), imgId = 0;
   function memo(kind, ph, w, h, a, b, make) {
@@ -107,7 +107,9 @@
     var img = ph.img, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     var s = Math.max(w / iw, h / ih) * z, sw = w / s, sh = h / s;
     var sx = Math.min(Math.max(ph.fx * iw - sw / 2, 0), iw - sw), sy = Math.min(Math.max(ph.fy * ih - ty * sh, 0), ih - sh);
-    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    if (T == null) return ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    // moving: draw the whole image at a sub-pixel position (a cropped source snaps to whole pixels, and a slow zoom steps)
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(img, x - sx * s, y - sy * s, iw * s, ih * s); ctx.restore();
   }
   // a full-frame layer, pushed in by z about the centre
   function zoomed(ctx, c, W, H, z) { if (!z || z === 1) ctx.drawImage(c, 0, 0); else ctx.drawImage(c, -(z - 1) * W / 2, -(z - 1) * H / 2, W * z, H * z); }
@@ -180,6 +182,16 @@
     ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color; ctx.fillText(s, x, y);
     return ctx.measureText(s).width;
   }
+  // the link at the foot of every card: "Know more:" a step quieter, then the address
+  function linkLine(ctx, s, x, y, px, color, maxW) {
+    var pre = 'Know more: ';
+    setFont(ctx, 500, px); track(ctx, 0, px);
+    while (maxW && px > 12 && ctx.measureText(pre + s).width > maxW) { px -= 1; setFont(ctx, 500, px); track(ctx, 0, px); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color;
+    ctx.save(); ctx.globalAlpha *= .72; ctx.fillText(pre, x, y); ctx.restore();
+    var pw = ctx.measureText(pre).width; ctx.fillText(s, x + pw, y);
+    return pw + ctx.measureText(s).width;
+  }
   function pill(ctx, s, cx, y, px, bg, fg, align, maxW) {
     setFont(ctx, 700, px, true); track(ctx, .04, px);
     var p0 = px; while (maxW && px > 12 && ctx.measureText(s).width + px * 1.5 > maxW) { px -= 1; setFont(ctx, 700, px, true); track(ctx, .04, px); }
@@ -208,9 +220,9 @@
     });
     // bottom block, built upwards
     var y = H - m;
-    var ah = story ? 66 : 52, fpx = story ? 28 : 24;
+    var ah = story ? 46 : 38, fpx = story ? 28 : 24;
     inn(ctx, 2.0, .8, 14, function () {
-      text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.72)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40);
+      linkLine(ctx, o.short || o.host, m, y, fpx, 'rgba(251,250,248,.72)', W - 2 * m - artiumW(ah) - 40);
       artium(ctx, W - m, y, fpx, ah);
     });
     y -= story ? 58 : 48;
@@ -252,16 +264,16 @@
       y += 44;
       inn(ctx, 1.7, .7, 0, function () { pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  \u00b7  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920); }, .86, W / 2, y + 24);
       if (o.tag) inn(ctx, 1.85, .7, 0, function () { pill(ctx, o.tag.toUpperCase(), W / 2, y + 66, 22, 'outline', WHITE, 'center', 920); }, .86, W / 2, y + 88);
-      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, 80, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'left', false, 0, 920 - artiumW(64) - 40); artium(ctx, W - 80, H - 80, 26, 64); });
+      inn(ctx, 2.1, .8, 10, function () { linkLine(ctx, o.short || o.host, 80, H - 80, 26, 'rgba(251,250,248,.7)', 920 - artiumW(46) - 40); artium(ctx, W - 80, H - 80, 26, 46); });
     } else {
       var m = 60, pw2 = 470;
       framed(m, m, pw2, H - 2 * m, 26, .3);
       var cx = m + pw2 + 56, cw = W - cx - m;
       var lw2 = 190; inn(ctx, .3, .8, 0, function () {
         if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645);
-        artium(ctx, W - m, m + 6 + lw2 * 229 / 645 / 2 + 22 * .36, 22, 50);
+        artium(ctx, W - m, m + 6 + lw2 * 229 / 645 / 2 + 22 * .36, 22, 40);
       });
-      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, cx, H - m - 4, 500, 22, 'rgba(251,250,248,.7)', 'left', false, 0, cw); });
+      inn(ctx, 2.1, .8, 10, function () { linkLine(ctx, o.short || o.host, cx, H - m - 4, 22, 'rgba(251,250,248,.7)', cw); });
       var yb = H - m - 60;
       if (o.sub) { var sy = yb; inn(ctx, 1.85, .7, 12, function () { text(ctx, o.sub, cx, sy, 500, 24, 'rgba(251,250,248,.85)', 'left'); }); yb -= 40; }
       if (o.tag) { var ty2 = yb - 40; inn(ctx, 1.7, .7, 0, function () { pill(ctx, o.tag.toUpperCase(), cx, ty2, 20, YELLOW, INK, 'left', cw); }, .86, cx, ty2 + 20); yb -= 84; }
@@ -321,8 +333,8 @@
     }
     // the words, built upwards from the link at the bottom
     var y = H - m + (story ? 0 : 8);
-    var ah = story ? 64 : 48, fpx = Math.round(28 * k);
-    inn(ctx, 2.2, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.68)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
+    var ah = story ? 46 : 36, fpx = Math.round(28 * k);
+    inn(ctx, 2.2, .8, 10, function () { linkLine(ctx, o.short || o.host, m, y, fpx, 'rgba(251,250,248,.68)', W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
     if (o.listen) {   // where to watch: a real button, with YouTube's mark
       var bpx = Math.round(30 * k), bh = bpx * 2.3; y -= (story ? 54 : 34) + bh; var yb = y;
       inn(ctx, 1.85, .7, 0, function () { watchButton(ctx, o.listen, W / 2, yb, bpx, 'center', W - 2 * m); }, .88, W / 2, yb + bh / 2);
@@ -416,9 +428,9 @@
       if (o.tag) pill(ctx, o.tag.toUpperCase(), W - m, m + (lw * 229 / 645) / 2 - (story ? 26 : 22), story ? 26 : 22, 'outline', WHITE, 'right', W - 2 * m - lw - 30);
     });
     // bottom block, built upwards: link and date, the YouTube button, the artist, the title, the live kicker
-    var y = H - m, ah = story ? 64 : 50, fpx = story ? 26 : 21;
+    var y = H - m, ah = story ? 46 : 36, fpx = story ? 26 : 21;
     inn(ctx, 2.2, .8, 10, function () {
-      var lw0 = text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.72)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40);
+      var lw0 = linkLine(ctx, o.short || o.host, m, y, fpx, 'rgba(251,250,248,.72)', W - 2 * m - artiumW(ah) - 40);
       if (o.sub) { var r = W - m - artiumW(ah) - 36; if (m + lw0 + 40 < r - 160) text(ctx, o.sub, r, y, 500, fpx, 'rgba(251,250,248,.55)', 'right', false, 0, r - m - lw0 - 40); }
       artium(ctx, W - m, y, fpx, ah);
     });
@@ -537,8 +549,8 @@
     }, .94, cx0 + size / 2, cy0 + size / 2);
     // the words, from the bottom up
     var y = H - m + (story ? 0 : 6);
-    var ah = story ? 62 : 46, fpx = story ? 26 : 19;
-    inn(ctx, 2.3, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
+    var ah = story ? 44 : 34, fpx = story ? 26 : 19;
+    inn(ctx, 2.3, .8, 10, function () { linkLine(ctx, o.short || o.host, m, y, fpx, 'rgba(244,236,223,.62)', W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
     y -= story ? 14 : 10;
     var plats = o.platforms || [], bpx = story ? 28 : 20, gap = story ? 14 : 10;
     if (plats.length) {
@@ -656,29 +668,31 @@
     return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'vendor/mp4-muxer.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function encodeVideo(paint, W, H, onProg, cancelled, before) {
+  function encodeVideo(paint, W, H, onProg, cancelled, before, fps) {
+    var F = fps || FPS;
     var codecs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'], cfg = null;
     function pick(i) {
       if (i >= codecs.length) return Promise.reject(new Error('This browser cannot make H.264 video'));
-      var c = { codec: codecs[i], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } };
+      var c = { codec: codecs[i], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: F, latencyMode: 'quality', avc: { format: 'avc' } };
       return VideoEncoder.isConfigSupported(c).then(function (r) { if (r.supported) return c; return pick(i + 1); }, function () { return pick(i + 1); });
     }
     return loadMuxer().then(function () { return pick(0); }).then(function (c) {
       cfg = c;
-      var muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      var muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: F }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
       var err = null, enc = new VideoEncoder({ output: function (chunk, meta) { muxer.addVideoChunk(chunk, meta); }, error: function (e) { err = e; } });
       enc.configure(cfg);
-      var cnv = layer(W, H), x = cnv.getContext('2d'), N = Math.round(DUR * FPS), i = 0;
+      var cnv = layer(W, H), x = cnv.getContext('2d'), N = Math.round(DUR * F), i = 0;
       function step() {
         if (cancelled()) { try { enc.close(); } catch (e) {} return null; }
         if (err) throw err;
         if (i >= N) return enc.flush().then(function () { enc.close(); if (err) throw err; muxer.finalize(); return new Blob([muxer.target.buffer], { type: 'video/mp4' }); });
-        return Promise.resolve(before ? before(i / FPS) : null).then(function () {
+        // the clip is seeked to the middle of its frame, never to an edge where rounding can show the one before
+        return Promise.resolve(before ? before((i + .5) / F) : null).then(function () {
           if (cancelled()) return null;
           // the last frame lands exactly on the still
-          var keep = T; T = i === N - 1 ? null : i / FPS; paint(x, W, H); T = keep;
-          var f = new VideoFrame(cnv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-          enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+          var keep = T; T = i === N - 1 ? null : i / F; paint(x, W, H); T = keep;
+          var f = new VideoFrame(cnv, { timestamp: Math.round(i * 1e6 / F), duration: Math.round(1e6 / F) });
+          enc.encode(f, { keyFrame: i % (F * 2) === 0 }); f.close();
           i++;
           var go = function () { return enc.encodeQueueSize > 6 ? wait(4).then(go) : null; };
           return Promise.resolve(go()).then(function () { if (i % 6 === 0) { onProg(i / N); return wait(0).then(step); } return step(); });
@@ -702,8 +716,9 @@
   function seekTo(v, t) {
     return new Promise(function (res) {
       if (Math.abs(v.currentTime - t) < .001 && v.readyState >= 2) return res();
-      var done = function () { v.removeEventListener('seeked', done); clearTimeout(k); res(); }, k = setTimeout(done, 2000);
-      v.addEventListener('seeked', done); v.currentTime = Math.min(t, (v.duration || 99) - .05);
+      var fin = false, done = function () { if (fin) return; fin = true; v.removeEventListener('seeked', shown); clearTimeout(k); res(); }, k = setTimeout(done, 2000);
+      var shown = function () { if (!v.requestVideoFrameCallback) return done(); v.requestVideoFrameCallback(done); setTimeout(done, 150); };
+      v.addEventListener('seeked', shown); v.currentTime = Math.min(t, (v.duration || 99) - .05);
     });
   }
 
@@ -801,7 +816,7 @@
           if (my !== job) return null;
           return encodeVideo(function (c, W, H) { CLIP = on ? encClip : null; paint(c, W, H); CLIP = null; }, s[0], s[1],
             function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; },
-            on ? function (t) { return seekTo(encClip, t); } : null);
+            on ? function (t) { return seekTo(encClip, t); } : null, on ? CLIP_FPS : FPS);
         })
         .then(function (blob) {
           if (!blob || my !== job) return;
