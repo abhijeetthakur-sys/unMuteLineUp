@@ -412,11 +412,35 @@
     var sx = (vw - sw) / 2, sy = Math.min(Math.max(vh * .3 - sh * (ft || .38), 0), vh - sh);
     ctx.save(); if (bw && CAN_FILTER) ctx.filter = 'grayscale(1)'; ctx.drawImage(v, sx, sy, sw, sh, x, y, w, h); ctx.restore();
   }
+  // a square clip in a tall frame (a song with no vertical clip: a duet, or a performance only in 1080p on YouTube):
+  // the clip shrunk to a few pixels and blown back up fills the frame (a blur every browser can draw, Safari too), darkened,
+  // and the performance itself sits sharp across the full width, high in the frame, its edges fading into that blur
+  var BL1 = null, BL2 = null, SQ = null;
+  function blurFill(ctx, v, W, H, bw, top) {
+    var vw = v.videoWidth, vh = v.videoHeight;
+    if (!BL1) { BL1 = document.createElement('canvas'); BL1.width = 18; BL1.height = 32; BL2 = document.createElement('canvas'); BL2.width = 90; BL2.height = 160; }
+    var b1 = BL1.getContext('2d'), b2 = BL2.getContext('2d'), cw = vh * 9 / 16;
+    b1.drawImage(v, (vw - cw) / 2, 0, cw, vh, 0, 0, 18, 32);
+    b2.imageSmoothingEnabled = true; b2.drawImage(BL1, 0, 0, 90, 160);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if (bw && CAN_FILTER) ctx.filter = 'grayscale(1)';
+    ctx.drawImage(BL2, 0, 0, W, H); ctx.restore();
+    ctx.fillStyle = 'rgba(14,10,8,.38)'; ctx.fillRect(0, 0, W, H);
+    if (!SQ || SQ.width !== W) { SQ = document.createElement('canvas'); SQ.width = W; SQ.height = W; }
+    var q = SQ.getContext('2d'), s = Math.min(vw, vh);
+    q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, W);
+    q.save(); if (bw && CAN_FILTER) q.filter = 'grayscale(1)'; q.drawImage(v, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, W, W); q.restore();
+    q.globalCompositeOperation = 'destination-in';
+    var g = q.createLinearGradient(0, 0, 0, W); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.1, '#000'); g.addColorStop(.74, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    q.fillStyle = g; q.fillRect(0, 0, W, W); q.globalCompositeOperation = 'source-over';
+    ctx.drawImage(SQ, 0, top);
+  }
   // a song as a poster: the performance full-bleed (the vertical clip in the motion version), the cover's words over it
   function songPoster(ctx, W, H, o, ph, logo, bw) {
     var story = H > W, m = story ? 80 : 60;
     ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-    if (CLIP && CLIP.readyState >= 2) videoFill(ctx, CLIP, 0, 0, W, H, bw, story ? .38 : .16);
+    var sqClip = CLIP && CLIP.readyState >= 2 && CLIP.videoWidth && Math.abs(CLIP.videoWidth / CLIP.videoHeight - 1) < .05;
+    if (sqClip && H > W * 1.15) blurFill(ctx, CLIP, W, H, bw, H * .06);
+    else if (CLIP && CLIP.readyState >= 2) videoFill(ctx, CLIP, 0, 0, W, H, bw, story ? .38 : .16);
     else if (ph) photoZ(ctx, ph, 0, 0, W, H, story ? .3 : .2, bw, drift(1.12));
     ctx.fillStyle = vgrad(ctx, 0, H * .2, [[0, 'rgba(14,10,8,.55)'], [1, 'rgba(14,10,8,0)']]); ctx.fillRect(0, 0, W, H * .2);
     ctx.fillStyle = vgrad(ctx, H * (story ? .4 : .22), H, [[0, 'rgba(14,10,8,0)'], [.5, 'rgba(14,10,8,.8)'], [1, 'rgba(14,10,8,.96)']]);
@@ -709,6 +733,7 @@
   function loaded(v) {
     return new Promise(function (res, rej) {
       if (v.readyState >= 2) return res(v);
+      if (v.error) return rej(new Error('no clip'));
       v.addEventListener('loadeddata', function () { res(v); }, { once: true });
       v.addEventListener('error', function () { rej(new Error('no clip')); }, { once: true });
     });
@@ -785,11 +810,19 @@
       });
     }
     // the performance clip (unMute song cards): one element plays in the preview, another is stepped frame by frame for the MP4
-    var SRC = { cover: o.clip, poster: o.vclip }, bad = {}, pvC = {}, encC = {};
+    var SRC = { cover: o.clip, poster: o.vclip || o.clip }, bad = {}, pvC = {}, encC = {};
     function useClip() { var s = SRC[state.look]; return CAN_MOTION && s && !bad[state.look] ? s : null; }
+    // not every song has a vertical clip (duets, and performances only in 1080p, are skipped by tools/clips.py): the Poster then plays the square one
+    function fallBack(k) {
+      if (k === 'poster' && o.clip && SRC.poster !== o.clip) { SRC.poster = o.clip; if (pvC[k]) pvC[k].pause(); delete pvC[k]; delete encC[k]; return true; }
+      bad[k] = true; return false;
+    }
     function pvClipFor() {
       var k = state.look; if (!useClip()) return null;
-      if (!pvC[k]) { pvC[k] = clipEl(SRC[k]); pvC[k].loop = true; pvC[k].addEventListener('error', function () { bad[k] = true; }); }
+      if (!pvC[k]) {
+        var v = pvC[k] = clipEl(SRC[k]); v.loop = true;
+        v.addEventListener('error', function () { if (pvC[k] !== v) return; if (fallBack(k) && state.look === k && raf) { stopPreview(); startPreview(); } });
+      }
       return pvC[k];
     }
     function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; for (var k in pvC) pvC[k].pause(); }
@@ -811,9 +844,10 @@
       labels('Making the video\u2026');
       var withClip = useClip(), lk = state.look, encClip = null;
       if (withClip) encClip = encC[lk] || (encC[lk] = clipEl(withClip));
-      (withClip ? loaded(encClip).then(function () { return true; }, function () { bad[lk] = true; return false; }) : Promise.resolve(false))
+      (withClip ? loaded(encClip).then(function () { return true; }, function () { return fallBack(lk) ? 'retry' : false; }) : Promise.resolve(false))
         .then(function (on) {
           if (my !== job) return null;
+          if (on === 'retry') { makeVideo(); return null; }
           return encodeVideo(function (c, W, H) { CLIP = on ? encClip : null; paint(c, W, H); CLIP = null; }, s[0], s[1],
             function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; },
             on ? function (t) { return seekTo(encClip, t); } : null, on ? CLIP_FPS : FPS);
