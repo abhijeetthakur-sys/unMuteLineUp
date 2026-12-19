@@ -269,6 +269,131 @@
     }
   }
 
+
+  /* ---------- an Artium Originals release: a label look. Velvet, fine diagonal lines, a brand-gradient band behind the cover ---------- */
+  var VELVET = '#0E080C', IVORY = '#F4ECDF', O_BLUE = '#4C6FFF', O_WAVE = '#E040B5';
+  // the platforms' own marks, drawn small beside their names
+  function mark(ctx, kind, x, y, s) {
+    ctx.save();
+    if (kind === 'spotify') {
+      ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.fillStyle = '#1ED760'; ctx.fill();
+      ctx.strokeStyle = '#000'; ctx.lineCap = 'round';
+      [[.30, .34, .105], [.25, .52, .088], [.2, .68, .072]].forEach(function (a) {
+        var hw = s * a[0], yy = y + s * a[1]; ctx.lineWidth = s * a[2];
+        ctx.beginPath(); ctx.moveTo(x + s / 2 - hw, yy); ctx.quadraticCurveTo(x + s / 2, yy - s * .1, x + s / 2 + hw * 1.02, yy + s * .05); ctx.stroke();
+      });
+    } else if (kind === 'youtube') {
+      var w = s * 1.42, h = s; rrect(ctx, x, y, w, h, s * .24); ctx.fillStyle = '#FF0033'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + w * .4, y + h * .29); ctx.lineTo(x + w * .66, y + h * .5); ctx.lineTo(x + w * .4, y + h * .71); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+    } else if (kind === 'apple') {
+      rrect(ctx, x, y, s, s, s * .23); var g = ctx.createLinearGradient(0, y, 0, y + s); g.addColorStop(0, '#FA586A'); g.addColorStop(1, '#FB233B'); ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = s * .075;
+      var h1 = [x + s * .36, y + s * .7], h2 = [x + s * .66, y + s * .63];
+      [h1, h2].forEach(function (p) { ctx.beginPath(); ctx.ellipse(p[0], p[1], s * .1, s * .08, -.35, 0, Math.PI * 2); ctx.fill(); });
+      ctx.beginPath(); ctx.moveTo(h1[0] + s * .085, h1[1]); ctx.lineTo(h1[0] + s * .085, y + s * .3); ctx.moveTo(h2[0] + s * .085, h2[1]); ctx.lineTo(h2[0] + s * .085, y + s * .23); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(h1[0] + s * .05, y + s * .27); ctx.lineTo(h2[0] + s * .12, y + s * .19); ctx.lineTo(h2[0] + s * .12, y + s * .3); ctx.lineTo(h1[0] + s * .05, y + s * .38); ctx.closePath(); ctx.fill();
+    } else if (kind === 'jiosaavn') {
+      ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.fillStyle = '#2BC5B4'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 800, s * .62, false); track(ctx, 0, s); ctx.fillText('\u266b', x + s / 2, y + s * .54);
+    }
+    ctx.restore();
+    return kind === 'youtube' ? s * 1.42 : s;
+  }
+  var PLAT = { spotify: 'Spotify', apple: 'Apple Music', youtube: 'YouTube', jiosaavn: 'JioSaavn' };
+  function badgeW(ctx, p, px) { setFont(ctx, 600, px, false); track(ctx, 0, px); return px * .9 + (p === 'youtube' ? px * 1.42 * 1.05 : px * 1.05) + px * .5 + ctx.measureText(PLAT[p]).width + px * .9; }
+  function badge(ctx, p, x, y, px) {
+    var w = badgeW(ctx, p, px), h = px * 2.1;
+    rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(244,236,223,.07)'; ctx.fill(); ctx.strokeStyle = 'rgba(244,236,223,.32)'; ctx.lineWidth = 2; ctx.stroke();
+    var iw = mark(ctx, p, x + px * .9, y + (h - px * 1.05) / 2, px * 1.05);
+    setFont(ctx, 600, px, false); track(ctx, 0, px); ctx.fillStyle = IVORY; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(PLAT[p], x + px * .9 + iw + px * .5, y + h / 2 + px * .04); ctx.textBaseline = 'alphabetic';
+    return w;
+  }
+  // rows of badges, left-aligned from x, wrapping at maxW; returns the height used
+  function badges(ctx, list, x, y, px, maxW, gap) {
+    var cx = x, cy = y, h = px * 2.1;
+    list.forEach(function (p) { var w = badgeW(ctx, p, px); if (cx > x && cx + w > x + maxW) { cx = x; cy += h + gap; } badge(ctx, p, cx, cy, px); cx += w + gap; });
+    return cy + h - y;
+  }
+  function diagonals(ctx, W, H, step, alpha) {
+    ctx.save(); ctx.strokeStyle = 'rgba(244,236,223,' + alpha + ')'; ctx.lineWidth = 1.5;
+    for (var d = -H; d < W + H; d += step) { ctx.beginPath(); ctx.moveTo(d, H); ctx.lineTo(d + H * .62, 0); ctx.stroke(); }
+    ctx.restore();
+  }
+  function band(ctx, W, H, cx, cy, width, alpha) {   // a wide stripe through (cx, cy), at the same angle as the lines
+    var ang = Math.atan2(-1, .62), L = Math.hypot(W, H) * 1.2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    var g = ctx.createLinearGradient(-L / 2, 0, L / 2, 0); g.addColorStop(0, O_BLUE); g.addColorStop(.55, O_WAVE); g.addColorStop(1, '#FF7A59');
+    ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(-L / 2, -width / 2, L, width);
+    ctx.globalAlpha = alpha * .9; ctx.fillRect(-L / 2, width / 2 + width * .18, L, width * .12);   // a thin echo line
+    ctx.restore();
+  }
+  function label(ctx, W, H, o, ph, logo, bw, ratio) {
+    var story = H > W, m = story ? 80 : 60;
+    ctx.fillStyle = VELVET; ctx.fillRect(0, 0, W, H);
+    if (ph) { ctx.globalAlpha = .5; ctx.drawImage(blurred(ph, W, H, false), 0, 0); ctx.globalAlpha = 1; }
+    ctx.fillStyle = 'rgba(14,8,12,.55)'; ctx.fillRect(0, 0, W, H);
+    diagonals(ctx, W, H, story ? 30 : 26, .07);
+    var size = story ? 800 : 540, cx0 = story ? (W - size) / 2 : W - m - size, cy0 = story ? 330 : 150;
+    band(ctx, W, H, cx0 + size / 2, cy0 + size / 2, story ? 300 : 210, .92);
+    ctx.fillStyle = vgrad(ctx, H * .55, H, [[0, 'rgba(14,8,12,0)'], [1, 'rgba(14,8,12,.85)']]); ctx.fillRect(0, H * .55, W, H * .45);
+    grain(ctx, W, H, .08);
+    // logo top left, "Out now" top right
+    var lh = story ? 84 : 58, lw = lh * ratio;
+    if (logo) ctx.drawImage(logo, m - 6, story ? 92 : 56, lw, lh);
+    text(ctx, (o.kicker || 'Out now').toUpperCase(), W - m, (story ? 92 : 56) + lh * .62, 700, story ? 24 : 18, 'rgba(244,236,223,.8)', 'right', true, .14);
+    // the cover: square and sharp, an ivory frame line set off it
+    var off = story ? 22 : 16;
+    ctx.strokeStyle = 'rgba(244,236,223,.85)'; ctx.lineWidth = 2; ctx.strokeRect(cx0 - off, cy0 - off, size, size);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = story ? 70 : 50; ctx.shadowOffsetY = story ? 30 : 20;
+    ctx.fillStyle = VELVET; ctx.fillRect(cx0, cy0, size, size); ctx.restore();
+    if (ph) ctx.drawImage(photoLayer(ph, size, size, .5, false), cx0, cy0);
+    // the words, from the bottom up
+    var y = H - m + (story ? 0 : 6);
+    text(ctx, o.short || o.host, m, y, 500, story ? 26 : 19, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m);
+    var plats = o.platforms || [], bpx = story ? 28 : 20, gap = story ? 14 : 10;
+    if (plats.length) {
+      // measure the rows first, then draw them above the link
+      var rows = 1, cx = 0; plats.forEach(function (p) { var w = badgeW(ctx, p, bpx); if (cx > 0 && cx + w > W - 2 * m) { rows++; cx = 0; } cx += w + gap; });
+      var bh = rows * bpx * 2.1 + (rows - 1) * gap;
+      y -= (story ? 54 : 38) + bh;
+      badges(ctx, plats, m, y, bpx, W - 2 * m, gap);
+      y -= story ? 30 : 20;
+      text(ctx, 'LISTEN ON', m, y, 700, story ? 20 : 15, 'rgba(244,236,223,.6)', 'left', true, .16);
+    }
+    if (story) {
+      if (o.artist) { y -= 70; text(ctx, o.artist, m, y, 400, 42, 'rgba(244,236,223,.92)', 'left', false, 0, W - 2 * m); }
+      y -= 66;
+      var n = titleLines(ctx, o.title, W - 2 * m, 124);
+      setFont(ctx, 800, n.px, true); track(ctx, -.01, n.px); ctx.fillStyle = IVORY; ctx.textAlign = 'left';
+      n.lines.forEach(function (l, i) { ctx.fillText(l, m - n.px * .03, y - (n.lines.length - 1 - i) * n.px * .92); });
+      return;
+    }
+    // the post: title and artist stacked in the column beside the cover, bottom-aligned with it
+    var colW = cx0 - off - m - 30, bottom = cy0 + size - 6;
+    text(ctx, o.artist || '', m, bottom, 400, 26, 'rgba(244,236,223,.92)', 'left', false, 0, colW);
+    var t = wrapFit(ctx, o.title.toUpperCase(), colW, bottom - 52 - (cy0 + 10), 78);
+    setFont(ctx, 800, t.px, true); track(ctx, -.01, t.px); ctx.fillStyle = IVORY; ctx.textAlign = 'left';
+    var base = bottom - 52;
+    t.lines.forEach(function (l, i) { ctx.fillText(l, m - t.px * .03, base - (t.lines.length - 1 - i) * t.px * .94); });
+  }
+  // word-wrap into a narrow column: the biggest size where every line fits the width and the block fits the height
+  function wrapFit(ctx, str, maxW, maxH, maxPx) {
+    var words = str.split(/\s+/), px, lines;
+    for (px = maxPx; px >= 26; px -= 2) {
+      setFont(ctx, 800, px, true); track(ctx, -.01, px);
+      lines = []; var cur = '', ok = true;
+      words.forEach(function (w) {
+        if (ctx.measureText(w).width > maxW) ok = false;
+        var t = cur ? cur + ' ' + w : w;
+        if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
+      });
+      lines.push(cur);
+      if (ok && lines.length * px * .94 <= maxH) break;
+    }
+    return { lines: lines, px: px };
+  }
+
   /* ---------- the sheet ---------- */
   var CSS =
     '.ums{position:fixed;inset:0;z-index:2147483647;background:rgba(14,10,8,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;font-family:' + FAM + ';color:' + INK + ';animation:umsIn .35s cubic-bezier(.2,.75,.15,1)}' +
@@ -329,7 +454,7 @@
     if (!document.getElementById('ums-css')) { var st = document.createElement('style'); st.id = 'ums-css'; st.textContent = CSS; document.head.appendChild(st); }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var isSong = o.kind === 'song', looks = o.looks || (isSong ? ['cover'] : ['poster', 'card']);
-    var LOOK = { poster: 'Poster', card: 'Card', cover: 'Cover' };
+    var LOOK = { poster: 'Poster', card: 'Card', cover: 'Cover', label: 'Label' };
     var state = { fmt: touch ? 'story' : 'post', look: looks[0], bw: false, ph: 0 };
     var who = isSong ? o.title : o.name;
     var canShareFiles = !!(navigator.canShare && window.File);
@@ -369,7 +494,8 @@
     function draw() {
       var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
       var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
-      if (state.look === 'cover') song(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
+      if (state.look === 'label') label(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
+      else if (state.look === 'cover') song(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
       else if (isSong) poster(ctx, s[0], s[1], { name: o.title, line: o.artist, eyebrow: o.eyebrow, tag: o.tag, sub: o.sub, short: o.short, host: o.host }, ph, logoImg, state.bw);
       else (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
       file = null; pv.classList.remove('on'); cw();
@@ -433,15 +559,13 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* an Artium Originals release (a song from talent-at-artium.vercel.app/originals/releases.js): its cover, title, artist and where to listen */
-  var PORTAL = 'https://talent-at-artium.vercel.app/', MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var PORTAL = 'https://talent-at-artium.vercel.app/';
   function originals(s, extra) {
-    var plats = [['spotify', 'Spotify'], ['apple', 'Apple Music'], ['jiosaavn', 'JioSaavn'], ['youtube', 'YouTube']].filter(function (x) { return s[x[0]]; }).map(function (x) { return x[1]; });
+    var plats = ['spotify', 'apple', 'youtube', 'jiosaavn'].filter(function (k) { return s[k]; });
     var names = s.lead ? [s.lead] : (s.singers && s.singers.length ? s.singers : s.music || []);
     var by = s.many && !s.lead ? 'Many voices from Artium' : names.length < 3 ? names.join(' & ') : names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
-    var d = (s.date || '').split('-').map(Number);
     var o = {
-      kind: 'song', title: s.title, artist: by, file: s.id, eyebrow: 'Artium Originals', tag: d[2] ? d[2] + ' ' + MON[d[1] - 1] + ' ' + d[0] : '',
-      listen: plats.length ? 'Listen on ' + plats.join(' \u00b7 ') : '', looks: ['cover'], colour: false,
+      kind: 'song', title: s.title, artist: by, file: s.id, platforms: plats, looks: ['label'], colour: false,
       photos: [{ src: PORTAL + s.art, fx: .5, fy: .5 }], logoSrc: PORTAL + 'img/brand/originals-logo-white.png',
       url: PORTAL + 'originals/s/' + s.id + '/', short: 'talent-at-artium.vercel.app/originals/s/' + s.id
     };
