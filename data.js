@@ -49,7 +49,7 @@ window.UNMUTE = {
       note: 'Seven performers at Ameyaa Social. Carnatic classical, and Hindi and Telugu film songs, from learners and teachers.' },
     { id: 'london-2026', n: 5, city: 'London', date: '2026-07-25', venue: 'CoLabs, OPEN Southall',
       note: 'The first edition outside India, held at CoLabs in Southall.' },
-    { id: 'mumbai-2026', n: 6, city: 'Mumbai', date: '2026-12-16', venue: '', count: 9,
+    { id: 'mumbai-2026', n: 6, city: 'Mumbai', date: '2026-12-16', venue: 'The Artium Stage', count: 9,
       page: 'mumbai/dec-2026/', postcard: 'cl:v1794481164/unMute_Postcard_Mumbai_hl37xm.png',
       postcardCrop: 'c_crop,x_44,y_42,w_1652,h_1150',
       note: 'Nine performers.' },
@@ -722,25 +722,141 @@ window.UNMUTE.artists.forEach(function (a) {
    0.642,
    0.273
   ],
+  "img/mumbai-2026/aadya-mohanty-1.jpg": [
+   0.503,
+   0.266
+  ],
+  "img/mumbai-2026/aadya-mohanty-2.jpg": [
+   0.412,
+   0.268
+  ],
+  "img/mumbai-2026/aadya-mohanty-hero.jpg": [
+   0.463,
+   0.462
+  ],
   "img/mumbai-2026/aadya-mohanty-lineup.jpg": [
    0.546,
    0.348
+  ],
+  "img/mumbai-2026/anay-pratapwar-1.jpg": [
+   0.499,
+   0.202
+  ],
+  "img/mumbai-2026/anay-pratapwar-2.jpg": [
+   0.498,
+   0.209
   ],
   "img/mumbai-2026/anay-pratapwar-lineup.jpg": [
    0.477,
    0.313
   ],
+  "img/mumbai-2026/anvita-mohod-1.jpg": [
+   0.501,
+   0.262
+  ],
+  "img/mumbai-2026/anvita-mohod-2.jpg": [
+   0.5,
+   0.211
+  ],
+  "img/mumbai-2026/anvita-mohod-hero.jpg": [
+   0.571,
+   0.346
+  ],
+  "img/mumbai-2026/anvita-mohod-lineup.jpg": [
+   0.501,
+   0.302
+  ],
+  "img/mumbai-2026/apeksha-panchal-1.jpg": [
+   0.501,
+   0.281
+  ],
+  "img/mumbai-2026/apeksha-panchal-2.jpg": [
+   0.501,
+   0.22
+  ],
+  "img/mumbai-2026/apeksha-panchal-hero.jpg": [
+   0.651,
+   0.358
+  ],
   "img/mumbai-2026/apeksha-panchal-lineup.jpg": [
    0.525,
    0.287
+  ],
+  "img/mumbai-2026/group.jpg": [
+   0.465,
+   0.388
+  ],
+  "img/mumbai-2026/ian-daniel-1.jpg": [
+   0.5,
+   0.307
+  ],
+  "img/mumbai-2026/ian-daniel-2.jpg": [
+   0.525,
+   0.137
+  ],
+  "img/mumbai-2026/ian-daniel-hero.jpg": [
+   0.562,
+   0.359
   ],
   "img/mumbai-2026/ian-daniel-lineup.jpg": [
    0.5,
    0.353
   ],
+  "img/mumbai-2026/kaustubh-bagchi-1.jpg": [
+   0.501,
+   0.262
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-2.jpg": [
+   0.5,
+   0.182
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-hero.jpg": [
+   0.469,
+   0.239
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-lineup.jpg": [
+   0.453,
+   0.304
+  ],
+  "img/mumbai-2026/rachel-dohling-1.jpg": [
+   0.501,
+   0.139
+  ],
+  "img/mumbai-2026/rachel-dohling-2.jpg": [
+   0.503,
+   0.137
+  ],
+  "img/mumbai-2026/rachel-dohling-lineup.jpg": [
+   0.549,
+   0.243
+  ],
+  "img/mumbai-2026/radnyee-marotkar-1.jpg": [
+   0.5,
+   0.159
+  ],
+  "img/mumbai-2026/radnyee-marotkar-2.jpg": [
+   0.502,
+   0.16
+  ],
+  "img/mumbai-2026/radnyee-marotkar-hero.jpg": [
+   0.432,
+   0.194
+  ],
   "img/mumbai-2026/radnyee-marotkar-lineup.jpg": [
    0.465,
    0.25
+  ],
+  "img/mumbai-2026/sarah-shinde-1.jpg": [
+   0.617,
+   0.365
+  ],
+  "img/mumbai-2026/sarah-shinde-2.jpg": [
+   0.5,
+   0.139
+  ],
+  "img/mumbai-2026/sarah-shinde-hero.jpg": [
+   0.714,
+   0.399
   ],
   "img/mumbai-2026/sarah-shinde-lineup.jpg": [
    0.475,
@@ -917,122 +1033,6 @@ window.UNMUTE.artists.forEach(function (a) {
   "yt:zfrRiUW48uY:0": [
    0.311,
    0.226
-  ],
-  "img/mumbai-2026/radnyee-marotkar-1.jpg": [
-   0.5,
-   0.159
-  ],
-  "img/mumbai-2026/radnyee-marotkar-2.jpg": [
-   0.502,
-   0.16
-  ],
-  "img/mumbai-2026/anvita-mohod-1.jpg": [
-   0.501,
-   0.262
-  ],
-  "img/mumbai-2026/anvita-mohod-2.jpg": [
-   0.5,
-   0.211
-  ],
-  "img/mumbai-2026/anay-pratapwar-1.jpg": [
-   0.499,
-   0.202
-  ],
-  "img/mumbai-2026/anay-pratapwar-2.jpg": [
-   0.498,
-   0.209
-  ],
-  "img/mumbai-2026/sarah-shinde-1.jpg": [
-   0.617,
-   0.365
-  ],
-  "img/mumbai-2026/sarah-shinde-2.jpg": [
-   0.5,
-   0.139
-  ],
-  "img/mumbai-2026/rachel-dohling-1.jpg": [
-   0.501,
-   0.139
-  ],
-  "img/mumbai-2026/rachel-dohling-2.jpg": [
-   0.503,
-   0.137
-  ],
-  "img/mumbai-2026/apeksha-panchal-1.jpg": [
-   0.501,
-   0.281
-  ],
-  "img/mumbai-2026/apeksha-panchal-2.jpg": [
-   0.501,
-   0.22
-  ],
-  "img/mumbai-2026/aadya-mohanty-1.jpg": [
-   0.412,
-   0.268
-  ],
-  "img/mumbai-2026/aadya-mohanty-2.jpg": [
-   0.501,
-   0.247
-  ],
-  "img/mumbai-2026/ian-daniel-1.jpg": [
-   0.5,
-   0.307
-  ],
-  "img/mumbai-2026/ian-daniel-2.jpg": [
-   0.525,
-   0.137
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-1.jpg": [
-   0.501,
-   0.262
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-2.jpg": [
-   0.5,
-   0.182
-  ],
-  "img/mumbai-2026/anvita-mohod-lineup.jpg": [
-   0.501,
-   0.302
-  ],
-  "img/mumbai-2026/rachel-dohling-lineup.jpg": [
-   0.549,
-   0.243
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-lineup.jpg": [
-   0.453,
-   0.304
-  ],
-  "img/mumbai-2026/radnyee-marotkar-hero.jpg": [
-   0.432,
-   0.194
-  ],
-  "img/mumbai-2026/anvita-mohod-hero.jpg": [
-   0.571,
-   0.346
-  ],
-  "img/mumbai-2026/sarah-shinde-hero.jpg": [
-   0.714,
-   0.399
-  ],
-  "img/mumbai-2026/apeksha-panchal-hero.jpg": [
-   0.651,
-   0.358
-  ],
-  "img/mumbai-2026/aadya-mohanty-hero.jpg": [
-   0.463,
-   0.462
-  ],
-  "img/mumbai-2026/ian-daniel-hero.jpg": [
-   0.562,
-   0.359
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-hero.jpg": [
-   0.469,
-   0.239
-  ],
-  "img/mumbai-2026/group.jpg": [
-   0.465,
-   0.388
   ]
  }
 });
