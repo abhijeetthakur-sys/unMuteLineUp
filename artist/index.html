@@ -316,7 +316,7 @@
         kind: 'song', title: v.song || song || 'Live at unMute', artist: a.name + (v.with ? ' & ' + v.with : ''), file: a.slug + '-' + v.id,
         eyebrow: 'Live at unMute ' + e.city, tag: U.epTag(a) || (e.city + ' ' + U.year(e) + ' | S' + U.pad2(U.season(e))), sub: U.dateMed(e),
         listen: 'Watch the performance on YouTube', play: true, looks: ['cover', 'poster'],
-        clip: '../clips/' + v.id + '.mp4',   // the motion video plays this moment of the performance (tools/clips.py); without it, the still
+        clip: '../clips/' + v.id + '.mp4', vclip: '../clips/v/' + v.id + '.mp4',   // the motion video plays this moment of the performance (tools/clips.py); without it, the still
         url: 'https://artiumunmute.vercel.app/a/' + a.slug + '/', short: 'artiumunmute.vercel.app/a/' + a.slug,
         logo: U.logo(''), returnFocus: b, endpoint: U.ENDPOINT,
         photos: stills.filter(function (p, i) { return stills.indexOf(p) === i; }).map(function (p) {

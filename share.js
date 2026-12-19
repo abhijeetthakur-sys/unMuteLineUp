@@ -66,6 +66,11 @@
   var T = null, DUR = 8, FPS = 30;
   // CLIP: a <video> of the performance (clips/<youtube-id>.mp4) to play in the song card's square; set only while a motion frame is drawn
   var CLIP = null;
+  // the Artium Academy logo (white, with its tagline), signed on every card: img/brand/artium-academy.svg on this site
+  var ARTIUM = null, ARTIUM_R = 1031.39 / 409.24;
+  function artiumW(h) { return ARTIUM ? h * ARTIUM_R : 0; }
+  // right-aligned at xr, centred on a line of text whose baseline is y and size px
+  function artium(ctx, xr, y, px, h) { if (!ARTIUM) return; ctx.save(); ctx.globalAlpha *= .92; ctx.drawImage(ARTIUM, xr - h * ARTIUM_R, y - px * .36 - h / 2, h * ARTIUM_R, h); ctx.restore(); }
   function ease(p) { return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 4); }
   function at(start, dur) { return T == null ? 1 : ease((T - start) / dur); }
   // draw fn() faded and risen in from dy below (and grown from scale s0 about cx, cy); returns what fn returns
@@ -203,14 +208,17 @@
     });
     // bottom block, built upwards
     var y = H - m;
+    var ah = story ? 66 : 52, fpx = story ? 28 : 24;
     inn(ctx, 2.0, .8, 14, function () {
-      text(ctx, o.short || o.host, m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'left', false, 0, (W - 2 * m) * .64);
-      if (o.sub) text(ctx, o.sub, W - m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'right', false, 0, (W - 2 * m) * .32);
+      text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.72)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40);
+      artium(ctx, W - m, y, fpx, ah);
     });
-    y -= story ? 50 : 42;
+    y -= story ? 58 : 48;
     ctx.fillStyle = 'rgba(251,250,248,.28)'; ctx.fillRect(m, y, (W - 2 * m) * at(1.55, 1.1), 2);
     y -= story ? 46 : 36;
-    if (o.line) { var ly = y; inn(ctx, 1.35, .8, 18, function () { text(ctx, o.line, m, ly, 400, story ? 40 : 32, 'rgba(251,250,248,.9)', 'left'); }); }
+    var subW = 0;
+    if (o.sub) { var sy0 = y; subW = inn(ctx, 1.6, .8, 18, function () { return text(ctx, o.sub, W - m, sy0, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'right'); }) || 0; }
+    if (o.line) { var ly = y; inn(ctx, 1.35, .8, 18, function () { text(ctx, o.line, m, ly, 400, story ? 40 : 32, 'rgba(251,250,248,.9)', 'left', false, 0, W - 2 * m - subW - 30); }); }
     y -= story ? 64 : 50;
     var n = nameLines(ctx, o.name, W - 2 * m, story ? 200 : 150);
     var top = drawName(ctx, n, m - n.px * .03, y, 'left', .75);
@@ -244,12 +252,15 @@
       y += 44;
       inn(ctx, 1.7, .7, 0, function () { pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  \u00b7  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920); }, .86, W / 2, y + 24);
       if (o.tag) inn(ctx, 1.85, .7, 0, function () { pill(ctx, o.tag.toUpperCase(), W / 2, y + 66, 22, 'outline', WHITE, 'center', 920); }, .86, W / 2, y + 88);
-      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, W / 2, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'center', false, 0, 920); });
+      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, 80, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'left', false, 0, 920 - artiumW(64) - 40); artium(ctx, W - 80, H - 80, 26, 64); });
     } else {
       var m = 60, pw2 = 470;
       framed(m, m, pw2, H - 2 * m, 26, .3);
       var cx = m + pw2 + 56, cw = W - cx - m;
-      var lw2 = 210; inn(ctx, .3, .8, 0, function () { if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645); });
+      var lw2 = 190; inn(ctx, .3, .8, 0, function () {
+        if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645);
+        artium(ctx, W - m, m + 6 + lw2 * 229 / 645 / 2 + 22 * .36, 22, 50);
+      });
       inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, cx, H - m - 4, 500, 22, 'rgba(251,250,248,.7)', 'left', false, 0, cw); });
       var yb = H - m - 60;
       if (o.sub) { var sy = yb; inn(ctx, 1.85, .7, 12, function () { text(ctx, o.sub, cx, sy, 500, 24, 'rgba(251,250,248,.85)', 'left'); }); yb -= 40; }
@@ -303,31 +314,33 @@
     var lh = story ? 92 : 62, lw = lh * ratio, top = story ? 104 : 50;
     inn(ctx, 0, .8, 0, function () { if (logo) ctx.drawImage(logo, (W - lw) / 2, top, lw, lh); });
     var bandTop = top + lh + (story ? 72 : 36);
+    if (o.tag) {   // the edition, small, under the logo
+      var tpx = Math.round(22 * k), tgy = top + lh + (story ? 30 : 18);
+      inn(ctx, .3, .8, 0, function () { pill(ctx, o.tag.toUpperCase(), W / 2, tgy, tpx, 'outline', WHITE, 'center', W - 2 * m); });
+      bandTop = tgy + tpx * 2 + (story ? 56 : 26);
+    }
     // the words, built upwards from the link at the bottom
     var y = H - m + (story ? 0 : 8);
-    inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, W / 2, y, 500, Math.round(28 * k), 'rgba(251,250,248,.68)', 'center', false, 0, W - 2 * m); });
-    if (o.listen) { y -= story ? 72 : 50; var yl = y; inn(ctx, 1.9, .8, 12, function () { text(ctx, o.listen.toUpperCase(), W / 2, yl, 700, Math.round(24 * k), 'rgba(251,250,248,.88)', 'center', true, .06, W - 2 * m); }); }
-    var pills = [o.eyebrow, o.tag].filter(Boolean).map(function (x) { return x.toUpperCase(); }), ppx = Math.round(24 * k);
-    if (pills.length) inn(ctx, 1.65, .8, 0, function () { pillRow(); }, .9, W / 2, y - (story ? 64 : 44) - ppx);
-    else pillRow();
-    function pillRow() {
-      if (!pills.length) return;
-      y -= (story ? 64 : 44) + ppx * 2;
-      var gap = 16, ws = pills.map(function (p) { return pillW(ctx, p, ppx); }), tw = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (pills.length - 1);
-      if (tw <= W - 2 * m) {
-        var x = (W - tw) / 2;
-        pills.forEach(function (p, i) { pill(ctx, p, x, y, ppx, i === 0 ? YELLOW : 'outline', i === 0 ? INK : WHITE, 'left'); x += ws[i] + gap; });
-      } else {   // too wide for one row: stack them
-        pill(ctx, pills[pills.length - 1], W / 2, y, ppx, pills.length > 1 ? 'outline' : YELLOW, pills.length > 1 ? WHITE : INK, 'center', W - 2 * m);
-        if (pills.length > 1) { y -= ppx * 2 + 14; pill(ctx, pills[0], W / 2, y, ppx, YELLOW, INK, 'center', W - 2 * m); }
-      }
+    var ah = story ? 64 : 48, fpx = Math.round(28 * k);
+    inn(ctx, 2.2, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.68)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
+    if (o.listen) {   // where to watch: a real button, with YouTube's mark
+      var bpx = Math.round(30 * k), bh = bpx * 2.3; y -= (story ? 54 : 34) + bh; var yb = y;
+      inn(ctx, 1.85, .7, 0, function () { watchButton(ctx, o.listen, W / 2, yb, bpx, 'center', W - 2 * m); }, .88, W / 2, yb + bh / 2);
+      y -= story ? 22 : 14;
     }
-    if (o.artist) { y -= story ? 56 : 40; var ya = y; inn(ctx, 1.4, .8, 14, function () { text(ctx, o.artist, W / 2, ya, 400, Math.round(42 * k), 'rgba(251,250,248,.92)', 'center', false, 0, W - 2 * m); }); }
+    if (o.artist) { y -= story ? 40 : 30; var ya = y; inn(ctx, 1.4, .8, 14, function () { text(ctx, o.artist, W / 2, ya, 400, Math.round(42 * k), 'rgba(251,250,248,.92)', 'center', false, 0, W - 2 * m); }); }
     y -= story ? 70 : 50;
     var n = titleLines(ctx, o.title || o.name, W - 2 * m, story ? 132 : 92);
     var capTop = drawName(ctx, n, W / 2, y, 'center', 1.0);
-    // the picture: as big a square as fits between the logo and the title
-    var bandBot = capTop - (story ? 80 : 40), size = Math.min(story ? 860 : 560, bandBot - bandTop, W - 2 * m);
+    // "Live at unMute <city>": the kicker, set right above the title
+    var kTop = capTop;
+    if (o.eyebrow) {
+      var kpx = Math.round(30 * k), ky = capTop - (story ? 40 : 26) - kpx * 2;
+      inn(ctx, .8, .7, 0, function () { livePill(ctx, o.eyebrow, W / 2, ky, kpx, 'center', W - 2 * m); }, .88, W / 2, ky + kpx);
+      kTop = ky;
+    }
+    // the picture: as big a square as fits between the logo and the kicker
+    var bandBot = kTop - (story ? 56 : 28), size = Math.min(story ? 860 : 560, bandBot - bandTop, W - 2 * m);
     if (size > 120) {
       var px = (W - size) / 2, py = bandTop + (bandBot - bandTop - size) / 2, r = story ? 30 : 22;
       inn(ctx, .15, 1.2, 60, function () {
@@ -352,6 +365,75 @@
     }
   }
 
+
+  // "LIVE AT UNMUTE <CITY>": yellow, with a red dot that breathes in the motion version
+  function livePill(ctx, s, cx, y, px, align, maxW) {
+    s = s.toUpperCase();
+    setFont(ctx, 800, px, true); track(ctx, .05, px);
+    var dot = px * .56, inner = function () { return dot + px * .5 + ctx.measureText(s).width; };
+    while (maxW && px > 12 && inner() + px * 1.6 > maxW) { px -= 1; dot = px * .56; setFont(ctx, 800, px, true); track(ctx, .05, px); }
+    var w = inner() + px * 1.6, h = px * 2.1, x = align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx;
+    rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = YELLOW; ctx.fill();
+    var a = T == null ? 1 : .45 + .55 * (.5 + .5 * Math.cos(T * Math.PI * 1.4));
+    ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.arc(x + px * .8 + dot / 2, y + h / 2, dot / 2, 0, Math.PI * 2); ctx.fillStyle = '#E5242B'; ctx.fill(); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.fillText(s, x + px * .8 + dot + px * .5, y + h / 2 + px * .05); ctx.textBaseline = 'alphabetic';
+    return w;
+  }
+  // "Watch the performance on YouTube" as a white button with YouTube's own mark
+  function watchButton(ctx, label, cx, y, px, align, maxW) {
+    var yt = /youtube/i.test(label), mw = function () { return yt ? px * 1.05 * 1.42 + px * .55 : 0; };
+    setFont(ctx, 700, px, false); track(ctx, 0, px);
+    while (maxW && px > 12 && px * 1.9 + mw() + ctx.measureText(label).width > maxW) { px -= 1; setFont(ctx, 700, px, false); track(ctx, 0, px); }
+    var w = px * 1.9 + mw() + ctx.measureText(label).width, h = px * 2.3, x = align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = px; ctx.shadowOffsetY = px * .3;
+    rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = WHITE; ctx.fill(); ctx.restore();
+    var tx = x + px * .95;
+    if (yt) { mark(ctx, 'youtube', tx, y + (h - px * 1.05) / 2, px * 1.05); tx += mw(); }
+    setFont(ctx, 700, px, false); track(ctx, 0, px);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.fillText(label, tx, y + h / 2 + px * .04); ctx.textBaseline = 'alphabetic';
+    return w;
+  }
+  // a video filling a w x h box (vertical performance clips; the subject is already centred across)
+  // ft: where the face (about 30% down the clip) should land in the box; a square post keeps it high, clear of the words
+  function videoFill(ctx, v, x, y, w, h, bw, ft) {
+    var vw = v.videoWidth, vh = v.videoHeight, s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s;
+    var sx = (vw - sw) / 2, sy = Math.min(Math.max(vh * .3 - sh * (ft || .38), 0), vh - sh);
+    ctx.save(); if (bw && CAN_FILTER) ctx.filter = 'grayscale(1)'; ctx.drawImage(v, sx, sy, sw, sh, x, y, w, h); ctx.restore();
+  }
+  // a song as a poster: the performance full-bleed (the vertical clip in the motion version), the cover's words over it
+  function songPoster(ctx, W, H, o, ph, logo, bw) {
+    var story = H > W, m = story ? 80 : 60;
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    if (CLIP && CLIP.readyState >= 2) videoFill(ctx, CLIP, 0, 0, W, H, bw, story ? .38 : .16);
+    else if (ph) photoZ(ctx, ph, 0, 0, W, H, story ? .3 : .2, bw, drift(1.12));
+    ctx.fillStyle = vgrad(ctx, 0, H * .2, [[0, 'rgba(14,10,8,.55)'], [1, 'rgba(14,10,8,0)']]); ctx.fillRect(0, 0, W, H * .2);
+    ctx.fillStyle = vgrad(ctx, H * (story ? .4 : .22), H, [[0, 'rgba(14,10,8,0)'], [.5, 'rgba(14,10,8,.8)'], [1, 'rgba(14,10,8,.96)']]);
+    ctx.fillRect(0, H * .22, W, H * .78);
+    grain(ctx, W, H, .07);
+    var lw = story ? 250 : 190;
+    inn(ctx, .1, .8, 0, function () {
+      if (logo) ctx.drawImage(logo, m, m - 8, lw, lw * 229 / 645);
+      if (o.tag) pill(ctx, o.tag.toUpperCase(), W - m, m + (lw * 229 / 645) / 2 - (story ? 26 : 22), story ? 26 : 22, 'outline', WHITE, 'right', W - 2 * m - lw - 30);
+    });
+    // bottom block, built upwards: link and date, the YouTube button, the artist, the title, the live kicker
+    var y = H - m, ah = story ? 64 : 50, fpx = story ? 26 : 21;
+    inn(ctx, 2.2, .8, 10, function () {
+      var lw0 = text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(251,250,248,.72)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40);
+      if (o.sub) { var r = W - m - artiumW(ah) - 36; if (m + lw0 + 40 < r - 160) text(ctx, o.sub, r, y, 500, fpx, 'rgba(251,250,248,.55)', 'right', false, 0, r - m - lw0 - 40); }
+      artium(ctx, W - m, y, fpx, ah);
+    });
+    y -= story ? 54 : 44;
+    ctx.fillStyle = 'rgba(251,250,248,.28)'; ctx.fillRect(m, y, (W - 2 * m) * at(1.6, 1.1), 2);
+    if (o.listen) {
+      var bpx = story ? 30 : 23, bh = bpx * 2.3; y -= (story ? 40 : 28) + bh; var yb = y;
+      inn(ctx, 1.85, .7, 0, function () { watchButton(ctx, o.listen, m, yb, bpx, 'left', W - 2 * m); }, .9, m + 200, yb + bh / 2);
+    }
+    y -= story ? 50 : 38;
+    if (o.artist) { var ya = y; inn(ctx, 1.4, .8, 16, function () { text(ctx, o.artist, m, ya, 400, story ? 42 : 30, 'rgba(251,250,248,.92)', 'left', false, 0, W - 2 * m); }); y -= story ? 66 : 48; }
+    var n = titleLines(ctx, o.title || o.name, W - 2 * m, story ? 150 : 96);
+    var top = drawName(ctx, n, m - n.px * .03, y, 'left', .95);
+    if (o.eyebrow) { var kpx = story ? 28 : 22, ky = top - (story ? 34 : 24) - kpx * 2.1; inn(ctx, .7, .7, 0, function () { livePill(ctx, o.eyebrow, m, ky, kpx, 'left', W - 2 * m); }, .88, m + 150, ky + kpx); }
+  }
 
   /* ---------- an Artium Originals release: a label look. Velvet, fine diagonal lines, a brand-gradient band behind the cover ---------- */
   var VELVET = '#0E080C', IVORY = '#F4ECDF', O_BLUE = '#4C6FFF', O_WAVE = '#E040B5';
@@ -455,7 +537,9 @@
     }, .94, cx0 + size / 2, cy0 + size / 2);
     // the words, from the bottom up
     var y = H - m + (story ? 0 : 6);
-    inn(ctx, 2.3, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, story ? 26 : 19, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m); });
+    var ah = story ? 62 : 46, fpx = story ? 26 : 19;
+    inn(ctx, 2.3, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, fpx, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m - artiumW(ah) - 40); artium(ctx, W - m, y, fpx, ah); });
+    y -= story ? 14 : 10;
     var plats = o.platforms || [], bpx = story ? 28 : 20, gap = story ? 14 : 10;
     if (plats.length) {
       // measure the rows first, then draw them above the link
@@ -670,7 +754,7 @@
       c.save();
       if (state.look === 'label') label(c, W, H, o, ph, logoImg, state.bw, logoRatio);
       else if (state.look === 'cover') song(c, W, H, o, ph, logoImg, state.bw, logoRatio);
-      else if (isSong) poster(c, W, H, { name: o.title, line: o.artist, eyebrow: o.eyebrow, tag: o.tag, sub: o.sub, short: o.short, host: o.host }, ph, logoImg, state.bw);
+      else if (isSong) songPoster(c, W, H, o, ph, logoImg, state.bw);
       else (state.look === 'card' ? card : poster)(c, W, H, o, ph, logoImg, state.bw);
       c.restore();
     }
@@ -686,12 +770,16 @@
       });
     }
     // the performance clip (unMute song cards): one element plays in the preview, another is stepped frame by frame for the MP4
-    var clipOK = !!o.clip && CAN_MOTION, pvClip = clipOK ? clipEl(o.clip) : null, encClip = null;
-    if (pvClip) { pvClip.loop = true; pvClip.addEventListener('error', function () { clipOK = false; }); }
-    function useClip() { return clipOK && state.look === 'cover'; }
-    function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; if (pvClip) pvClip.pause(); }
+    var SRC = { cover: o.clip, poster: o.vclip }, bad = {}, pvC = {}, encC = {};
+    function useClip() { var s = SRC[state.look]; return CAN_MOTION && s && !bad[state.look] ? s : null; }
+    function pvClipFor() {
+      var k = state.look; if (!useClip()) return null;
+      if (!pvC[k]) { pvC[k] = clipEl(SRC[k]); pvC[k].loop = true; pvC[k].addEventListener('error', function () { bad[k] = true; }); }
+      return pvC[k];
+    }
+    function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; for (var k in pvC) pvC[k].pause(); }
     function startPreview() {
-      var t0 = performance.now(), last = 0, s = SIZE[state.fmt], cl = useClip() ? pvClip : null;
+      var t0 = performance.now(), last = 0, s = SIZE[state.fmt], cl = pvClipFor();
       if (cl) { try { cl.currentTime = 0; } catch (e) {} var pp = cl.play(); if (pp && pp.catch) pp.catch(function () {}); }
       (function tick(now) {
         if (!el.isConnected) return;
@@ -706,9 +794,9 @@
     function makeVideo() {
       var my = ++job, s = SIZE[state.fmt];
       labels('Making the video\u2026');
-      var withClip = useClip();
-      if (withClip && !encClip) encClip = clipEl(o.clip);
-      (withClip ? loaded(encClip).then(function () { return true; }, function () { clipOK = false; return false; }) : Promise.resolve(false))
+      var withClip = useClip(), lk = state.look, encClip = null;
+      if (withClip) encClip = encC[lk] || (encC[lk] = clipEl(withClip));
+      (withClip ? loaded(encClip).then(function () { return true; }, function () { bad[lk] = true; return false; }) : Promise.resolve(false))
         .then(function (on) {
           if (my !== job) return null;
           return encodeVideo(function (c, W, H) { CLIP = on ? encClip : null; paint(c, W, H); CLIP = null; }, s[0], s[1],
@@ -779,7 +867,8 @@
     cv.classList.add('busy');
     var logoP = o.logoSrc ? load(o.logoSrc).then(function (i) { logoRatio = (i.naturalWidth || 645) / (i.naturalHeight || 229); return i; }, function () { return null; }) : o.logo ? load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.logo.replace(/currentColor/g, WHITE))).catch(function () { return null; }) : Promise.resolve(null);
     var photoP = Promise.all(o.photos.map(function (p) { return load(p.src).then(function (img) { return { img: img, fx: p.fx, fy: p.fy }; }, function () { return null; }); }));
-    Promise.all([fonts(), logoP, photoP]).then(function (r) {
+    var artP = ARTIUM ? Promise.resolve(ARTIUM) : load(BASE + 'img/brand/artium-academy.svg').then(function (i) { ARTIUM = i; return i; }, function () { return null; });
+    Promise.all([fonts(), logoP, photoP, artP]).then(function (r) {
       logoImg = r[1]; imgs = r[2];
       if (!imgs[state.ph]) state.ph = Math.max(0, imgs.findIndex(Boolean));
       // photos that could not be loaded drop out of the picker
