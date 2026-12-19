@@ -175,9 +175,9 @@
     </div>
   </section>
 
-  <figure class="band">
-    <img src="https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_auto,w_2400,h_1100,q_auto,f_auto/v1791348629/Screenshot_2026-10-07_at_10.10.00_AM_r21uxz.png" alt="Bhavya Tumuluru singing at unMute Hyderabad, with Kolipaka Veeraswamy on mridangam and Koundinya Pannala on violin" loading="lazy">
-    <figcaption>Bhavya Tumuluru with Kolipaka Veeraswamy and Koundinya Pannala, unMute Hyderabad, May 2026</figcaption>
+  <figure class="band" id="band">
+    <img src="img/mumbai-2026/group.jpg" alt="The nine performers of unMute Mumbai together on stage after the show" loading="lazy">
+    <figcaption>The unMute Mumbai lineup after the show, 16 December 2026</figcaption>
   </figure>
 
   <section class="s" aria-labelledby="how-h">
@@ -328,6 +328,18 @@
     var meta = U.dateMed(e) + (e.venue ? ', ' + esc(e.venue) : '') + (people ? '. ' + people + ' performers' : '');
     return '<li class="ed"><a href="' + U.editionURL(e) + '"><span class="n">' + (e.n < 10 ? '0' : '') + e.n + '</span><h3 class="d">' + esc(e.city) + '</h3><span class="meta">' + meta + '</span><span class="tag label' + (past && !rel ? '' : ' up') + '">' + (rel ? 'Out now' : past ? 'Past' : 'Upcoming') + '</span></a></li>';
   }).join('');
+
+  /* photo band: the group photo from the most recent show that has one */
+  var gEd = U.past().filter(function (e) { return e.group; })[0];
+  if (gEd) {
+    var gp = U.photo(gEd.group, 2400, 1100, true), band = document.getElementById('band'), bImg = band.querySelector('img');
+    var names = U.artistsOf(gEd.id).map(function (a) { return a.name; });
+    var when = U.parts(gEd).d + ' ' + U.MONTHS[U.parts(gEd).m - 1] + ' ' + U.year(gEd);
+    bImg.src = gp.src;
+    if (gp.op) bImg.style.objectPosition = gp.op;
+    bImg.alt = 'The performers of unMute ' + gEd.city + ' together on stage after the show';
+    band.querySelector('figcaption').textContent = 'The unMute ' + gEd.city + ' lineup after the show, ' + when + (names.length ? ': ' + names.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
+  }
 
   U.wire(document);
   U.nextbar(window.innerHeight * 0.9);

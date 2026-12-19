@@ -278,19 +278,57 @@ window.UNMUTE.artists.forEach(function (a) {
   "sudheesh-kakkunath": [
    "img/london-2026/sudheesh-kakkunath-1.jpg",
    "img/london-2026/sudheesh-kakkunath-2.jpg"
+  ],
+  "radnyee-marotkar": [
+   "img/mumbai-2026/radnyee-marotkar-1.jpg",
+   "img/mumbai-2026/radnyee-marotkar-2.jpg"
+  ],
+  "anvita-mohod": [
+   "img/mumbai-2026/anvita-mohod-1.jpg",
+   "img/mumbai-2026/anvita-mohod-2.jpg"
+  ],
+  "anay-pratapwar": [
+   "img/mumbai-2026/anay-pratapwar-1.jpg",
+   "img/mumbai-2026/anay-pratapwar-2.jpg"
+  ],
+  "sarah-shinde": [
+   "img/mumbai-2026/sarah-shinde-1.jpg",
+   "img/mumbai-2026/sarah-shinde-2.jpg"
+  ],
+  "rachel-dohling": [
+   "img/mumbai-2026/rachel-dohling-1.jpg",
+   "img/mumbai-2026/rachel-dohling-2.jpg"
+  ],
+  "apeksha-panchal": [
+   "img/mumbai-2026/apeksha-panchal-1.jpg",
+   "img/mumbai-2026/apeksha-panchal-2.jpg"
+  ],
+  "aadya-mohanty": [
+   "img/mumbai-2026/aadya-mohanty-1.jpg",
+   "img/mumbai-2026/aadya-mohanty-2.jpg"
+  ],
+  "ian-daniel": [
+   "img/mumbai-2026/ian-daniel-1.jpg",
+   "img/mumbai-2026/ian-daniel-2.jpg"
+  ],
+  "kaustubh-bagchi": [
+   "img/mumbai-2026/kaustubh-bagchi-1.jpg",
+   "img/mumbai-2026/kaustubh-bagchi-2.jpg"
   ]
  },
- "groups": {},
+ "groups": {
+  "mumbai-2026": "img/mumbai-2026/group.jpg"
+ },
  "lineup": {
-  "ian-daniel": "img/mumbai-2026/ian-daniel-lineup.jpg",
+  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-lineup.jpg",
+  "anvita-mohod": "img/mumbai-2026/anvita-mohod-lineup.jpg",
   "anay-pratapwar": "img/mumbai-2026/anay-pratapwar-lineup.jpg",
+  "sarah-shinde": "img/mumbai-2026/sarah-shinde-lineup.jpg",
+  "rachel-dohling": "img/mumbai-2026/rachel-dohling-lineup.jpg",
   "apeksha-panchal": "img/mumbai-2026/apeksha-panchal-lineup.jpg",
   "aadya-mohanty": "img/mumbai-2026/aadya-mohanty-lineup.jpg",
-  "sarah-shinde": "img/mumbai-2026/sarah-shinde-lineup.jpg",
-  "anvita-mohod": "img/mumbai-2026/anvita-mohod-lineup.jpg",
-  "kaustubh-bagchi": "img/mumbai-2026/kaustubh-bagchi-lineup.jpg",
-  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-lineup.jpg",
-  "rachel-dohling": "img/mumbai-2026/rachel-dohling-lineup.jpg"
+  "ian-daniel": "img/mumbai-2026/ian-daniel-lineup.jpg",
+  "kaustubh-bagchi": "img/mumbai-2026/kaustubh-bagchi-lineup.jpg"
  },
  "hero": {
   "bhavya-tumuluru": "img/hyderabad-2026/bhavya-tumuluru-hero.jpg",
@@ -301,6 +339,7 @@ window.UNMUTE.artists.forEach(function (a) {
   "anvitha-gantasala": "img/hyderabad-2026/anvitha-gantasala-hero.jpg",
   "alyna-shaikh": "img/hyderabad-2026/alyna-shaikh-hero.jpg",
   "abhijeet-thakur": "img/mumbai-2025/abhijeet-thakur-hero.jpg",
+  "shrey-jadav": "img/mumbai-2025/shrey-jadav-hero.jpg",
   "hridaya-dande": "img/mumbai-2025/hridaya-dande-hero.jpg",
   "prissha-cholera": "img/mumbai-2025/prissha-cholera-hero.jpg",
   "neev-kanani": "img/mumbai-2025/neev-kanani-hero.jpg",
@@ -323,7 +362,14 @@ window.UNMUTE.artists.forEach(function (a) {
   "thanika-varunkumar": "img/london-2026/thanika-varunkumar-hero.jpg",
   "preksha-mathur": "img/london-2026/preksha-mathur-hero.jpg",
   "sudheesh-kakkunath": "img/london-2026/sudheesh-kakkunath-hero.jpg",
-  "minnu-elsa-varghese": "img/london-2026/minnu-elsa-varghese-hero.jpg"
+  "minnu-elsa-varghese": "img/london-2026/minnu-elsa-varghese-hero.jpg",
+  "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-hero.jpg",
+  "anvita-mohod": "img/mumbai-2026/anvita-mohod-hero.jpg",
+  "sarah-shinde": "img/mumbai-2026/sarah-shinde-hero.jpg",
+  "apeksha-panchal": "img/mumbai-2026/apeksha-panchal-hero.jpg",
+  "aadya-mohanty": "img/mumbai-2026/aadya-mohanty-hero.jpg",
+  "ian-daniel": "img/mumbai-2026/ian-daniel-hero.jpg",
+  "kaustubh-bagchi": "img/mumbai-2026/kaustubh-bagchi-hero.jpg"
  },
  "about": {
   "bhavya-tumuluru": "img/hyderabad-2026/bhavya-tumuluru-about.jpg",
@@ -390,103 +436,103 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/bangalore-2025/ananya-s-g-hero.jpg": [
    0.623,
-   0.459
+   0.46
   ],
   "img/bangalore-2025/aradhya-rao-hero.jpg": [
-   0.534,
-   0.345
+   0.532,
+   0.346
   ],
   "img/bangalore-2025/rohit-sundar-hero.jpg": [
-   0.545,
+   0.544,
    0.398
   ],
   "img/bangalore-2025/sparsh-singhal-hero.jpg": [
-   0.484,
-   0.278
+   0.482,
+   0.269
   ],
   "img/bangalore-2025/tejashree-kulkarni-hero.jpg": [
-   0.559,
-   0.392
+   0.558,
+   0.393
   ],
   "img/chennai-2026/aairah-singh-1.jpg": [
-   0.45,
+   0.455,
    0.197
   ],
   "img/chennai-2026/aairah-singh-2.jpg": [
-   0.534,
-   0.281
+   0.533,
+   0.282
   ],
   "img/chennai-2026/aairah-singh-hero.jpg": [
    0.452,
-   0.195
+   0.193
   ],
   "img/chennai-2026/ahana-balaji-1.jpg": [
-   0.516,
-   0.239
+   0.514,
+   0.24
   ],
   "img/chennai-2026/ahana-balaji-2.jpg": [
-   0.485,
-   0.403
+   0.491,
+   0.402
   ],
   "img/chennai-2026/ahana-balaji-hero.jpg": [
    0.544,
    0.241
   ],
   "img/chennai-2026/emilin-1.jpg": [
-   0.537,
-   0.311
+   0.535,
+   0.314
   ],
   "img/chennai-2026/emilin-2.jpg": [
-   0.455,
+   0.456,
    0.305
   ],
   "img/chennai-2026/emilin-hero.jpg": [
-   0.494,
-   0.314
+   0.493,
+   0.312
   ],
   "img/chennai-2026/prashanthine-saravanan-1.jpg": [
-   0.871,
-   0.47
+   0.88,
+   0.472
   ],
   "img/chennai-2026/prashanthine-saravanan-2.jpg": [
-   0.484,
-   0.375
+   0.482,
+   0.374
   ],
   "img/chennai-2026/prashanthine-saravanan-hero.jpg": [
-   0.512,
+   0.511,
    0.453
   ],
   "img/chennai-2026/ridhudev-1.jpg": [
-   0.456,
-   0.351
+   0.458,
+   0.348
   ],
   "img/chennai-2026/ridhudev-2.jpg": [
-   0.556,
+   0.553,
    0.262
   ],
   "img/chennai-2026/ridhudev-hero.jpg": [
-   0.463,
-   0.348
+   0.458,
+   0.345
   ],
   "img/chennai-2026/swarthamikaa-hero.jpg": [
-   0.478,
-   0.227
+   0.48,
+   0.229
   ],
   "img/chennai-2026/vinisha-vinoth-hero.jpg": [
    0.456,
-   0.294
+   0.292
   ],
   "img/hyderabad-2026/akshita-pola-hero.jpg": [
-   0.56,
-   0.428
+   0.556,
+   0.43
   ],
   "img/hyderabad-2026/alyna-shaikh-about.jpg": [
-   0.578,
-   0.311
+   0.575,
+   0.314
   ],
   "img/hyderabad-2026/alyna-shaikh-hero.jpg": [
-   0.532,
-   0.354
+   0.53,
+   0.353
   ],
   "img/hyderabad-2026/anvitha-gantasala-hero.jpg": [
    0.346,
@@ -494,19 +540,19 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/hyderabad-2026/bhavya-tumuluru-about.jpg": [
    0.465,
-   0.248
+   0.25
   ],
   "img/hyderabad-2026/bhavya-tumuluru-hero.jpg": [
    0.47,
-   0.233
+   0.234
   ],
   "img/hyderabad-2026/chinmayee-madha-hero.jpg": [
-   0.481,
+   0.48,
    0.25
   ],
   "img/hyderabad-2026/inaya-sharma-hero.jpg": [
-   0.475,
-   0.272
+   0.473,
+   0.273
   ],
   "img/hyderabad-2026/pt-gayathri-about-tall.jpg": [
    0.528,
@@ -514,70 +560,70 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/hyderabad-2026/pt-gayathri-about.jpg": [
    0.511,
-   0.284
+   0.285
   ],
   "img/hyderabad-2026/pt-gayathri-hero.jpg": [
-   0.535,
+   0.534,
    0.423
   ],
   "img/london-2026/minnu-elsa-varghese-hero.jpg": [
-   0.531,
-   0.319
+   0.53,
+   0.316
   ],
   "img/london-2026/preksha-mathur-about.jpg": [
-   0.706,
-   0.236
+   0.71,
+   0.24
   ],
   "img/london-2026/preksha-mathur-hero.jpg": [
-   0.544,
-   0.203
+   0.539,
+   0.206
   ],
   "img/london-2026/sudheesh-kakkunath-1.jpg": [
-   0.419,
-   0.402
+   0.418,
+   0.4
   ],
   "img/london-2026/sudheesh-kakkunath-2.jpg": [
-   0.276,
-   0.419
+   0.289,
+   0.417
   ],
   "img/london-2026/sudheesh-kakkunath-hero.jpg": [
-   0.517,
-   0.232
+   0.516,
+   0.23
   ],
   "img/london-2026/thanika-varunkumar-1.jpg": [
-   0.869,
-   0.365
+   0.873,
+   0.366
   ],
   "img/london-2026/thanika-varunkumar-2.jpg": [
-   0.911,
-   0.347
+   0.913,
+   0.341
   ],
   "img/london-2026/thanika-varunkumar-about.jpg": [
-   0.469,
-   0.369
+   0.465,
+   0.371
   ],
   "img/london-2026/thanika-varunkumar-hero.jpg": [
-   0.587,
+   0.584,
    0.366
   ],
   "img/mumbai-2025/abhijeet-thakur-1.jpg": [
-   0.437,
-   0.197
+   0.436,
+   0.198
   ],
   "img/mumbai-2025/abhijeet-thakur-2.jpg": [
-   0.297,
+   0.298,
    0.247
   ],
   "img/mumbai-2025/abhijeet-thakur-hero.jpg": [
-   0.397,
-   0.185
+   0.52,
+   0.267
   ],
   "img/mumbai-2025/abhishek-marotkar-1.jpg": [
-   0.464,
-   0.207
+   0.465,
+   0.205
   ],
   "img/mumbai-2025/abhishek-marotkar-2.jpg": [
-   0.355,
+   0.353,
    0.277
   ],
   "img/mumbai-2025/abhishek-marotkar-hero.jpg": [
@@ -585,44 +631,44 @@ window.UNMUTE.artists.forEach(function (a) {
    0.203
   ],
   "img/mumbai-2025/hridaya-dande-1.jpg": [
-   0.609,
+   0.607,
    0.271
   ],
   "img/mumbai-2025/hridaya-dande-2.jpg": [
    0.605,
-   0.28
+   0.278
   ],
   "img/mumbai-2025/hridaya-dande-hero.jpg": [
-   0.543,
-   0.268
+   0.542,
+   0.271
   ],
   "img/mumbai-2025/jaydeep-1.jpg": [
-   0.345,
-   0.45
+   0.347,
+   0.449
   ],
   "img/mumbai-2025/jaydeep-2.jpg": [
-   0.305,
-   0.219
+   0.307,
+   0.215
   ],
   "img/mumbai-2025/lekhashree-rajashekhar-1.jpg": [
-   0.411,
+   0.41,
    0.355
   ],
   "img/mumbai-2025/lekhashree-rajashekhar-2.jpg": [
-   0.633,
-   0.343
+   0.636,
+   0.344
   ],
   "img/mumbai-2025/lekhashree-rajashekhar-hero.jpg": [
    0.415,
-   0.355
+   0.354
   ],
   "img/mumbai-2025/neev-kanani-1.jpg": [
-   0.416,
-   0.2
+   0.414,
+   0.197
   ],
   "img/mumbai-2025/neev-kanani-2.jpg": [
-   0.472,
-   0.191
+   0.477,
+   0.189
   ],
   "img/mumbai-2025/neev-kanani-hero.jpg": [
    0.564,
@@ -630,27 +676,27 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/mumbai-2025/prissha-cholera-1.jpg": [
    0.795,
-   0.267
+   0.268
   ],
   "img/mumbai-2025/prissha-cholera-2.jpg": [
    0.471,
-   0.334
+   0.335
   ],
   "img/mumbai-2025/prissha-cholera-hero.jpg": [
    0.615,
-   0.27
+   0.267
   ],
   "img/mumbai-2025/shalini-bairagi-1.jpg": [
-   0.651,
-   0.327
+   0.653,
+   0.325
   ],
   "img/mumbai-2025/shalini-bairagi-2.jpg": [
-   0.678,
+   0.677,
    0.342
   ],
   "img/mumbai-2025/shalini-bairagi-hero.jpg": [
-   0.579,
-   0.326
+   0.58,
+   0.327
   ],
   "img/mumbai-2025/shrey-jadav-1.jpg": [
    0.562,
@@ -658,51 +704,43 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "img/mumbai-2025/shrey-jadav-2.jpg": [
    0.475,
-   0.245
+   0.244
   ],
   "img/mumbai-2025/shrey-jadav-hero.jpg": [
-   0.522,
-   0.268
+   0.52,
+   0.267
   ],
   "img/mumbai-2025/sudhanshu-shome-1.jpg": [
-   0.649,
-   0.268
+   0.66,
+   0.278
   ],
   "img/mumbai-2025/sudhanshu-shome-2.jpg": [
-   0.626,
-   0.235
+   0.621,
+   0.234
   ],
   "img/mumbai-2025/sudhanshu-shome-hero.jpg": [
    0.642,
-   0.277
+   0.273
   ],
   "img/mumbai-2026/aadya-mohanty-lineup.jpg": [
-   0.545,
-   0.347
+   0.546,
+   0.348
   ],
   "img/mumbai-2026/anay-pratapwar-lineup.jpg": [
-   0.475,
+   0.477,
    0.313
   ],
-  "img/mumbai-2026/anvita-mohod-lineup.jpg": [
-   0.499,
-   0.302
-  ],
   "img/mumbai-2026/apeksha-panchal-lineup.jpg": [
-   0.527,
+   0.525,
    0.287
   ],
   "img/mumbai-2026/ian-daniel-lineup.jpg": [
    0.5,
-   0.352
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-lineup.jpg": [
-   0.453,
-   0.304
+   0.353
   ],
   "img/mumbai-2026/radnyee-marotkar-lineup.jpg": [
    0.465,
-   0.251
+   0.25
   ],
   "img/mumbai-2026/sarah-shinde-lineup.jpg": [
    0.475,
@@ -879,6 +917,122 @@ window.UNMUTE.artists.forEach(function (a) {
   "yt:zfrRiUW48uY:0": [
    0.311,
    0.226
+  ],
+  "img/mumbai-2026/radnyee-marotkar-1.jpg": [
+   0.5,
+   0.159
+  ],
+  "img/mumbai-2026/radnyee-marotkar-2.jpg": [
+   0.502,
+   0.16
+  ],
+  "img/mumbai-2026/anvita-mohod-1.jpg": [
+   0.501,
+   0.262
+  ],
+  "img/mumbai-2026/anvita-mohod-2.jpg": [
+   0.5,
+   0.211
+  ],
+  "img/mumbai-2026/anay-pratapwar-1.jpg": [
+   0.499,
+   0.202
+  ],
+  "img/mumbai-2026/anay-pratapwar-2.jpg": [
+   0.498,
+   0.209
+  ],
+  "img/mumbai-2026/sarah-shinde-1.jpg": [
+   0.617,
+   0.365
+  ],
+  "img/mumbai-2026/sarah-shinde-2.jpg": [
+   0.5,
+   0.139
+  ],
+  "img/mumbai-2026/rachel-dohling-1.jpg": [
+   0.501,
+   0.139
+  ],
+  "img/mumbai-2026/rachel-dohling-2.jpg": [
+   0.503,
+   0.137
+  ],
+  "img/mumbai-2026/apeksha-panchal-1.jpg": [
+   0.501,
+   0.281
+  ],
+  "img/mumbai-2026/apeksha-panchal-2.jpg": [
+   0.501,
+   0.22
+  ],
+  "img/mumbai-2026/aadya-mohanty-1.jpg": [
+   0.412,
+   0.268
+  ],
+  "img/mumbai-2026/aadya-mohanty-2.jpg": [
+   0.501,
+   0.247
+  ],
+  "img/mumbai-2026/ian-daniel-1.jpg": [
+   0.5,
+   0.307
+  ],
+  "img/mumbai-2026/ian-daniel-2.jpg": [
+   0.525,
+   0.137
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-1.jpg": [
+   0.501,
+   0.262
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-2.jpg": [
+   0.5,
+   0.182
+  ],
+  "img/mumbai-2026/anvita-mohod-lineup.jpg": [
+   0.501,
+   0.302
+  ],
+  "img/mumbai-2026/rachel-dohling-lineup.jpg": [
+   0.549,
+   0.243
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-lineup.jpg": [
+   0.453,
+   0.304
+  ],
+  "img/mumbai-2026/radnyee-marotkar-hero.jpg": [
+   0.432,
+   0.194
+  ],
+  "img/mumbai-2026/anvita-mohod-hero.jpg": [
+   0.571,
+   0.346
+  ],
+  "img/mumbai-2026/sarah-shinde-hero.jpg": [
+   0.714,
+   0.399
+  ],
+  "img/mumbai-2026/apeksha-panchal-hero.jpg": [
+   0.651,
+   0.358
+  ],
+  "img/mumbai-2026/aadya-mohanty-hero.jpg": [
+   0.463,
+   0.462
+  ],
+  "img/mumbai-2026/ian-daniel-hero.jpg": [
+   0.562,
+   0.359
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-hero.jpg": [
+   0.469,
+   0.239
+  ],
+  "img/mumbai-2026/group.jpg": [
+   0.465,
+   0.388
   ]
  }
 });
