@@ -27,6 +27,8 @@
   var INK = '#16120F', WHITE = '#FBFAF8', YELLOW = '#EBE23F';
   var FAM = "Archivo, system-ui, -apple-system, sans-serif";
   var SIZE = { story: [1080, 1920], post: [1080, 1080] };
+  // where this file was loaded from: the video muxer sits beside it in vendor/
+  var BASE = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/?#]*([?#].*)?$/, '') : 'https://artiumunmute.vercel.app/';
 
   /* ---------- drawing helpers ---------- */
   function setFont(ctx, weight, px, wide) {
@@ -58,13 +60,61 @@
     }
     x.putImageData(d, 0, 0);
   }
-  function photoLayer(ph, w, h, ty, bw) {
-    var c = layer(w, h); cover(c.getContext('2d'), ph.img, 0, 0, w, h, ph.fx, ph.fy, ty);
-    if (bw) mono(c);
-    return c;
+  /* ---------- motion ----------
+     T is the clock of the motion version, in seconds; null draws the still (every element in its final place).
+     The looks ask at(start, duration) how far an element has come in, so the last frame of a video is the still. */
+  var T = null, DUR = 8, FPS = 30;
+  function ease(p) { return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 4); }
+  function at(start, dur) { return T == null ? 1 : ease((T - start) / dur); }
+  // draw fn() faded and risen in from dy below (and grown from scale s0 about cx, cy); returns what fn returns
+  function inn(ctx, start, dur, dy, fn, s0, cx, cy) {
+    if (T == null) return fn();
+    var p = at(start, dur); ctx.save(); ctx.globalAlpha *= p;
+    if (dy) ctx.translate(0, (1 - p) * dy);
+    if (s0) { var s = s0 + (1 - s0) * p; ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy); }
+    var r = fn(); ctx.restore(); return r;
   }
+  // a slow push over the whole video: from z0 at the start to 1 at the end (the still), easing out
+  function drift(z0) { return T == null ? 1 : 1 + (z0 - 1) * (1 - ease(T / DUR) * .9 - .1 * Math.min(1, T / DUR)); }
+  // layers are made once per photo and size, so a video's 240 frames don't rebuild them
+  var CACHE = new Map(), imgId = 0;
+  function memo(kind, ph, w, h, a, b, make) {
+    var id = ph.img._ums || (ph.img._ums = ++imgId), k = kind + id + ':' + w + 'x' + h + ':' + a + ':' + b;
+    if (!CACHE.has(k)) { if (CACHE.size > 24) CACHE.clear(); CACHE.set(k, make()); }
+    return CACHE.get(k);
+  }
+  function photoLayer(ph, w, h, ty, bw) {
+    return memo('p', ph, w, h, ty, bw, function () {
+      var c = layer(w, h); cover(c.getContext('2d'), ph.img, 0, 0, w, h, ph.fx, ph.fy, ty);
+      if (bw) mono(c);
+      return c;
+    });
+  }
+  // the photo in a w x h box, pushed in by z: drawn from the original file each frame, so it stays sharp
+  function photoZ(ctx, ph, x, y, w, h, ty, bw, z) {
+    if (!z || z === 1 || bw) {
+      var c = photoLayer(ph, w, h, ty, bw);
+      if (!z || z === 1) return ctx.drawImage(c, x, y);
+      return ctx.drawImage(c, x - (z - 1) * w / 2, y - (z - 1) * h * ty, w * z, h * z);
+    }
+    var img = ph.img, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var s = Math.max(w / iw, h / ih) * z, sw = w / s, sh = h / s;
+    var sx = Math.min(Math.max(ph.fx * iw - sw / 2, 0), iw - sw), sy = Math.min(Math.max(ph.fy * ih - ty * sh, 0), ih - sh);
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+  // a full-frame layer, pushed in by z about the centre
+  function zoomed(ctx, c, W, H, z) { if (!z || z === 1) ctx.drawImage(c, 0, 0); else ctx.drawImage(c, -(z - 1) * W / 2, -(z - 1) * H / 2, W * z, H * z); }
+  function blurred(ph, w, h, bw) { return memo('b', ph, w, h, bw, 0, function () { return blurred0(ph, w, h, bw); }); }
   // soft blur that works everywhere (canvas filters don't in Safari): shrink, then scale back up twice
-  function blurred(ph, w, h, bw) {
+  var CAN_FILTER = (function () { try { var c = document.createElement('canvas').getContext('2d'); if (!('filter' in c)) return false; c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch (e) { return false; } })();
+  function blurred0(ph, w, h, bw) {
+    if (CAN_FILTER) {   // a true gaussian blur at a quarter size, scaled up smoothly: no blocks, even when a video pushes in on it
+      var q = layer(Math.ceil(w / 4), Math.ceil(h / 4)), qx = q.getContext('2d'), pad = 40;
+      qx.filter = 'blur(14px)'; cover(qx, ph.img, -pad, -pad, q.width + 2 * pad, q.height + 2 * pad, ph.fx, ph.fy, .45);
+      var o2 = layer(w, h), ox = o2.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(q, 0, 0, w, h);
+      if (bw) mono(o2);
+      return o2;
+    }
     var a = layer(Math.ceil(w / 28), Math.ceil(h / 28)); cover(a.getContext('2d'), ph.img, 0, 0, a.width, a.height, ph.fx, ph.fy, .45);
     var b = layer(Math.ceil(w / 7), Math.ceil(h / 7)), bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, b.width, b.height);
     var c = layer(w, h), cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(b, 0, 0, w, h);
@@ -102,12 +152,19 @@
     lines.forEach(function (l) { px = Math.min(px, 100 * maxW / ctx.measureText(l).width); });
     return { lines: lines, px: Math.floor(px) };
   }
-  function drawName(ctx, n, x, yBottom, align) {
+  function drawName(ctx, n, x, yBottom, align, start, color, lhk) {
     setFont(ctx, 800, n.px, true); track(ctx, -.01, n.px);
-    ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = WHITE;
-    var lh = n.px * .9;
-    n.lines.forEach(function (l, i) { ctx.fillText(l, x, yBottom - (n.lines.length - 1 - i) * lh); });
+    ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color || WHITE;
+    var lh = n.px * (lhk || .9);
+    n.lines.forEach(function (l, i) { lineIn(ctx, l, x, yBottom - (n.lines.length - 1 - i) * lh, n.px, start == null ? null : start + i * .11); });
     return yBottom - (n.lines.length - 1) * lh - n.px * .74;   // top of the caps
+  }
+  // one line of big type; in motion it slides up into place from behind its own baseline
+  function lineIn(ctx, s, x, y, px, start) {
+    if (T == null || start == null) return ctx.fillText(s, x, y);
+    var p = at(start, .9); if (p <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(-10, y - px * 1.02, 1e5, px * 1.3); ctx.clip();
+    ctx.globalAlpha *= Math.min(1, p * 1.6); ctx.fillText(s, x, y + (1 - p) * px * 1.05); ctx.restore();
   }
   // one line of text; with maxW it shrinks until it fits
   function text(ctx, s, x, y, weight, px, color, align, wide, em, maxW) {
@@ -132,67 +189,73 @@
   function poster(ctx, W, H, o, ph, logo, bw) {
     var story = H > W, m = story ? 80 : 64;
     ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-    if (ph) ctx.drawImage(photoLayer(ph, W, H, story ? .3 : .34, bw), 0, 0);
+    if (ph) photoZ(ctx, ph, 0, 0, W, H, story ? .3 : .34, bw, drift(1.12));
     ctx.fillStyle = vgrad(ctx, 0, H * .2, [[0, 'rgba(14,10,8,.55)'], [1, 'rgba(14,10,8,0)']]); ctx.fillRect(0, 0, W, H * .2);
     ctx.fillStyle = vgrad(ctx, H * (story ? .42 : .3), H, [[0, 'rgba(14,10,8,0)'], [.55, 'rgba(14,10,8,.78)'], [1, 'rgba(14,10,8,.96)']]);
     ctx.fillRect(0, H * .3, W, H * .7);
     grain(ctx, W, H, .07);
     var lw = story ? 250 : 190;
-    if (logo) ctx.drawImage(logo, m, m - 8, lw, lw * 229 / 645);
-    if (o.tag) pill(ctx, o.tag.toUpperCase(), W - m, m + (lw * 229 / 645) / 2 - (story ? 26 : 22), story ? 26 : 22, 'outline', WHITE, 'right', W - 2 * m - lw - 30);
+    inn(ctx, .1, .8, 0, function () {
+      if (logo) ctx.drawImage(logo, m, m - 8, lw, lw * 229 / 645);
+      if (o.tag) pill(ctx, o.tag.toUpperCase(), W - m, m + (lw * 229 / 645) / 2 - (story ? 26 : 22), story ? 26 : 22, 'outline', WHITE, 'right', W - 2 * m - lw - 30);
+    });
     // bottom block, built upwards
     var y = H - m;
-    text(ctx, o.short || o.host, m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'left', false, 0, (W - 2 * m) * .64);
-    if (o.sub) text(ctx, o.sub, W - m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'right', false, 0, (W - 2 * m) * .32);
+    inn(ctx, 2.0, .8, 14, function () {
+      text(ctx, o.short || o.host, m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'left', false, 0, (W - 2 * m) * .64);
+      if (o.sub) text(ctx, o.sub, W - m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'right', false, 0, (W - 2 * m) * .32);
+    });
     y -= story ? 50 : 42;
-    ctx.fillStyle = 'rgba(251,250,248,.28)'; ctx.fillRect(m, y, W - 2 * m, 2);
+    ctx.fillStyle = 'rgba(251,250,248,.28)'; ctx.fillRect(m, y, (W - 2 * m) * at(1.55, 1.1), 2);
     y -= story ? 46 : 36;
-    if (o.line) text(ctx, o.line, m, y, 400, story ? 40 : 32, 'rgba(251,250,248,.9)', 'left');
+    if (o.line) { var ly = y; inn(ctx, 1.35, .8, 18, function () { text(ctx, o.line, m, ly, 400, story ? 40 : 32, 'rgba(251,250,248,.9)', 'left'); }); }
     y -= story ? 64 : 50;
     var n = nameLines(ctx, o.name, W - 2 * m, story ? 200 : 150);
-    var top = drawName(ctx, n, m - n.px * .03, y, 'left');
-    if (o.eyebrow) text(ctx, o.eyebrow.toUpperCase(), m, top - (story ? 34 : 26), 700, story ? 26 : 21, YELLOW, 'left', true, .06);
+    var top = drawName(ctx, n, m - n.px * .03, y, 'left', .75);
+    if (o.eyebrow) inn(ctx, .5, .8, 12, function () { text(ctx, o.eyebrow.toUpperCase(), m, top - (story ? 34 : 26), 700, story ? 26 : 21, YELLOW, 'left', true, .06); });
   }
 
   function card(ctx, W, H, o, ph, logo, bw) {
     var story = H > W;
     ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-    if (ph) ctx.drawImage(blurred(ph, W, H, bw), 0, 0);
+    if (ph) zoomed(ctx, blurred(ph, W, H, bw), W, H, drift(1.15));
     ctx.fillStyle = 'rgba(14,10,8,.42)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = vgrad(ctx, H * .55, H, [[0, 'rgba(14,10,8,0)'], [1, 'rgba(14,10,8,.55)']]); ctx.fillRect(0, H * .55, W, H * .45);
     grain(ctx, W, H, .09);
     function framed(x, y, w, h, r, ty) {
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 90; ctx.shadowOffsetY = 36;
-      rrect(ctx, x, y, w, h, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
-      if (!ph) return;
-      ctx.save(); rrect(ctx, x, y, w, h, r); ctx.clip(); ctx.drawImage(photoLayer(ph, w, h, ty, bw), x, y); ctx.restore();
+      inn(ctx, .15, 1.2, 70, function () {
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 90; ctx.shadowOffsetY = 36;
+        rrect(ctx, x, y, w, h, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+        if (!ph) return;
+        ctx.save(); rrect(ctx, x, y, w, h, r); ctx.clip(); photoZ(ctx, ph, x, y, w, h, ty, bw, drift(1.1)); ctx.restore();
+      }, .94, x + w / 2, y + h / 2);
     }
     if (story) {
-      var lw = 230; if (logo) ctx.drawImage(logo, (W - lw) / 2, 118, lw, lw * 229 / 645);
+      var lw = 230; inn(ctx, 0, .8, 0, function () { if (logo) ctx.drawImage(logo, (W - lw) / 2, 118, lw, lw * 229 / 645); });
       var pw = 780, phh = 975, px = (W - pw) / 2, py = 262;
       framed(px, py, pw, phh, 34, .38);
       var n = nameLines(ctx, o.name, 900, 124);
       var nb = py + phh + 96 + (n.lines.length - 1) * n.px * .9 + n.px * .74;
-      drawName(ctx, n, W / 2, nb, 'center');
+      drawName(ctx, n, W / 2, nb, 'center', 1.0);
       var y = nb + 64;
-      if (o.line) text(ctx, o.line, W / 2, y, 400, 38, 'rgba(251,250,248,.9)', 'center');
+      if (o.line) inn(ctx, 1.45, .8, 16, function () { text(ctx, o.line, W / 2, y, 400, 38, 'rgba(251,250,248,.9)', 'center'); });
       y += 44;
-      pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  \u00b7  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920);
-      if (o.tag) pill(ctx, o.tag.toUpperCase(), W / 2, y + 66, 22, 'outline', WHITE, 'center', 920);
-      text(ctx, o.short || o.host, W / 2, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'center', false, 0, 920);
+      inn(ctx, 1.7, .7, 0, function () { pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  \u00b7  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920); }, .86, W / 2, y + 24);
+      if (o.tag) inn(ctx, 1.85, .7, 0, function () { pill(ctx, o.tag.toUpperCase(), W / 2, y + 66, 22, 'outline', WHITE, 'center', 920); }, .86, W / 2, y + 88);
+      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, W / 2, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'center', false, 0, 920); });
     } else {
       var m = 60, pw2 = 470;
       framed(m, m, pw2, H - 2 * m, 26, .3);
       var cx = m + pw2 + 56, cw = W - cx - m;
-      var lw2 = 210; if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645);
-      text(ctx, o.short || o.host, cx, H - m - 4, 500, 22, 'rgba(251,250,248,.7)', 'left', false, 0, cw);
+      var lw2 = 210; inn(ctx, .3, .8, 0, function () { if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645); });
+      inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, cx, H - m - 4, 500, 22, 'rgba(251,250,248,.7)', 'left', false, 0, cw); });
       var yb = H - m - 60;
-      if (o.sub) { text(ctx, o.sub, cx, yb, 500, 24, 'rgba(251,250,248,.85)', 'left'); yb -= 40; }
-      if (o.tag) { pill(ctx, o.tag.toUpperCase(), cx, yb - 40, 20, YELLOW, INK, 'left', cw); yb -= 84; }
-      if (o.line) { text(ctx, o.line, cx, yb, 400, 28, 'rgba(251,250,248,.9)', 'left'); yb -= 50; }
+      if (o.sub) { var sy = yb; inn(ctx, 1.85, .7, 12, function () { text(ctx, o.sub, cx, sy, 500, 24, 'rgba(251,250,248,.85)', 'left'); }); yb -= 40; }
+      if (o.tag) { var ty2 = yb - 40; inn(ctx, 1.7, .7, 0, function () { pill(ctx, o.tag.toUpperCase(), cx, ty2, 20, YELLOW, INK, 'left', cw); }, .86, cx, ty2 + 20); yb -= 84; }
+      if (o.line) { var ly2 = yb; inn(ctx, 1.45, .8, 14, function () { text(ctx, o.line, cx, ly2, 400, 28, 'rgba(251,250,248,.9)', 'left'); }); yb -= 50; }
       var n2 = nameLines(ctx, o.name, cw, 108);
-      var top = drawName(ctx, n2, cx - n2.px * .03, yb, 'left');
-      if (o.eyebrow) text(ctx, o.eyebrow.toUpperCase(), cx, top - 26, 700, 18, YELLOW, 'left', true, .06);
+      var top = drawName(ctx, n2, cx - n2.px * .03, yb, 'left', .95);
+      if (o.eyebrow) inn(ctx, .75, .8, 10, function () { text(ctx, o.eyebrow.toUpperCase(), cx, top - 26, 700, 18, YELLOW, 'left', true, .06); });
     }
   }
 
@@ -230,20 +293,23 @@
   function song(ctx, W, H, o, ph, logo, bw, ratio) {
     var story = H > W, m = story ? 80 : 56, k = story ? 1 : .72;
     ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-    if (ph) ctx.drawImage(blurred(ph, W, H, bw), 0, 0);
+    if (ph) zoomed(ctx, blurred(ph, W, H, bw), W, H, drift(1.15));
     ctx.fillStyle = 'rgba(14,10,8,.46)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = vgrad(ctx, H * .5, H, [[0, 'rgba(14,10,8,0)'], [1, 'rgba(14,10,8,.6)']]); ctx.fillRect(0, H * .5, W, H * .5);
     grain(ctx, W, H, .09);
     // logo, top centre
     var lh = story ? 92 : 62, lw = lh * ratio, top = story ? 104 : 50;
-    if (logo) ctx.drawImage(logo, (W - lw) / 2, top, lw, lh);
+    inn(ctx, 0, .8, 0, function () { if (logo) ctx.drawImage(logo, (W - lw) / 2, top, lw, lh); });
     var bandTop = top + lh + (story ? 72 : 36);
     // the words, built upwards from the link at the bottom
     var y = H - m + (story ? 0 : 8);
-    text(ctx, o.short || o.host, W / 2, y, 500, Math.round(28 * k), 'rgba(251,250,248,.68)', 'center', false, 0, W - 2 * m);
-    if (o.listen) { y -= story ? 72 : 50; text(ctx, o.listen.toUpperCase(), W / 2, y, 700, Math.round(24 * k), 'rgba(251,250,248,.88)', 'center', true, .06, W - 2 * m); }
+    inn(ctx, 2.1, .8, 10, function () { text(ctx, o.short || o.host, W / 2, y, 500, Math.round(28 * k), 'rgba(251,250,248,.68)', 'center', false, 0, W - 2 * m); });
+    if (o.listen) { y -= story ? 72 : 50; var yl = y; inn(ctx, 1.9, .8, 12, function () { text(ctx, o.listen.toUpperCase(), W / 2, yl, 700, Math.round(24 * k), 'rgba(251,250,248,.88)', 'center', true, .06, W - 2 * m); }); }
     var pills = [o.eyebrow, o.tag].filter(Boolean).map(function (x) { return x.toUpperCase(); }), ppx = Math.round(24 * k);
-    if (pills.length) {
+    if (pills.length) inn(ctx, 1.65, .8, 0, function () { pillRow(); }, .9, W / 2, y - (story ? 64 : 44) - ppx);
+    else pillRow();
+    function pillRow() {
+      if (!pills.length) return;
       y -= (story ? 64 : 44) + ppx * 2;
       var gap = 16, ws = pills.map(function (p) { return pillW(ctx, p, ppx); }), tw = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (pills.length - 1);
       if (tw <= W - 2 * m) {
@@ -254,18 +320,28 @@
         if (pills.length > 1) { y -= ppx * 2 + 14; pill(ctx, pills[0], W / 2, y, ppx, YELLOW, INK, 'center', W - 2 * m); }
       }
     }
-    if (o.artist) { y -= story ? 56 : 40; text(ctx, o.artist, W / 2, y, 400, Math.round(42 * k), 'rgba(251,250,248,.92)', 'center', false, 0, W - 2 * m); }
+    if (o.artist) { y -= story ? 56 : 40; var ya = y; inn(ctx, 1.4, .8, 14, function () { text(ctx, o.artist, W / 2, ya, 400, Math.round(42 * k), 'rgba(251,250,248,.92)', 'center', false, 0, W - 2 * m); }); }
     y -= story ? 70 : 50;
     var n = titleLines(ctx, o.title || o.name, W - 2 * m, story ? 132 : 92);
-    var capTop = drawName(ctx, n, W / 2, y, 'center');
+    var capTop = drawName(ctx, n, W / 2, y, 'center', 1.0);
     // the picture: as big a square as fits between the logo and the title
     var bandBot = capTop - (story ? 80 : 40), size = Math.min(story ? 860 : 560, bandBot - bandTop, W - 2 * m);
     if (size > 120) {
       var px = (W - size) / 2, py = bandTop + (bandBot - bandTop - size) / 2, r = story ? 30 : 22;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = story ? 90 : 60; ctx.shadowOffsetY = story ? 36 : 24;
-      rrect(ctx, px, py, size, size, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
-      if (ph) { ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip(); ctx.drawImage(photoLayer(ph, size, size, .4, bw), px, py); ctx.restore(); }
-      if (o.play) playMark(ctx, px + size / 2, py + size / 2, size * .11);
+      inn(ctx, .15, 1.2, 60, function () {
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = story ? 90 : 60; ctx.shadowOffsetY = story ? 36 : 24;
+        rrect(ctx, px, py, size, size, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+        if (ph) { ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip(); photoZ(ctx, ph, px, py, size, size, .4, bw, drift(1.1)); ctx.restore(); }
+      }, .94, px + size / 2, py + size / 2);
+      if (o.play) {
+        var pc = [px + size / 2, py + size / 2], pr = size * .11;
+        if (T != null && T > 1.6) {   // a soft ring that keeps pulsing out of the play mark
+          var q = ((T - 1.6) % 1.8) / 1.8;
+          ctx.save(); ctx.beginPath(); ctx.arc(pc[0], pc[1], pr * (1 + q * .9), 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(3, pr * .05); ctx.strokeStyle = 'rgba(251,250,248,' + (.55 * (1 - q)).toFixed(3) + ')'; ctx.stroke(); ctx.restore();
+        }
+        inn(ctx, 1.1, .7, 0, function () { playMark(ctx, pc[0], pc[1], pr); }, .6, pc[0], pc[1]);
+      }
     }
   }
 
@@ -317,21 +393,30 @@
   }
   function diagonals(ctx, W, H, step, alpha) {
     ctx.save(); ctx.strokeStyle = 'rgba(244,236,223,' + alpha + ')'; ctx.lineWidth = 1.5;
-    for (var d = -H; d < W + H; d += step) { ctx.beginPath(); ctx.moveTo(d, H); ctx.lineTo(d + H * .62, 0); ctx.stroke(); }
+    var shift = T == null ? 0 : (T * 16) % step;   // in motion the lines drift slowly sideways
+    for (var d = -H - step + shift; d < W + H; d += step) { ctx.beginPath(); ctx.moveTo(d, H); ctx.lineTo(d + H * .62, 0); ctx.stroke(); }
     ctx.restore();
   }
   function band(ctx, W, H, cx, cy, width, alpha) {   // a wide stripe through (cx, cy), at the same angle as the lines
     var ang = Math.atan2(-1, .62), L = Math.hypot(W, H) * 1.2;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
     var g = ctx.createLinearGradient(-L / 2, 0, L / 2, 0); g.addColorStop(0, O_BLUE); g.addColorStop(.55, O_WAVE); g.addColorStop(1, '#FF7A59');
-    ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(-L / 2, -width / 2, L, width);
-    ctx.globalAlpha = alpha * .9; ctx.fillRect(-L / 2, width / 2 + width * .18, L, width * .12);   // a thin echo line
+    // in motion the band sweeps in along its length, the echo line follows, then a soft light keeps running down it
+    var p = at(.05, 1.3), pe = at(.45, 1.3), x0 = -L / 2 + (1 - p) * L;
+    ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(x0, -width / 2, L * p, width);
+    ctx.globalAlpha = alpha * .9; ctx.fillRect(L / 2 - L * pe, width / 2 + width * .18, L * pe, width * .12);   // a thin echo line
+    if (T != null && T > 1.4) {
+      var q = ((T - 1.4) % 3.2) / 3.2, sx = -L / 2 + q * L * 1.2 - L * .1, sw = L * .16;
+      var s = ctx.createLinearGradient(sx - sw / 2, 0, sx + sw / 2, 0);
+      s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.26)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = s; ctx.fillRect(sx - sw / 2, -width / 2, sw, width);
+    }
     ctx.restore();
   }
   function label(ctx, W, H, o, ph, logo, bw, ratio) {
     var story = H > W, m = story ? 80 : 60;
     ctx.fillStyle = VELVET; ctx.fillRect(0, 0, W, H);
-    if (ph) { ctx.globalAlpha = .5; ctx.drawImage(blurred(ph, W, H, false), 0, 0); ctx.globalAlpha = 1; }
+    if (ph) { ctx.globalAlpha = .5; zoomed(ctx, blurred(ph, W, H, false), W, H, drift(1.15)); ctx.globalAlpha = 1; }
     ctx.fillStyle = 'rgba(14,8,12,.55)'; ctx.fillRect(0, 0, W, H);
     diagonals(ctx, W, H, story ? 30 : 26, .07);
     var size = story ? 800 : 540, cx0 = story ? (W - size) / 2 : W - m - size, cy0 = story ? 330 : 150;
@@ -340,42 +425,65 @@
     grain(ctx, W, H, .08);
     // logo top left, "Out now" top right
     var lh = story ? 84 : 58, lw = lh * ratio;
-    if (logo) ctx.drawImage(logo, m - 6, story ? 92 : 56, lw, lh);
-    text(ctx, (o.kicker || 'Out now').toUpperCase(), W - m, (story ? 92 : 56) + lh * .62, 700, story ? 24 : 18, 'rgba(244,236,223,.8)', 'right', true, .14);
-    // the cover: square and sharp, an ivory frame line set off it
-    var off = story ? 22 : 16;
-    ctx.strokeStyle = 'rgba(244,236,223,.85)'; ctx.lineWidth = 2; ctx.strokeRect(cx0 - off, cy0 - off, size, size);
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = story ? 70 : 50; ctx.shadowOffsetY = story ? 30 : 20;
-    ctx.fillStyle = VELVET; ctx.fillRect(cx0, cy0, size, size); ctx.restore();
-    if (ph) ctx.drawImage(photoLayer(ph, size, size, .5, false), cx0, cy0);
+    inn(ctx, 0, .8, 0, function () { if (logo) ctx.drawImage(logo, m - 6, story ? 92 : 56, lw, lh); });
+    inn(ctx, .35, .8, 0, function () { text(ctx, (o.kicker || 'Out now').toUpperCase(), W - m, (story ? 92 : 56) + lh * .62, 700, story ? 24 : 18, 'rgba(244,236,223,.8)', 'right', true, .14); });
+    // the cover: square and sharp, an ivory frame line set off it (in motion the line draws itself around)
+    var off = story ? 22 : 16, fp = at(.9, 1.3);
+    if (fp > 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(244,236,223,.85)'; ctx.lineWidth = 2;
+      if (fp < 1) { ctx.setLineDash([size * 4 * fp, size * 4]); }
+      ctx.strokeRect(cx0 - off, cy0 - off, size, size); ctx.restore();
+    }
+    inn(ctx, .3, 1.2, 60, function () {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = story ? 70 : 50; ctx.shadowOffsetY = story ? 30 : 20;
+      ctx.fillStyle = VELVET; ctx.fillRect(cx0, cy0, size, size); ctx.restore();
+      if (ph) photoZ(ctx, ph, cx0, cy0, size, size, .5, false, drift(1.06));
+      if (T != null && T > 1.5 && T < 2.7) {   // one sheen across the cover as it settles
+        var q = ease((T - 1.5) / 1.2), sx = cx0 - size * .6 + q * size * 2.2;
+        ctx.save(); ctx.beginPath(); ctx.rect(cx0, cy0, size, size); ctx.clip();
+        var s = ctx.createLinearGradient(sx - size * .3, cy0 + size, sx + size * .3, cy0);
+        s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.18)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = s; ctx.fillRect(cx0, cy0, size, size); ctx.restore();
+      }
+    }, .94, cx0 + size / 2, cy0 + size / 2);
     // the words, from the bottom up
     var y = H - m + (story ? 0 : 6);
-    text(ctx, o.short || o.host, m, y, 500, story ? 26 : 19, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m);
+    inn(ctx, 2.3, .8, 10, function () { text(ctx, o.short || o.host, m, y, 500, story ? 26 : 19, 'rgba(244,236,223,.62)', 'left', false, 0, W - 2 * m); });
     var plats = o.platforms || [], bpx = story ? 28 : 20, gap = story ? 14 : 10;
     if (plats.length) {
       // measure the rows first, then draw them above the link
       var rows = 1, cx = 0; plats.forEach(function (p) { var w = badgeW(ctx, p, bpx); if (cx > 0 && cx + w > W - 2 * m) { rows++; cx = 0; } cx += w + gap; });
       var bh = rows * bpx * 2.1 + (rows - 1) * gap;
       y -= (story ? 54 : 38) + bh;
-      badges(ctx, plats, m, y, bpx, W - 2 * m, gap);
+      badgesIn(ctx, plats, m, y, bpx, W - 2 * m, gap, 1.95);
       y -= story ? 30 : 20;
-      text(ctx, 'LISTEN ON', m, y, 700, story ? 20 : 15, 'rgba(244,236,223,.6)', 'left', true, .16);
+      var yk = y; inn(ctx, 1.8, .7, 8, function () { text(ctx, 'LISTEN ON', m, yk, 700, story ? 20 : 15, 'rgba(244,236,223,.6)', 'left', true, .16); });
     }
     if (story) {
-      if (o.artist) { y -= 70; text(ctx, o.artist, m, y, 400, 42, 'rgba(244,236,223,.92)', 'left', false, 0, W - 2 * m); }
+      if (o.artist) { y -= 70; var ya = y; inn(ctx, 1.55, .8, 14, function () { text(ctx, o.artist, m, ya, 400, 42, 'rgba(244,236,223,.92)', 'left', false, 0, W - 2 * m); }); }
       y -= 66;
       var n = titleLines(ctx, o.title, W - 2 * m, 124);
       setFont(ctx, 800, n.px, true); track(ctx, -.01, n.px); ctx.fillStyle = IVORY; ctx.textAlign = 'left';
-      n.lines.forEach(function (l, i) { ctx.fillText(l, m - n.px * .03, y - (n.lines.length - 1 - i) * n.px * .92); });
+      n.lines.forEach(function (l, i) { lineIn(ctx, l, m - n.px * .03, y - (n.lines.length - 1 - i) * n.px * .92, n.px, 1.1 + i * .11); });
       return;
     }
     // the post: title and artist stacked in the column beside the cover, bottom-aligned with it
     var colW = cx0 - off - m - 30, bottom = cy0 + size - 6;
-    text(ctx, o.artist || '', m, bottom, 400, 26, 'rgba(244,236,223,.92)', 'left', false, 0, colW);
+    inn(ctx, 1.55, .8, 12, function () { text(ctx, o.artist || '', m, bottom, 400, 26, 'rgba(244,236,223,.92)', 'left', false, 0, colW); });
     var t = wrapFit(ctx, o.title.toUpperCase(), colW, bottom - 52 - (cy0 + 10), 78);
     setFont(ctx, 800, t.px, true); track(ctx, -.01, t.px); ctx.fillStyle = IVORY; ctx.textAlign = 'left';
     var base = bottom - 52;
-    t.lines.forEach(function (l, i) { ctx.fillText(l, m - t.px * .03, base - (t.lines.length - 1 - i) * t.px * .94); });
+    t.lines.forEach(function (l, i) { lineIn(ctx, l, m - t.px * .03, base - (t.lines.length - 1 - i) * t.px * .94, t.px, 1.1 + i * .11); });
+  }
+  // the badges, popping in one after another
+  function badgesIn(ctx, list, x, y, px, maxW, gap, start) {
+    if (T == null) return badges(ctx, list, x, y, px, maxW, gap);
+    var cx = x, cy = y, h = px * 2.1;
+    list.forEach(function (p, i) {
+      var w = badgeW(ctx, p, px); if (cx > x && cx + w > x + maxW) { cx = x; cy += h + gap; }
+      var bx = cx, by = cy; inn(ctx, start + i * .09, .6, 0, function () { badge(ctx, p, bx, by, px); }, .82, bx + w / 2, by + h / 2);
+      cx += w + gap;
+    });
   }
   // word-wrap into a narrow column: the biggest size where every line fits the width and the block fits the height
   function wrapFit(ctx, str, maxW, maxH, maxPx) {
@@ -450,28 +558,65 @@
     try { var body = JSON.stringify(data); if (navigator.sendBeacon) navigator.sendBeacon(endpoint, body); else fetch(endpoint, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); } catch (err) {}
   }
 
+  /* ---------- the motion version as an MP4: every frame drawn at full size and encoded in the browser (H.264), no screen capture ---------- */
+  var CAN_MOTION = !!(window.VideoEncoder && window.VideoFrame && window.Promise);
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve();
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'vendor/mp4-muxer.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function encodeVideo(paint, W, H, onProg, cancelled) {
+    var codecs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'], cfg = null;
+    function pick(i) {
+      if (i >= codecs.length) return Promise.reject(new Error('This browser cannot make H.264 video'));
+      var c = { codec: codecs[i], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } };
+      return VideoEncoder.isConfigSupported(c).then(function (r) { if (r.supported) return c; return pick(i + 1); }, function () { return pick(i + 1); });
+    }
+    return loadMuxer().then(function () { return pick(0); }).then(function (c) {
+      cfg = c;
+      var muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      var err = null, enc = new VideoEncoder({ output: function (chunk, meta) { muxer.addVideoChunk(chunk, meta); }, error: function (e) { err = e; } });
+      enc.configure(cfg);
+      var cnv = layer(W, H), x = cnv.getContext('2d'), N = Math.round(DUR * FPS), i = 0;
+      function step() {
+        if (cancelled()) { try { enc.close(); } catch (e) {} return null; }
+        if (err) throw err;
+        if (i >= N) return enc.flush().then(function () { enc.close(); if (err) throw err; muxer.finalize(); return new Blob([muxer.target.buffer], { type: 'video/mp4' }); });
+        // the last frame lands exactly on the still
+        var keep = T; T = i === N - 1 ? null : i / FPS; paint(x, W, H); T = keep;
+        var f = new VideoFrame(cnv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+        enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+        i++;
+        var go = function () { return enc.encodeQueueSize > 6 ? wait(4).then(go) : null; };
+        return Promise.resolve(go()).then(function () { if (i % 6 === 0) { onProg(i / N); return wait(0).then(step); } return step(); });
+      }
+      return step();
+    });
+  }
+
   function open(o) {
     if (!document.getElementById('ums-css')) { var st = document.createElement('style'); st.id = 'ums-css'; st.textContent = CSS; document.head.appendChild(st); }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var isSong = o.kind === 'song', looks = o.looks || (isSong ? ['cover'] : ['poster', 'card']);
     var LOOK = { poster: 'Poster', card: 'Card', cover: 'Cover', label: 'Label' };
-    var state = { fmt: touch ? 'story' : 'post', look: looks[0], bw: false, ph: 0 };
+    var state = { fmt: touch ? 'story' : 'post', look: looks[0], bw: false, ph: 0, type: 'still' };
     var who = isSong ? o.title : o.name;
     var canShareFiles = !!(navigator.canShare && window.File);
     var inApp = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|Barcelona/.test(navigator.userAgent);   // in-app browsers can't download
-    function ev(name) { log(o.endpoint, { event: name, artist: o.file, name: isSong ? 'Song: ' + o.title + (o.artist ? ', ' + o.artist : '') : o.name, size: state.fmt, look: state.look, colour: state.bw ? 'black and white' : 'colour' }); }
+    function ev(name) { log(o.endpoint, { event: name, artist: o.file, name: isSong ? 'Song: ' + o.title + (o.artist ? ', ' + o.artist : '') : o.name, size: state.fmt, look: state.look + (state.type === 'motion' ? ' (motion video)' : ''), colour: state.bw ? 'black and white' : 'colour' }); }
     var el = document.createElement('div'); el.className = 'ums'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share ' + who);
     el.innerHTML =
       '<div class="ums-p"><button type="button" class="ums-x" aria-label="Close">&times;</button>' +
         '<div class="ums-v"><div class="ums-cw"><canvas></canvas><img alt="' + esc(who) + ', share image"></div></div>' +
         '<div class="ums-c"><h2>Share ' + (isSong ? 'this song' : esc(o.name.split(' ')[0])) + '</h2>' +
+          (CAN_MOTION ? '<div class="ums-g"><p class="k">Type</p><div class="ums-seg" data-k="type"><button type="button" data-v="still">Still image</button><button type="button" data-v="motion">Motion video<small>' + DUR + ' seconds</small></button></div></div>' : '') +
           '<div class="ums-g half"><p class="k">Size</p><div class="ums-seg" data-k="fmt"><button type="button" data-v="story">Story<small>9:16</small></button><button type="button" data-v="post">Post<small>1:1</small></button></div></div>' +
           (looks.length > 1 ? '<div class="ums-g half"><p class="k">Look</p><div class="ums-seg" data-k="look">' + looks.map(function (l) { return '<button type="button" data-v="' + l + '">' + LOOK[l] + '</button>'; }).join('') + '</div></div>' : '') +
           (o.colour === false ? '' : '<div class="ums-g' + (looks.length > 1 ? '' : ' half') + '"><p class="k">Colour</p><div class="ums-seg" data-k="bw"><button type="button" data-v="0">Colour</button><button type="button" data-v="1">Black &amp; white</button></div></div>') +
           (o.photos.length > 1 ? '<div class="ums-g"><p class="k">Photo</p><div class="ums-ph">' + o.photos.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.src) + '" alt="" style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"></button>'; }).join('') + '</div></div>' : '') +
           '<div class="ums-a">' +
-            (canShareFiles ? '<button type="button" class="go" data-a="share">' + ICON_SHARE + 'Share</button>' : '') +
-            '<button type="button"' + (canShareFiles ? '' : ' class="go"') + ' data-a="save">' + (touch ? 'Save image' : 'Download') + '</button>' +
+            (canShareFiles ? '<button type="button" class="go" data-a="share">' + ICON_SHARE + '<span>Share</span></button>' : '') +
+            '<button type="button"' + (canShareFiles ? '' : ' class="go"') + ' data-a="save"><span>' + (touch ? 'Save image' : 'Download') + '</span></button>' +
             '<button type="button" data-a="link">Copy link</button>' +
           '</div>' +
           '<p class="ums-hint">' + (inApp ? 'Press and hold the image to save it, then post it with the link. ' : '') +
@@ -491,14 +636,55 @@
       });
       el.querySelectorAll('.ums-ph button').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-i') === state.ph ? 'true' : 'false'); });
     }
+    function paint(c, W, H) {
+      var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
+      c.save();
+      if (state.look === 'label') label(c, W, H, o, ph, logoImg, state.bw, logoRatio);
+      else if (state.look === 'cover') song(c, W, H, o, ph, logoImg, state.bw, logoRatio);
+      else if (isSong) poster(c, W, H, { name: o.title, line: o.artist, eyebrow: o.eyebrow, tag: o.tag, sub: o.sub, short: o.short, host: o.host }, ph, logoImg, state.bw);
+      else (state.look === 'card' ? card : poster)(c, W, H, o, ph, logoImg, state.bw);
+      c.restore();
+    }
+    // motion: the canvas loops the animation as a preview while the MP4 is made in the background
+    var raf = 0, job = 0, acts = el.querySelectorAll('.ums-a button[data-a="share"], .ums-a button[data-a="save"]');
+    function labels(busy) {
+      var mv = state.type === 'motion';
+      acts.forEach(function (b) {
+        var a = b.getAttribute('data-a'), sp = b.querySelector('span');
+        b.disabled = !!busy; b.style.opacity = busy ? .55 : '';
+        if (busy && b.classList.contains('go')) { sp.textContent = busy; return; }
+        sp.textContent = a === 'share' ? (mv ? 'Share video' : 'Share') : touch ? (mv ? 'Save video' : 'Save image') : (mv ? 'Download video' : 'Download');
+      });
+    }
+    function stopPreview() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function startPreview() {
+      var t0 = performance.now(), last = 0, s = SIZE[state.fmt];
+      (function tick(now) {
+        if (!el.isConnected) return;
+        if (now - last > 30) { last = now; var keep = T; T = Math.min(DUR, ((now - t0) / 1000) % (DUR + 1.2)); paint(ctx, s[0], s[1]); T = keep; }
+        raf = requestAnimationFrame(tick);
+      })(t0);
+    }
+    function makeVideo() {
+      var my = ++job, s = SIZE[state.fmt];
+      labels('Making the video\u2026');
+      encodeVideo(paint, s[0], s[1], function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; })
+        .then(function (blob) {
+          if (!blob || my !== job) return;
+          file = new File([blob], (o.file || 'unmute') + '-' + state.fmt + '.mp4', { type: 'video/mp4' });
+          labels();
+        }, function (err) {
+          if (my !== job) return;
+          labels(); state.type = 'still'; sync(); draw();
+          var h = el.querySelector('.ums-hint'); if (h) h.textContent = 'This browser could not make the video, so here is the image. Chrome or Safari can make the video.';
+        });
+    }
     function draw() {
       var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
-      var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
-      if (state.look === 'label') label(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
-      else if (state.look === 'cover') song(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
-      else if (isSong) poster(ctx, s[0], s[1], { name: o.title, line: o.artist, eyebrow: o.eyebrow, tag: o.tag, sub: o.sub, short: o.short, host: o.host }, ph, logoImg, state.bw);
-      else (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
-      file = null; pv.classList.remove('on'); cw();
+      stopPreview(); job++; file = null; pv.classList.remove('on'); cw();
+      if (state.type === 'motion') { startPreview(); makeVideo(); return; }
+      labels();
+      paint(ctx, s[0], s[1]);
       // made ahead of the tap, so Share runs straight from the click (Safari needs that)
       try {
         cv.toBlob(function (b) {
@@ -519,6 +705,7 @@
       var pb = t.closest('.ums-ph button'); if (pb) return set('ph', +pb.getAttribute('data-i'));
       var act = t.closest('.ums-a button'); if (!act) return;
       var a = act.getAttribute('data-a');
+      if (a !== 'link' && state.type === 'motion' && !file) return;   // the video is still being made
       if (a === 'link') {
         ev('copy link');
         var done = function () { act.textContent = 'Link copied'; setTimeout(function () { act.textContent = 'Copy link'; }, 1800); };
@@ -538,7 +725,7 @@
       }
     });
     function key(ev) { if (ev.key === 'Escape') close(); }
-    function close() { if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
+    function close() { stopPreview(); job++; CACHE.clear(); if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
     document.addEventListener('keydown', key);
 
     sync();
