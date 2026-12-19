@@ -222,7 +222,13 @@ def publish():
           '  });\n' \
           '})(' + json.dumps(found, indent=1) + ');\n' + END + '\n'
     open(DATA, 'w').write(js)
-    print('\nDone. Now upload the "img" folder and "data.js" to GitHub (Add file > Upload files > Commit changes).')
+    # share links (a/<artist>/) with each artist's preview photo; needs node, skipped quietly without it
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import links; links.main()
+    except Exception as err:
+        print('(share links not refreshed: %s)' % err)
+    print('\nDone. Now upload the "img" and "a" folders and "data.js" to GitHub (Add file > Upload files > Commit changes).')
 
 if __name__ == '__main__':
     make_folders()

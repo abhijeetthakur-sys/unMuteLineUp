@@ -49,11 +49,15 @@
   .where a { text-underline-offset: 4px; text-decoration-thickness: 1.5px; } .where a:hover { color: var(--pink); }
   .pill { display: inline-block; margin-top: 22px; background: var(--paper-2); border-radius: 6px; padding: 8px 12px; }
   .pill.up { background: var(--yellow); }
-  /* share button, right under the banner: opens the share card (share.js) */
-  .sharebtn { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0 8px; vertical-align: top; font: inherit; font-weight: 700; font-size: 14px; line-height: 1;
-    padding: 9px 14px 9px 12px; border-radius: 999px; border: 0; background: var(--ink); color: var(--white); cursor: pointer; transition: background .2s, transform .3s var(--ease); }
-  .sharebtn svg { width: 16px; height: 16px; }
-  .sharebtn:hover { background: var(--pink); transform: translateY(-1px); }
+  /* share button on the banner, in the colours of the logo's mic bars: opens the share card (share.js) */
+  .sharebtn { position: relative; z-index: 3; display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; font: inherit; font-weight: 700; font-size: 15px; line-height: 1;
+    padding: 13px 20px 13px 16px; border-radius: 999px; border: 0; color: #fff; cursor: pointer;
+    background: linear-gradient(100deg, #4B28E3, #B43DB3 50%, #E00073); background-size: 180% 100%;
+    box-shadow: 0 14px 30px -12px rgba(224,0,115,.75), inset 0 0 0 1px rgba(255,255,255,.18); transition: background-position .6s var(--ease), transform .3s var(--ease); }
+  .sharebtn svg { width: 17px; height: 17px; }
+  .sharebtn:hover, .sharebtn:focus-visible { background-position: 100% 0; transform: translateY(-2px); }
+  @media (prefers-reduced-motion: no-preference) { .sharebtn { animation: shim 4s ease-in-out infinite alternate; } }
+  @keyframes shim { to { background-position: 100% 0; } }
   .apost { padding: clamp(64px, 9vw, 110px) 0 0; }
   .apost h2 { font-size: clamp(26px, 3.4vw, 42px); margin-bottom: clamp(24px, 3.4vw, 40px); }
   .watch { display: grid; grid-template-columns: 1fr; background: var(--paper); border-radius: 14px; overflow: hidden; }
@@ -90,8 +94,18 @@
   .vk b { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .vt { font-size: 17px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vtile:hover .vt { color: var(--pink); }
-  .agal { padding: clamp(40px, 6vw, 72px) 0; }
-  .agrid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+  .agal { padding: clamp(48px, 7vw, 88px) 0; }
+  .agal .ghead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  .agal h2 { font-size: clamp(26px, 3.4vw, 42px); }
+  .agal .ghead p { margin: 0; color: var(--soft); max-width: 44ch; }
+  .atile.lnk { cursor: pointer; text-decoration: none; }
+  .atile.lnk span { opacity: 1; font-size: 14px; padding-top: 40px; }
+  .atile.lnk span small { display: block; font-weight: 500; font-size: 12px; opacity: .8; margin-top: 3px; }
+  .atile .chip { position: absolute; left: 10px; top: 10px; z-index: 1; font: 700 11.5px/1 var(--font); letter-spacing: .03em; padding: 6px 9px; border-radius: 6px; color: #fff; background: rgba(14,10,8,.7); }
+  .atile .chip.ig { background: linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF); }
+  .atile .chip.yt { background: #FF0033; }
+  .atile .chip.nl { background: var(--yellow); color: var(--ink); }
+  .agrid { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
   .atile { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--ink); cursor: zoom-in; }
   .atile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: grayscale(1); transition: filter .5s var(--ease), transform .7s var(--ease); }
   .atile:hover img, .atile:focus-visible img { filter: none; transform: scale(1.05); }
@@ -104,7 +118,7 @@
   .alb p { margin: 0; max-width: 60ch; text-align: center; font-size: 15px; color: rgba(255,255,255,.85); }
   .alb .x, .alb .n { position: absolute; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 26px; cursor: pointer; }
   .alb .x { top: 18px; right: 18px; } .alb .n { right: 18px; top: 50%; transform: translateY(-50%); }
-  @media (max-width: 620px) { .agrid { grid-template-columns: repeat(3, 1fr); gap: 6px; } .atile span { display: none; } }
+  @media (max-width: 620px) { .agrid { grid-template-columns: repeat(2, 1fr); gap: 6px; } .atile span { display: none; } .atile.lnk span { display: block; font-size: 12.5px; padding: 30px 9px 8px; } .atile .chip { left: 7px; top: 7px; font-size: 10.5px; } }
   .watch .ext svg { width: 12px; height: 12px; }
   .watch.empty .r { display: none; }
   .watch.empty { grid-template-columns: 1fr; }
@@ -201,7 +215,15 @@
       '<p class="soft" style="margin:0;font-size:15px">' + (a.pending ? 'The full performance is out on YouTube on ' + U.dayLabel(a.out) + '.' : past ? 'The video for this set will be on Artium’s YouTube channel.' : 'The performance will be recorded and released after the show.') + '</p>' + '</div></div>';
 
   /* about panel copy */
-  var bio = a.bio || (first + (past ? ' performed at ' : ' performs at ') + 'unMute ' + e.city + ' on ' + U.dateMed(e) + (e.venue ? ', at ' + e.venue : '') + '.' + (a.with ? (/^duet/.test(a.with) ? ' Singing a ' + a.with + '.' : ' On stage ' + (/^with /.test(a.with) ? a.with : 'with ' + a.with) + '.') : ''));
+  // the copy when no written bio exists yet: specific, from what we know (show, venue, songs, season), no pronouns
+  var solo = (a.vids && a.vids.length ? a.vids.filter(function (v) { return !v.with; }).map(function (v) { return v.song; }) : (a.songs || [])).filter(Boolean);
+  var andList = function (l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; };
+  var opener = U.season(e) > 1 && U.D.editions.filter(function (x) { return U.season(x) === U.season(e); }).sort(function (x, y) { return x.n - y.n; })[0] === e;
+  var withLine = a.with ? (/^duet/.test(a.with) ? ' Singing a ' + a.with + '.' : ' On stage ' + (/^with /.test(a.with) ? a.with : 'with ' + a.with) + '.') : '';
+  var bio = a.bio || ((past
+    ? first + ' took the stage at unMute ' + e.city + ' on ' + U.dateMed(e) + (e.venue ? ' at ' + e.venue : '') + (opener ? ', the night that opened Season ' + U.pad2(U.season(e)) : '') + '.' +
+      (solo.length ? ' The set: ' + andList(solo) + '.' : '')
+    : first + ' is on the lineup for unMute ' + e.city + ' on ' + U.dateMed(e) + (e.venue ? ' at ' + e.venue : '') + '.') + withLine);
   var duets = (a.vids || []).filter(function (v) { return v.with; }).map(function (v) { return v.song + ' with ' + v.with; });
   var bioMore = [a.teacher ? 'Learns with ' + a.teacher + '.' : '', a.with && a.bio ? 'On stage: ' + a.with + '.' : '', duets.length && !a.bio ? 'Also sang ' + duets.join(', and ') + '.' : ''].filter(Boolean).join(' ');
 
@@ -214,13 +236,13 @@
   page.innerHTML =
     '<section class="ahero' + (heroSrc ? '' : ' none') + '">' +
       (heroSrc ? '<img src="' + heroSrc.src + '" style="object-position:' + (heroSrc.op || heroSrc.pos + (wide ? ' 12%' : ' 30%')) + '" alt="' + esc(a.name) + ' at unMute ' + esc(e.city) + '" fetchpriority="high">' : '<div class="ghost" aria-hidden="true">' + esc(first) + '</div>') +
-      '<div class="name"><div class="wrap"><h1 class="d">' + esc(a.name) + '</h1><p class="line">' + esc(line) + '</p></div></div></section>' +
+      '<div class="name"><div class="wrap"><h1 class="d">' + esc(a.name) + '</h1><p class="line">' + esc(line) + '</p>' +
+        (past ? '<button type="button" class="sharebtn" id="share-btn">' + UMShare.icon + 'Share ' + esc(first) + '’s page</button>' : '') + '</div></div></section>' +
 
     '<section class="event"><div class="wrap"><div>' +
       '<p class="d when">' + U.dateMed(e) + '</p>' +
       '<p class="where"><a href="' + U.editionURL(e) + '">unMute ' + esc(e.city) + '</a>' + (e.venue ? ', ' + esc(e.venue) : '') + '</p>' +
       '<span class="pill label' + (!past || (a.out && !a.pending && U.isLive(e)) ? ' up' : '') + '">' + (a.out && !a.pending && U.isLive(e) ? 'Out now on YouTube' : a.pending ? 'Performance out ' + U.dayLabel(a.out) : past ? U.seasonTag(e) + ', performed' : U.seasonTag(e) + ', coming up') + '</span>' +
-      (past ? '<button type="button" class="sharebtn" id="share-btn">' + UMShare.icon + 'Share ' + esc(first) + '</button>' : '') +
     '</div>' + watch + '</div></section>' +
 
     '<section class="about"><div class="panel' + (aboutSrc ? '' : ' solo') + '"><div class="txt"><h2 class="d">' + esc(a.name) + '</h2><p class="sub">' + esc(line) + '</p>' +
@@ -229,8 +251,6 @@
       (a.ep ? '<br><a class="story" href="https://artium-newsletters.vercel.app/' + a.ep.replace('&', '%26') + '.html" target="_blank" rel="noopener">Read the full story</a>' : '') +
     '</div>' + (aboutSrc ? '<div class="pic"><img src="' + aboutSrc.src + '" style="object-position:' + (aboutSrc.op || aboutSrc.pos + ' 30%') + '" alt="" loading="lazy">' + (a.credit ? '<small class="credit">Photo: ' + U.esc(a.credit) + '</small>' : '') + '</div>' : '') + '</div></section>' +
 
-    (myPosts.length ? '<section class="apost" id="posts"><div class="wrap"><h2 class="d">More from ' + esc(first) + '</h2><div class="posts">' +
-      myPosts.map(function (x) { return U.postCard(x, false); }).join('') + '</div></div></section>' : '') +
 
     (a.quote ? '<section class="quote"><div class="wrap"><blockquote>“' + esc(a.quote) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>' : '<div style="height:clamp(72px,9vw,120px)"></div>') +
 
@@ -264,14 +284,66 @@
     if (!list.length) list = ph.slice(0, 1);
     UMShare.open({
       name: a.name, line: line, file: a.slug,
-      eyebrow: 'Performed at unMute ' + e.city, tag: U.epTag(a) || U.seasonTag(e), sub: U.dateMed(e),
-      url: 'https://artiumunmute.vercel.app/artist/?a=' + a.slug, host: 'artiumunmute.vercel.app',
-      logo: U.logo(''), returnFocus: shareBtn,
+      eyebrow: 'Performed at unMute ' + e.city, tag: e.city + ' ' + U.year(e) + ' | S' + U.pad2(U.season(e)), sub: U.dateMed(e),
+      url: 'https://artiumunmute.vercel.app/a/' + a.slug + '/', short: 'artiumunmute.vercel.app/a/' + a.slug,
+      logo: U.logo(''), returnFocus: shareBtn, endpoint: U.ENDPOINT,
       photos: list.map(function (p) { var q = U.photo(p, 1600, 0, true), f = (U.D.focus || {})[p.replace(/\s@\d+%$/, '')] || [.5, .32]; return { src: q.src, fx: f[0], fy: f[1] }; })
     });
   });
   // artistURL#share opens the share card straight away (send artists this link)
   if (shareBtn && location.hash === '#share') setTimeout(function () { shareBtn.click(); }, 300);
+
+  /* everything else of theirs in one place: their newsletter, their posts (Instagram, YouTube), then photos.
+     Built straight away; the photos from their Originals page are added when the portal answers */
+  var gal = (function () {
+    var items = [], about = page.querySelector('.about'), sec = null, lb = null, at = 0, pics = [], seen = {};
+    var pool = ph.filter(function (p) { return !/^(yt|cl|clw):/.test(p); });
+    var nl = a.ep ? 'https://artium-newsletters.vercel.app/' + a.ep.replace('&', '%26') + '.html' : '';
+    if (nl) {
+      var cover = a.aboutPhoto || pool[2] || pool[0] || ph[0];
+      items.push({ link: nl, img: cover ? U.photo(cover, 900, 1125) : null, chip: 'Newsletter', cls: 'nl', title: 'Read ' + first + '’s story', small: 'The Stage newsletter' });
+    }
+    myPosts.forEach(function (x) {
+      if (a.ep && x.p.url && x.p.url.indexOf(a.ep.replace('&', '%26')) >= 0) return;   // the newsletter tile already covers it
+      var plat = U.platform(x);
+      items.push({ link: U.videoURL(x.p.url), img: { src: U.postThumb(x) }, chip: plat, cls: plat === 'Instagram' ? 'ig' : plat === 'YouTube' ? 'yt' : 'nl', title: U.postTitle(x), small: U.shortDay(x.p.date) });
+    });
+    function addPhoto(src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; items.push({ src: src, op: op, cap: cap || '' }); }
+    // their unMute photos after the card pair (raw video frames carry logos, so they stay out)
+    ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); addPhoto(q.src, q.op, 'unMute ' + e.city + ' ' + U.year(e)); } });
+    function tile(x) {
+      var img = x.img || (x.src ? x : null), style = img && img.op ? ' style="object-position:' + img.op + '"' : '';
+      var pic = img && img.src ? '<img src="' + esc(img.src) + '"' + style + ' alt="" loading="lazy">' : '';
+      if (x.link) return '<a class="atile lnk" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + pic + '<em class="chip ' + x.cls + '">' + esc(x.chip) + '</em><span>' + esc(x.title) + (x.small ? '<small>' + esc(x.small) + '</small>' : '') + '</span></a>';
+      return '<button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
+    }
+    function paint() {
+      if (!items.length || !about) return;
+      pics = items.filter(function (x) { return !x.link; });
+      var hasLinks = items.some(function (x) { return x.link; });
+      var sub = hasLinks ? 'Photos, posts and stories, all in one place.' : past ? 'Photos from the night. Posts and stories land here as they go out.' : 'Photos and posts land here as they go out.';
+      if (!sec) {
+        sec = document.createElement('section'); sec.className = 'agal'; sec.id = 'posts'; sec.setAttribute('aria-labelledby', 'agal-h');
+        about.insertAdjacentElement('afterend', sec);
+        sec.addEventListener('click', function (ev) {
+          var t = ev.target.closest('button.atile'); if (!t) return;
+          if (!lb) {
+            lb = document.createElement('div'); lb.className = 'alb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.hidden = true;
+            lb.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><figure><img alt=""><p></p></figure><button type="button" class="n" aria-label="Next photo">&rsaquo;</button>';
+            document.body.appendChild(lb);
+            lb.addEventListener('click', function (e2) { if (e2.target.closest('.n')) { at = (at + 1) % pics.length; show(); } else if (!e2.target.closest('img')) close(); });
+          }
+          at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
+        });
+      }
+      sec.innerHTML = '<div class="wrap"><div class="ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2><p>' + sub + '</p></div><div class="agrid">' + items.map(tile).join('') + '</div></div>';
+    }
+    function show() { var it = pics[at]; lb.querySelector('img').src = it.src; lb.querySelector('p').textContent = it.cap; lb.querySelector('p').hidden = !it.cap; lb.querySelector('.n').hidden = pics.length < 2; }
+    function close() { lb.hidden = true; document.removeEventListener('keydown', key); }
+    function key(e2) { if (e2.key === 'Escape') close(); else if (e2.key === 'ArrowRight') { at = (at + 1) % pics.length; show(); } else if (e2.key === 'ArrowLeft') { at = (at - 1 + pics.length) % pics.length; show(); } }
+    paint();
+    return { add: function (list) { list.forEach(function (x) { addPhoto(x.src, null, x.cap); }); paint(); } };
+  })();
 
   /* "More" only when the bio is actually cut off */
   var bioEl = document.getElementById('bio'), more = document.getElementById('more');
@@ -344,37 +416,14 @@
           var set = document.createElement('div'); set.className = 'watchset'; w1.parentNode.insertBefore(set, w1); set.appendChild(w1); set.appendChild(card);
         }
       }
-      // 3. their photo gallery (same data as their Originals page)
-      var d = ((window.ORIGINALS_PEOPLE || {})[slug]) || {}, seen = {}, pics = [];
-      function add(img, cap) { if (img && !seen[img] && img !== d.hero) { seen[img] = 1; pics.push({ src: PORTAL + img, cap: cap || '' }); } }
-      // their unMute photos first: the portraits after the card pair, then stage shots (raw video frames carry logos, so they stay out)
-      ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); pics.push({ src: q.src, op: q.op, cap: 'unMute ' + U.seasonTag(e) }); } });
+      // 3. their photos from their Originals page join the section above
+      var d = ((window.ORIGINALS_PEOPLE || {})[slug]) || {}, more = [];
+      function add(img, cap) { if (img && img !== d.hero) more.push({ src: PORTAL + img, cap: cap || '' }); }
       (d.gallery || []).forEach(function (x) { add(x.img, x.caption); });
       (d.journey || []).forEach(function (x) { add(x.img, x.caption); });
       ((d.studio || {}).photos || []).forEach(function (x) { add(x, ''); });
       (d.extra || []).forEach(function (x) { add(x.img, x.caption); });
-      var about = page.querySelector('.about');
-      if (pics.length && about) {
-        var sec = document.createElement('section'); sec.className = 'agal'; sec.setAttribute('aria-labelledby', 'agal-h');
-        sec.innerHTML = '<div class="wrap"><h2 class="d" id="agal-h">Photos</h2><div class="agrid">' + pics.map(function (x, i) {
-          return '<button type="button" class="atile" data-i="' + i + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '"><img src="' + esc(x.src) + '"' + (x.op ? ' style="object-position:' + x.op + '"' : '') + ' alt="" loading="lazy">' + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
-        }).join('') + '</div></div>';
-        about.insertAdjacentElement('afterend', sec);
-        var lb, at = 0;
-        function show() { var it = pics[at]; lb.querySelector('img').src = it.src; lb.querySelector('p').textContent = it.cap; lb.querySelector('p').hidden = !it.cap; lb.querySelector('.n').hidden = pics.length < 2; }
-        function close() { lb.hidden = true; document.removeEventListener('keydown', key); }
-        function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') { at = (at + 1) % pics.length; show(); } else if (e.key === 'ArrowLeft') { at = (at - 1 + pics.length) % pics.length; show(); } }
-        sec.addEventListener('click', function (e) {
-          var t = e.target.closest('.atile'); if (!t) return;
-          if (!lb) {
-            lb = document.createElement('div'); lb.className = 'alb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.hidden = true;
-            lb.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><figure><img alt=""><p></p></figure><button type="button" class="n" aria-label="Next photo">&rsaquo;</button>';
-            document.body.appendChild(lb);
-            lb.addEventListener('click', function (ev) { if (ev.target.closest('.n')) { at = (at + 1) % pics.length; show(); } else if (!ev.target.closest('img')) close(); });
-          }
-          at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
-        });
-      }
+      if (more.length) gal.add(more);
     }
   })();
 

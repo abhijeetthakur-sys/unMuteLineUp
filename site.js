@@ -32,6 +32,10 @@
     if (a.out && !reached(a.out)) { a.pending = true; a.video = null; a.vids = null; }
   });
   function ytId(v) { var m = /(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.exec(v || ''); return m ? m[1] : /^[\w-]{11}$/.test(v || '') ? v : null; }
+  // the Apps Script behind the performer form (tools/form-backend.gs); it also logs share-card use to the Shares sheet
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec';
+  // share logging stays off until the Apps Script has been redeployed with logShare (an older deployment would file each event as a form)
+  var LOG_SHARES = false;
   function videoURL(v) { return /^[\w-]{11}$/.test(v || '') ? 'https://www.youtube.com/watch?v=' + v : v; }
   // how a post is described. On an artist's own page it gets a title; elsewhere the artist's name leads
   // and this short line sits under it. Any post can set its own `title` instead.
@@ -138,7 +142,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function season(e) { return (e && e.season) || 1; }
   function seasonTag(e) { return e.city + ' S' + pad2(season(e)); }
-  function epTag(a) { var e = a && a.ep && ed(a.ed); return e ? 'E' + pad2(a.ep) + ' | ' + seasonTag(e) : ''; }
+  function epTag(a) { var e = a && a.episode && ed(a.ed); return e ? 'E' + pad2(a.episode) + ' | ' + seasonTag(e) : ''; }
   // The Stage: Artium's home for performance stories (newsletters)
   var STAGE = 'https://artium-stage.vercel.app';
   function trial(campaign, content) { return 'https://register.artiumacademy.com/?utm_source=UNMUTE&utm_medium=SITE&utm_campaign=' + campaign + (content ? '&utm_content=' + content : ''); }
@@ -318,6 +322,6 @@
   }
 
   window.UM = { D: D, ROOT: ROOT, esc: esc, logo: logo, ed: ed, artist: artist, artistsOf: artistsOf, released: released, shown: shown, moreFromUnmute: moreFromUnmute, revealed: revealed, upcoming: upcoming, past: past, nextShow: nextShow,
-    isPast: isPast, daysTo: daysTo, now: now, reached: reached, dayLabel: dayLabel, ytId: ytId, videoURL: videoURL, feed: feed, isLive: isLive, liveCities: liveCities, postCard: postCard, announce: announce, KIND: KIND, desig: desig, postTitle: postTitle, shortDay: shortDay, dateLong: dateLong, dateMed: dateMed, year: year, parts: parts, MONTHS: MONTHS,
+    isPast: isPast, daysTo: daysTo, now: now, reached: reached, dayLabel: dayLabel, ytId: ytId, videoURL: videoURL, feed: feed, isLive: isLive, liveCities: liveCities, postCard: postCard, postThumb: postThumb, platform: platform, ENDPOINT: LOG_SHARES ? ENDPOINT : '', announce: announce, KIND: KIND, desig: desig, postTitle: postTitle, shortDay: shortDay, dateLong: dateLong, dateMed: dateMed, year: year, parts: parts, MONTHS: MONTHS,
     meter: meter, artistURL: artistURL, editionURL: editionURL, season: season, seasonTag: seasonTag, epTag: epTag, pad2: pad2, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
 })();

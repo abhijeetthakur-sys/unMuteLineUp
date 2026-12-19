@@ -42,6 +42,13 @@ New photos go into `photos/<edition>/<artist-slug>/` named 1, 2, 3 (group shots 
 
 Edition banners use the group photo if there is one, then a mosaic of at least 3 lineup photos, then the edition number in big type.
 
+## Sharing
+
+- Artist pages (past shows) have a gradient "Share <first>'s page" button on the banner. It opens `share.js`: a story (9:16) or post (1:1) image made in the browser. Three looks (Card, Poster, Bold), colours Auto (from the photo), Pink, Violet, Yellow, Mono. The tag is "<City> <year> | S0n". `artist/?a=<slug>#share` opens it directly.
+- Share links are `artiumunmute.vercel.app/a/<slug>/`: static pages written by `tools/links.py` (run by `photos.py publish`; needs node) with the artist's preview photo (`img/og/<slug>.jpg`, 1200x630, no text). They redirect to the artist page. Only past shows get one, so an upcoming lineup stays secret. Upload the `a` folder with `img` and `data.js`.
+- Logging: share-card events and share-link visits post to the form's Apps Script, which writes them to a "Shares" tab (`logShare` in `tools/form-backend.gs`). It is switched off (`LOG_SHARES = false` in site.js) until the owner redeploys the script with `logShare`, because an older deployment would file each event as a form. After the redeploy: set it to true, run `python3 tools/links.py`, publish.
+- Episode numbers go in `episode` on the artist. `ep` is their newsletter page name.
+
 ## Taste and copy (the owner's standing preferences)
 
 - Premium and human, like applemusichall.com. Never generic or "AI-looking".
@@ -60,7 +67,7 @@ Edition banners use the group photo if there is one, then a mosaic of at least 3
 - The performer form is live at `form/` (custom page, posts to the Apps Script in `tools/form-backend.gs`, which writes to a Google Sheet + per-performer Drive folder with PDF). Questions are defined once in `tools/form_spec.py`; running it regenerates `form/spec.js` and `tools/form-preview.html`. `artist-form.md` explains it.
 - Wording: "learner", never "student". Don't mention ATDP. Arrangements are by Artium (Akshay and team), not the performer.
 - Lineup cards show a designation ("Vocalist & Artium Learner"), never the song. It comes from `desig()` in site.js; set `desig` on an artist to override.
-- Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. `photo-prompts.md` has AI photo prompts.
+- Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. On the artist page they sit with the newsletter tile and photos in one "<First>, on and off stage" section. `photo-prompts.md` has AI photo prompts.
 
 ## Open questions for the owner
 

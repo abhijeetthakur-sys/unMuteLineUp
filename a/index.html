@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>unMute by Artium Academy</title>
+<meta property="og:title" content="unMute by Artium Academy"><meta property="og:description" content="Live performances by the learners and teachers of Artium Academy.">
+<script>
+(function () {
+  var slug = (location.pathname.match(/\/a\/([^\/]+)/) || [])[1] || '';
+  try { if (slug && '' && navigator.sendBeacon) navigator.sendBeacon('', JSON.stringify({ kind: 'share', event: 'visit', artist: slug, page: location.href, ref: document.referrer })); } catch (e) {}
+  location.replace(slug ? '/artist/?a=' + slug : '/');
+})();
+</script></head><body style="background:#16120F"></body></html>

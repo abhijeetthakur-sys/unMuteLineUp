@@ -46,6 +46,8 @@ function setup() {
 }
 
 function doPost(e) {
+  // share-card use from the artist pages (share.js) and visits through the share links (a/<artist>/): one row each in "Shares"
+  try { var peek = JSON.parse(e.postData.contents); if (peek && peek.kind === 'share') return logShare(peek); } catch (err) {}
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -109,6 +111,21 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Shares sheet: who opened the share card, shared, downloaded, copied the link, and every visit through a share link.
+// Events: open, share tapped, shared (finished on the phone), downloaded, copy link, visit.
+function logShare(d) {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET'));
+  var sh = ss.getSheetByName('Shares');
+  if (!sh) {
+    sh = ss.insertSheet('Shares');
+    sh.getRange(1, 1, 1, 10).setValues([['Time (IST)', 'Event', 'Artist', 'Name', 'Size', 'Look', 'Colour', 'Device', 'Came from', 'Page']]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidth(9, 260); sh.setColumnWidth(10, 320);
+  }
+  var cut = function (v) { return String(v == null ? '' : v).slice(0, 300); };
+  sh.appendRow([Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), cut(d.event), cut(d.artist), cut(d.name), cut(d.size), cut(d.look), cut(d.colour), cut(d.device), cut(d.ref), cut(d.page)]);
+  return out({ ok: true });
 }
 
 function child(parent, name) { var it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }

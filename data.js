@@ -30,7 +30,7 @@
 
    Seasons: Season 01 ran Bangalore 2025 to London 2026. Season 02 started with Mumbai, December 2026.
    Set season: 2 (3, ...) on an edition; without it an edition is Season 01. The site shows it as 'Mumbai S02'.
-   Episodes: when a performance video goes out, set ep: 1, 2, 3 ... on the artist, counting on across the season
+   Episodes: when a performance video goes out, set episode: 1, 2, 3 ... on the artist (not ep, which is their newsletter page), counting on across the season
    (not per city). Videos then carry the label 'E01 | Mumbai S02'.
 
    Photos:
@@ -772,6 +772,10 @@ window.UNMUTE.artists.forEach(function (a) {
    0.499,
    0.234
   ],
+  "img/mumbai-2026/aadya-mohanty-about.jpg": [
+   0.517,
+   0.049
+  ],
   "img/mumbai-2026/aadya-mohanty-hero.jpg": [
    0.427,
    0.349
@@ -795,6 +799,10 @@ window.UNMUTE.artists.forEach(function (a) {
   "img/mumbai-2026/anay-pratapwar-4.jpg": [
    0.501,
    0.154
+  ],
+  "img/mumbai-2026/anay-pratapwar-about.jpg": [
+   0.346,
+   0.282
   ],
   "img/mumbai-2026/anay-pratapwar-hero.jpg": [
    0.401,
@@ -820,6 +828,10 @@ window.UNMUTE.artists.forEach(function (a) {
    0.495,
    0.229
   ],
+  "img/mumbai-2026/anvita-mohod-about.jpg": [
+   0.361,
+   0.292
+  ],
   "img/mumbai-2026/anvita-mohod-hero.jpg": [
    0.56,
    0.291
@@ -843,6 +855,10 @@ window.UNMUTE.artists.forEach(function (a) {
   "img/mumbai-2026/apeksha-panchal-4.jpg": [
    0.501,
    0.233
+  ],
+  "img/mumbai-2026/apeksha-panchal-about.jpg": [
+   0.66,
+   0.302
   ],
   "img/mumbai-2026/apeksha-panchal-hero.jpg": [
    0.529,
@@ -872,6 +888,10 @@ window.UNMUTE.artists.forEach(function (a) {
    0.499,
    0.224
   ],
+  "img/mumbai-2026/ian-daniel-about.jpg": [
+   0.497,
+   0.369
+  ],
   "img/mumbai-2026/ian-daniel-hero.jpg": [
    0.55,
    0.374
@@ -895,6 +915,10 @@ window.UNMUTE.artists.forEach(function (a) {
   "img/mumbai-2026/kaustubh-bagchi-4.jpg": [
    0.501,
    0.236
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-about.jpg": [
+   0.501,
+   0.293
   ],
   "img/mumbai-2026/kaustubh-bagchi-hero.jpg": [
    0.472,
@@ -920,6 +944,10 @@ window.UNMUTE.artists.forEach(function (a) {
    0.5,
    0.226
   ],
+  "img/mumbai-2026/rachel-dohling-about.jpg": [
+   0.5,
+   0.312
+  ],
   "img/mumbai-2026/rachel-dohling-hero.jpg": [
    0.432,
    0.38
@@ -944,6 +972,10 @@ window.UNMUTE.artists.forEach(function (a) {
    0.467,
    0.237
   ],
+  "img/mumbai-2026/radnyee-marotkar-about.jpg": [
+   0.499,
+   0.266
+  ],
   "img/mumbai-2026/radnyee-marotkar-hero.jpg": [
    0.34,
    0.384
@@ -967,6 +999,10 @@ window.UNMUTE.artists.forEach(function (a) {
   "img/mumbai-2026/sarah-shinde-4.jpg": [
    0.357,
    0.25
+  ],
+  "img/mumbai-2026/sarah-shinde-about.jpg": [
+   0.501,
+   0.297
   ],
   "img/mumbai-2026/sarah-shinde-hero.jpg": [
    0.503,
@@ -1147,42 +1183,6 @@ window.UNMUTE.artists.forEach(function (a) {
   "yt:zfrRiUW48uY:0": [
    0.311,
    0.226
-  ],
-  "img/mumbai-2026/radnyee-marotkar-about.jpg": [
-   0.499,
-   0.266
-  ],
-  "img/mumbai-2026/anvita-mohod-about.jpg": [
-   0.361,
-   0.292
-  ],
-  "img/mumbai-2026/anay-pratapwar-about.jpg": [
-   0.346,
-   0.282
-  ],
-  "img/mumbai-2026/sarah-shinde-about.jpg": [
-   0.501,
-   0.297
-  ],
-  "img/mumbai-2026/rachel-dohling-about.jpg": [
-   0.5,
-   0.312
-  ],
-  "img/mumbai-2026/apeksha-panchal-about.jpg": [
-   0.66,
-   0.302
-  ],
-  "img/mumbai-2026/aadya-mohanty-about.jpg": [
-   0.517,
-   0.049
-  ],
-  "img/mumbai-2026/ian-daniel-about.jpg": [
-   0.497,
-   0.369
-  ],
-  "img/mumbai-2026/kaustubh-bagchi-about.jpg": [
-   0.501,
-   0.293
   ]
  }
 });
