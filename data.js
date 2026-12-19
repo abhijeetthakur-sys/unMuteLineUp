@@ -28,6 +28,11 @@
    Edition ids are city-year, e.g. 'kolkata-2027'. They make the form links (artiumunmute.vercel.app/form/kolkata-2027).
    If a city has two shows in one year, add the month to the newer one: 'mumbai-2027-oct'.
 
+   Seasons: Season 01 ran Bangalore 2025 to London 2026. Season 02 started with Mumbai, December 2026.
+   Set season: 2 (3, ...) on an edition; without it an edition is Season 01. The site shows it as 'Mumbai S02'.
+   Episodes: when a performance video goes out, set ep: 1, 2, 3 ... on the artist, counting on across the season
+   (not per city). Videos then carry the label 'E01 | Mumbai S02'.
+
    Photos:
      'cl:<version/path>'    an image in Artium's Cloudinary, cropped to the face automatically
      'clw:<version/path>'   an image in Cloudinary, cropped to the most interesting area (groups, duos)
@@ -49,15 +54,15 @@ window.UNMUTE = {
       note: 'Seven performers at Ameyaa Social. Carnatic classical, and Hindi and Telugu film songs, from learners and teachers.' },
     { id: 'london-2026', n: 5, city: 'London', date: '2026-07-25', venue: 'CoLabs, OPEN Southall',
       note: 'The first edition outside India, held at CoLabs in Southall.' },
-    { id: 'mumbai-2026', n: 6, city: 'Mumbai', date: '2026-12-16', venue: 'The Artium Stage', count: 9,
+    { id: 'mumbai-2026', n: 6, season: 2, city: 'Mumbai', date: '2026-12-16', venue: 'The Artium Stage', count: 9,
       page: 'mumbai/dec-2026/', postcard: 'cl:v1794481164/unMute_Postcard_Mumbai_hl37xm.png',
       postcardCrop: 'c_crop,x_44,y_42,w_1652,h_1150',
       note: 'Nine performers.' },
-    { id: 'kolkata-2027', n: 7, city: 'Kolkata', date: '2027-01-22', venue: '', count: 10,
+    { id: 'kolkata-2027', n: 7, season: 2, city: 'Kolkata', date: '2027-01-22', venue: '', count: 10,
       page: 'kolkata/jan-2027/', postcard: 'cl:v1794481163/unMute_Postcard_Kolkata-2_llrej4.png',
       postcardCrop: 'c_crop,x_40,y_40,w_1666,h_1158',
       note: 'Ten performers, including three Bengali songs produced for the evening.' },
-    { id: 'bangalore-2027', n: 8, city: 'Bangalore', date: '2027-02-15', dateLabel: 'February 2027', tba: true, venue: '',
+    { id: 'bangalore-2027', n: 8, season: 2, city: 'Bangalore', date: '2027-02-15', dateLabel: 'February 2027', tba: true, venue: '',
       note: '' }
   ],
 
@@ -281,39 +286,57 @@ window.UNMUTE.artists.forEach(function (a) {
   ],
   "radnyee-marotkar": [
    "img/mumbai-2026/radnyee-marotkar-1.jpg",
-   "img/mumbai-2026/radnyee-marotkar-2.jpg"
+   "img/mumbai-2026/radnyee-marotkar-2.jpg",
+   "img/mumbai-2026/radnyee-marotkar-3.jpg",
+   "img/mumbai-2026/radnyee-marotkar-4.jpg"
   ],
   "anvita-mohod": [
    "img/mumbai-2026/anvita-mohod-1.jpg",
-   "img/mumbai-2026/anvita-mohod-2.jpg"
+   "img/mumbai-2026/anvita-mohod-2.jpg",
+   "img/mumbai-2026/anvita-mohod-3.jpg",
+   "img/mumbai-2026/anvita-mohod-4.jpg"
   ],
   "anay-pratapwar": [
    "img/mumbai-2026/anay-pratapwar-1.jpg",
-   "img/mumbai-2026/anay-pratapwar-2.jpg"
+   "img/mumbai-2026/anay-pratapwar-2.jpg",
+   "img/mumbai-2026/anay-pratapwar-3.jpg",
+   "img/mumbai-2026/anay-pratapwar-4.jpg"
   ],
   "sarah-shinde": [
    "img/mumbai-2026/sarah-shinde-1.jpg",
-   "img/mumbai-2026/sarah-shinde-2.jpg"
+   "img/mumbai-2026/sarah-shinde-2.jpg",
+   "img/mumbai-2026/sarah-shinde-3.jpg",
+   "img/mumbai-2026/sarah-shinde-4.jpg"
   ],
   "rachel-dohling": [
    "img/mumbai-2026/rachel-dohling-1.jpg",
-   "img/mumbai-2026/rachel-dohling-2.jpg"
+   "img/mumbai-2026/rachel-dohling-2.jpg",
+   "img/mumbai-2026/rachel-dohling-3.jpg",
+   "img/mumbai-2026/rachel-dohling-4.jpg"
   ],
   "apeksha-panchal": [
    "img/mumbai-2026/apeksha-panchal-1.jpg",
-   "img/mumbai-2026/apeksha-panchal-2.jpg"
+   "img/mumbai-2026/apeksha-panchal-2.jpg",
+   "img/mumbai-2026/apeksha-panchal-3.jpg",
+   "img/mumbai-2026/apeksha-panchal-4.jpg"
   ],
   "aadya-mohanty": [
    "img/mumbai-2026/aadya-mohanty-1.jpg",
-   "img/mumbai-2026/aadya-mohanty-2.jpg"
+   "img/mumbai-2026/aadya-mohanty-2.jpg",
+   "img/mumbai-2026/aadya-mohanty-3.jpg",
+   "img/mumbai-2026/aadya-mohanty-4.jpg"
   ],
   "ian-daniel": [
    "img/mumbai-2026/ian-daniel-1.jpg",
-   "img/mumbai-2026/ian-daniel-2.jpg"
+   "img/mumbai-2026/ian-daniel-2.jpg",
+   "img/mumbai-2026/ian-daniel-3.jpg",
+   "img/mumbai-2026/ian-daniel-4.jpg"
   ],
   "kaustubh-bagchi": [
    "img/mumbai-2026/kaustubh-bagchi-1.jpg",
-   "img/mumbai-2026/kaustubh-bagchi-2.jpg"
+   "img/mumbai-2026/kaustubh-bagchi-2.jpg",
+   "img/mumbai-2026/kaustubh-bagchi-3.jpg",
+   "img/mumbai-2026/kaustubh-bagchi-4.jpg"
   ]
  },
  "groups": {
@@ -365,7 +388,9 @@ window.UNMUTE.artists.forEach(function (a) {
   "minnu-elsa-varghese": "img/london-2026/minnu-elsa-varghese-hero.jpg",
   "radnyee-marotkar": "img/mumbai-2026/radnyee-marotkar-hero.jpg",
   "anvita-mohod": "img/mumbai-2026/anvita-mohod-hero.jpg",
+  "anay-pratapwar": "img/mumbai-2026/anay-pratapwar-hero.jpg",
   "sarah-shinde": "img/mumbai-2026/sarah-shinde-hero.jpg",
+  "rachel-dohling": "img/mumbai-2026/rachel-dohling-hero.jpg",
   "apeksha-panchal": "img/mumbai-2026/apeksha-panchal-hero.jpg",
   "aadya-mohanty": "img/mumbai-2026/aadya-mohanty-hero.jpg",
   "ian-daniel": "img/mumbai-2026/ian-daniel-hero.jpg",
@@ -723,140 +748,220 @@ window.UNMUTE.artists.forEach(function (a) {
    0.273
   ],
   "img/mumbai-2026/aadya-mohanty-1.jpg": [
-   0.503,
-   0.266
+   0.551,
+   0.24
   ],
   "img/mumbai-2026/aadya-mohanty-2.jpg": [
-   0.412,
-   0.268
+   0.5,
+   0.25
+  ],
+  "img/mumbai-2026/aadya-mohanty-3.jpg": [
+   0.501,
+   0.225
+  ],
+  "img/mumbai-2026/aadya-mohanty-4.jpg": [
+   0.499,
+   0.234
   ],
   "img/mumbai-2026/aadya-mohanty-hero.jpg": [
-   0.463,
-   0.462
+   0.427,
+   0.349
   ],
   "img/mumbai-2026/aadya-mohanty-lineup.jpg": [
    0.546,
    0.348
   ],
   "img/mumbai-2026/anay-pratapwar-1.jpg": [
-   0.499,
-   0.202
+   0.533,
+   0.265
   ],
   "img/mumbai-2026/anay-pratapwar-2.jpg": [
-   0.498,
-   0.209
+   0.497,
+   0.329
+  ],
+  "img/mumbai-2026/anay-pratapwar-3.jpg": [
+   0.499,
+   0.224
+  ],
+  "img/mumbai-2026/anay-pratapwar-4.jpg": [
+   0.501,
+   0.154
+  ],
+  "img/mumbai-2026/anay-pratapwar-hero.jpg": [
+   0.401,
+   0.372
   ],
   "img/mumbai-2026/anay-pratapwar-lineup.jpg": [
    0.477,
    0.313
   ],
   "img/mumbai-2026/anvita-mohod-1.jpg": [
-   0.501,
-   0.262
+   0.499,
+   0.259
   ],
   "img/mumbai-2026/anvita-mohod-2.jpg": [
-   0.5,
-   0.211
+   0.499,
+   0.184
+  ],
+  "img/mumbai-2026/anvita-mohod-3.jpg": [
+   0.502,
+   0.228
+  ],
+  "img/mumbai-2026/anvita-mohod-4.jpg": [
+   0.495,
+   0.229
   ],
   "img/mumbai-2026/anvita-mohod-hero.jpg": [
-   0.571,
-   0.346
+   0.56,
+   0.291
   ],
   "img/mumbai-2026/anvita-mohod-lineup.jpg": [
    0.501,
    0.302
   ],
   "img/mumbai-2026/apeksha-panchal-1.jpg": [
-   0.501,
-   0.281
+   0.507,
+   0.307
   ],
   "img/mumbai-2026/apeksha-panchal-2.jpg": [
+   0.496,
+   0.238
+  ],
+  "img/mumbai-2026/apeksha-panchal-3.jpg": [
+   0.499,
+   0.232
+  ],
+  "img/mumbai-2026/apeksha-panchal-4.jpg": [
    0.501,
-   0.22
+   0.233
   ],
   "img/mumbai-2026/apeksha-panchal-hero.jpg": [
-   0.651,
-   0.358
+   0.529,
+   0.375
   ],
   "img/mumbai-2026/apeksha-panchal-lineup.jpg": [
    0.525,
    0.287
   ],
   "img/mumbai-2026/group.jpg": [
-   0.465,
-   0.388
+   0.445,
+   0.174
   ],
   "img/mumbai-2026/ian-daniel-1.jpg": [
-   0.5,
-   0.307
+   0.494,
+   0.232
   ],
   "img/mumbai-2026/ian-daniel-2.jpg": [
-   0.525,
-   0.137
+   0.43,
+   0.167
+  ],
+  "img/mumbai-2026/ian-daniel-3.jpg": [
+   0.497,
+   0.222
+  ],
+  "img/mumbai-2026/ian-daniel-4.jpg": [
+   0.499,
+   0.224
   ],
   "img/mumbai-2026/ian-daniel-hero.jpg": [
-   0.562,
-   0.359
+   0.55,
+   0.374
   ],
   "img/mumbai-2026/ian-daniel-lineup.jpg": [
    0.5,
    0.353
   ],
   "img/mumbai-2026/kaustubh-bagchi-1.jpg": [
-   0.501,
-   0.262
+   0.545,
+   0.344
   ],
   "img/mumbai-2026/kaustubh-bagchi-2.jpg": [
-   0.5,
-   0.182
+   0.358,
+   0.195
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-3.jpg": [
+   0.395,
+   0.235
+  ],
+  "img/mumbai-2026/kaustubh-bagchi-4.jpg": [
+   0.501,
+   0.236
   ],
   "img/mumbai-2026/kaustubh-bagchi-hero.jpg": [
-   0.469,
-   0.239
+   0.472,
+   0.395
   ],
   "img/mumbai-2026/kaustubh-bagchi-lineup.jpg": [
    0.453,
    0.304
   ],
   "img/mumbai-2026/rachel-dohling-1.jpg": [
-   0.501,
-   0.139
+   0.577,
+   0.328
   ],
   "img/mumbai-2026/rachel-dohling-2.jpg": [
    0.503,
-   0.137
+   0.224
+  ],
+  "img/mumbai-2026/rachel-dohling-3.jpg": [
+   0.505,
+   0.226
+  ],
+  "img/mumbai-2026/rachel-dohling-4.jpg": [
+   0.5,
+   0.226
+  ],
+  "img/mumbai-2026/rachel-dohling-hero.jpg": [
+   0.432,
+   0.38
   ],
   "img/mumbai-2026/rachel-dohling-lineup.jpg": [
    0.549,
    0.243
   ],
   "img/mumbai-2026/radnyee-marotkar-1.jpg": [
-   0.5,
-   0.159
+   0.549,
+   0.192
   ],
   "img/mumbai-2026/radnyee-marotkar-2.jpg": [
+   0.498,
+   0.283
+  ],
+  "img/mumbai-2026/radnyee-marotkar-3.jpg": [
    0.502,
-   0.16
+   0.141
+  ],
+  "img/mumbai-2026/radnyee-marotkar-4.jpg": [
+   0.467,
+   0.237
   ],
   "img/mumbai-2026/radnyee-marotkar-hero.jpg": [
-   0.432,
-   0.194
+   0.34,
+   0.384
   ],
   "img/mumbai-2026/radnyee-marotkar-lineup.jpg": [
    0.465,
    0.25
   ],
   "img/mumbai-2026/sarah-shinde-1.jpg": [
-   0.617,
-   0.365
+   0.584,
+   0.235
   ],
   "img/mumbai-2026/sarah-shinde-2.jpg": [
-   0.5,
-   0.139
+   0.501,
+   0.237
+  ],
+  "img/mumbai-2026/sarah-shinde-3.jpg": [
+   0.499,
+   0.24
+  ],
+  "img/mumbai-2026/sarah-shinde-4.jpg": [
+   0.357,
+   0.25
   ],
   "img/mumbai-2026/sarah-shinde-hero.jpg": [
-   0.714,
-   0.399
+   0.503,
+   0.268
   ],
   "img/mumbai-2026/sarah-shinde-lineup.jpg": [
    0.475,

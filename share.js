@@ -1,0 +1,315 @@
+/* Share card: a ready-to-post image of an artist, made in the browser.
+   Story (1080x1920) or post (1080x1080), two looks (Poster: full-bleed photo; Card: the photo floating on its own blurred colours),
+   any of the artist's photos, colour or black and white. On a phone "Share" hands the image straight to Instagram, WhatsApp and the rest;
+   on a computer it downloads. Self-contained, so the Originals site can use it too:
+
+     UMShare.open({
+       name: 'Ian Daniel', line: 'Vocalist & Artium Learner',
+       eyebrow: 'Performed at unMute Mumbai', tag: 'Mumbai S02', sub: '16 December 2026',
+       url: 'https://artiumunmute.vercel.app/artist/?a=ian-daniel', host: 'artiumunmute.vercel.app',
+       photos: [{ src: '../img/...jpg', fx: .5, fy: .3 }],   // fx, fy: where the face is (0 to 1)
+       logo: '<svg ...>',                                     // drawn in white; currentColor parts turn white
+       file: 'ian-daniel'
+     });
+*/
+(function () {
+  var INK = '#16120F', WHITE = '#FBFAF8', YELLOW = '#EBE23F';
+  var FAM = "Archivo, system-ui, -apple-system, sans-serif";
+  var SIZE = { story: [1080, 1920], post: [1080, 1080] };
+
+  /* ---------- drawing helpers ---------- */
+  function setFont(ctx, weight, px, wide) {
+    ctx.font = weight + (wide ? ' expanded ' : ' ') + px + 'px ' + FAM;
+    if ('fontStretch' in ctx) ctx.fontStretch = wide ? 'expanded' : 'normal';
+  }
+  function track(ctx, em, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = (em * px).toFixed(1) + 'px'; }
+  function load(src) {
+    return new Promise(function (res, rej) {
+      var i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async';
+      i.onload = function () { res(i); }; i.onerror = rej; i.src = src;
+    });
+  }
+  // draw img to fill w x h, keeping the face (fx, fy) at ty of the box height
+  function cover(ctx, img, x, y, w, h, fx, fy, ty) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s;
+    var sx = Math.min(Math.max(fx * iw - sw / 2, 0), iw - sw);
+    var sy = Math.min(Math.max(fy * ih - (ty == null ? .5 : ty) * sh, 0), ih - sh);
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+  function layer(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function mono(c) {
+    var x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (var i = 0; i < p.length; i += 4) {
+      var l = .2126 * p[i] + .7152 * p[i + 1] + .0722 * p[i + 2];
+      l = 128 + (l - 128) * 1.08;   // a touch of contrast, like the site's cards
+      p[i] = p[i + 1] = p[i + 2] = l < 0 ? 0 : l > 255 ? 255 : l;
+    }
+    x.putImageData(d, 0, 0);
+  }
+  function photoLayer(ph, w, h, ty, bw) {
+    var c = layer(w, h); cover(c.getContext('2d'), ph.img, 0, 0, w, h, ph.fx, ph.fy, ty);
+    if (bw) mono(c);
+    return c;
+  }
+  // soft blur that works everywhere (canvas filters don't in Safari): shrink, then scale back up twice
+  function blurred(ph, w, h, bw) {
+    var a = layer(Math.ceil(w / 28), Math.ceil(h / 28)); cover(a.getContext('2d'), ph.img, 0, 0, a.width, a.height, ph.fx, ph.fy, .45);
+    var b = layer(Math.ceil(w / 7), Math.ceil(h / 7)), bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, b.width, b.height);
+    var c = layer(w, h), cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(b, 0, 0, w, h);
+    if (bw) mono(c);
+    return c;
+  }
+  var grainTile;
+  function grain(ctx, w, h, alpha) {
+    if (!grainTile) {
+      grainTile = layer(240, 240);
+      var g = grainTile.getContext('2d'), d = g.createImageData(240, 240);
+      for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      g.putImageData(d, 0, 0);
+    }
+    ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = ctx.createPattern(grainTile, 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function vgrad(ctx, y0, y1, stops) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+    return g;
+  }
+  // the name in big wide caps: one line if it stays big, otherwise a word per line
+  function nameLines(ctx, name, maxW, maxPx) {
+    var up = name.toUpperCase(), words = up.split(/\s+/);
+    setFont(ctx, 800, 100, true); track(ctx, -.01, 100);
+    var one = Math.min(maxPx, 100 * maxW / ctx.measureText(up).width);
+    if (one >= maxPx * .7 || words.length < 2) return { lines: [up], px: Math.floor(one) };
+    var lines = words.length > 3 ? [words.slice(0, words.length - 2).join(' ')].concat(words.slice(-2)) : words;
+    var px = maxPx;
+    lines.forEach(function (l) { px = Math.min(px, 100 * maxW / ctx.measureText(l).width); });
+    return { lines: lines, px: Math.floor(px) };
+  }
+  function drawName(ctx, n, x, yBottom, align) {
+    setFont(ctx, 800, n.px, true); track(ctx, -.01, n.px);
+    ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = WHITE;
+    var lh = n.px * .9;
+    n.lines.forEach(function (l, i) { ctx.fillText(l, x, yBottom - (n.lines.length - 1 - i) * lh); });
+    return yBottom - (n.lines.length - 1) * lh - n.px * .74;   // top of the caps
+  }
+  function text(ctx, s, x, y, weight, px, color, align, wide, em) {
+    setFont(ctx, weight, px, wide); track(ctx, em || 0, px);
+    ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color; ctx.fillText(s, x, y);
+    return ctx.measureText(s).width;
+  }
+  function pill(ctx, s, cx, y, px, bg, fg, align) {
+    setFont(ctx, 700, px, true); track(ctx, .04, px);
+    var w = ctx.measureText(s).width + px * 1.5, h = px * 2, x = align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx;
+    if (bg === 'outline') { rrect(ctx, x, y, w, h, h / 2); ctx.strokeStyle = 'rgba(251,250,248,.7)'; ctx.lineWidth = 2; ctx.stroke(); }
+    else { rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = fg; ctx.fillText(s, x + w / 2, y + h / 2 + px * .05);
+    ctx.textBaseline = 'alphabetic';
+    return w;
+  }
+
+  /* ---------- the two looks ---------- */
+  function poster(ctx, W, H, o, ph, logo, bw) {
+    var story = H > W, m = story ? 80 : 64;
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    if (ph) ctx.drawImage(photoLayer(ph, W, H, story ? .3 : .34, bw), 0, 0);
+    ctx.fillStyle = vgrad(ctx, 0, H * .2, [[0, 'rgba(14,10,8,.55)'], [1, 'rgba(14,10,8,0)']]); ctx.fillRect(0, 0, W, H * .2);
+    ctx.fillStyle = vgrad(ctx, H * (story ? .42 : .3), H, [[0, 'rgba(14,10,8,0)'], [.55, 'rgba(14,10,8,.78)'], [1, 'rgba(14,10,8,.96)']]);
+    ctx.fillRect(0, H * .3, W, H * .7);
+    grain(ctx, W, H, .07);
+    var lw = story ? 250 : 190;
+    if (logo) ctx.drawImage(logo, m, m - 8, lw, lw * 229 / 645);
+    if (o.tag) pill(ctx, o.tag.toUpperCase(), W - m, m + (lw * 229 / 645) / 2 - (story ? 26 : 22), story ? 26 : 22, 'outline', WHITE, 'right');
+    // bottom block, built upwards
+    var y = H - m;
+    text(ctx, o.host, m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'left');
+    if (o.sub) text(ctx, o.sub, W - m, y, 500, story ? 28 : 24, 'rgba(251,250,248,.72)', 'right');
+    y -= story ? 50 : 42;
+    ctx.fillStyle = 'rgba(251,250,248,.28)'; ctx.fillRect(m, y, W - 2 * m, 2);
+    y -= story ? 46 : 36;
+    if (o.line) text(ctx, o.line, m, y, 400, story ? 40 : 32, 'rgba(251,250,248,.9)', 'left');
+    y -= story ? 64 : 50;
+    var n = nameLines(ctx, o.name, W - 2 * m, story ? 200 : 150);
+    var top = drawName(ctx, n, m - n.px * .03, y, 'left');
+    if (o.eyebrow) text(ctx, o.eyebrow.toUpperCase(), m, top - (story ? 34 : 26), 700, story ? 26 : 21, YELLOW, 'left', true, .06);
+  }
+
+  function card(ctx, W, H, o, ph, logo, bw) {
+    var story = H > W;
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    if (ph) ctx.drawImage(blurred(ph, W, H, bw), 0, 0);
+    ctx.fillStyle = 'rgba(14,10,8,.42)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = vgrad(ctx, H * .55, H, [[0, 'rgba(14,10,8,0)'], [1, 'rgba(14,10,8,.55)']]); ctx.fillRect(0, H * .55, W, H * .45);
+    grain(ctx, W, H, .09);
+    function framed(x, y, w, h, r, ty) {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 90; ctx.shadowOffsetY = 36;
+      rrect(ctx, x, y, w, h, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+      if (!ph) return;
+      ctx.save(); rrect(ctx, x, y, w, h, r); ctx.clip(); ctx.drawImage(photoLayer(ph, w, h, ty, bw), x, y); ctx.restore();
+    }
+    if (story) {
+      var lw = 230; if (logo) ctx.drawImage(logo, (W - lw) / 2, 118, lw, lw * 229 / 645);
+      var pw = 780, phh = 975, px = (W - pw) / 2, py = 262;
+      framed(px, py, pw, phh, 34, .38);
+      var n = nameLines(ctx, o.name, 900, 124);
+      var nb = py + phh + 96 + (n.lines.length - 1) * n.px * .9 + n.px * .74;
+      drawName(ctx, n, W / 2, nb, 'center');
+      var y = nb + 64;
+      if (o.line) text(ctx, o.line, W / 2, y, 400, 38, 'rgba(251,250,248,.9)', 'center');
+      y += 44;
+      pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  ·  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center');
+      text(ctx, o.host, W / 2, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'center');
+    } else {
+      var m = 60, pw2 = 470;
+      framed(m, m, pw2, H - 2 * m, 26, .3);
+      var cx = m + pw2 + 56, cw = W - cx - m;
+      var lw2 = 210; if (logo) ctx.drawImage(logo, cx - 4, m + 6, lw2, lw2 * 229 / 645);
+      text(ctx, o.host, cx, H - m - 4, 500, 22, 'rgba(251,250,248,.7)', 'left');
+      var yb = H - m - 60;
+      if (o.sub) { text(ctx, o.sub, cx, yb, 500, 24, 'rgba(251,250,248,.85)', 'left'); yb -= 40; }
+      if (o.tag) { pill(ctx, o.tag.toUpperCase(), cx, yb - 40, 20, YELLOW, INK, 'left'); yb -= 84; }
+      if (o.line) { text(ctx, o.line, cx, yb, 400, 28, 'rgba(251,250,248,.9)', 'left'); yb -= 50; }
+      var n2 = nameLines(ctx, o.name, cw, 108);
+      var top = drawName(ctx, n2, cx - n2.px * .03, yb, 'left');
+      if (o.eyebrow) text(ctx, o.eyebrow.toUpperCase(), cx, top - 26, 700, 18, YELLOW, 'left', true, .06);
+    }
+  }
+
+  /* ---------- the sheet ---------- */
+  var CSS =
+    '.ums{position:fixed;inset:0;z-index:2147483647;background:rgba(14,10,8,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;font-family:' + FAM + ';color:' + INK + ';animation:umsIn .35s cubic-bezier(.2,.75,.15,1)}' +
+    '@keyframes umsIn{from{opacity:0}}' +
+    '.ums[hidden]{display:none}' +
+    '.ums-p{position:relative;background:#F2F0EB;border-radius:18px;display:grid;grid-template-columns:auto 320px;gap:32px;padding:28px;max-height:calc(100svh - 40px);max-width:calc(100vw - 40px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}' +
+    '.ums-v{display:grid;place-items:center;min-width:0}' +
+    '.ums-v canvas{display:block;height:min(74svh,720px);width:auto;max-width:100%;border-radius:12px;box-shadow:0 24px 48px -24px rgba(22,18,15,.55);background:' + INK + ';transition:opacity .2s}' +
+    '.ums-v canvas.post{height:auto;width:min(74svh,600px)}' +
+    '.ums-v canvas.busy{opacity:.55}' +
+    '.ums-c{display:flex;flex-direction:column;gap:20px;min-width:0;overflow:auto}' +
+    '.ums-c h2{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:26px;line-height:.95;margin:0;padding-right:36px}' +
+    '.ums-c .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(22,18,15,.62);margin:0 0 8px}' +
+    '.ums-seg{display:flex;background:#E7E4DD;border-radius:10px;padding:4px;gap:4px}' +
+    '.ums-seg button{flex:1;border:0;background:none;font:inherit;font-size:15px;font-weight:600;padding:9px 8px;border-radius:7px;cursor:pointer;color:inherit}' +
+    '.ums-seg button small{display:block;font-size:11px;font-weight:500;opacity:.6}' +
+    '.ums-seg button[aria-pressed=true]{background:' + INK + ';color:' + WHITE + '}' +
+    '.ums-ph{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.ums-ph button{width:52px;height:65px;padding:0;border:0;border-radius:7px;overflow:hidden;cursor:pointer;outline:2px solid transparent;outline-offset:2px;background:#E7E4DD}' +
+    '.ums-ph button[aria-pressed=true]{outline-color:' + INK + '}' +
+    '.ums-ph img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.ums-a{display:grid;gap:10px;margin-top:auto}' +
+    '.ums-a button{font:inherit;font-weight:700;font-size:16px;border-radius:999px;padding:14px 18px;cursor:pointer;border:1.5px solid ' + INK + ';background:none;color:' + INK + ';display:flex;align-items:center;justify-content:center;gap:10px}' +
+    '.ums-a button.go{background:' + INK + ';color:' + WHITE + '}' +
+    '.ums-a button.go:hover{background:#E00073;border-color:#E00073}' +
+    '.ums-a button svg{width:18px;height:18px}' +
+    '.ums-x{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;border:0;background:#E7E4DD;font-size:22px;line-height:1;cursor:pointer;color:inherit}' +
+    '.ums-hint{font-size:13px;color:rgba(22,18,15,.62);margin:0}' +
+    '@media (max-width:760px){.ums{padding:0;place-items:stretch;grid-template-columns:minmax(0,1fr)}' +
+    '.ums-p{width:100%;min-width:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;border-radius:0;max-height:none;max-width:none;height:100svh;padding:14px 14px 18px;gap:12px}' +
+    '.ums-v{min-height:0;min-width:0;overflow:hidden}' +
+    '.ums-v canvas,.ums-v canvas.post{width:auto;height:auto;max-width:100%;max-height:calc(100svh - 360px);border-radius:10px}' +
+    '.ums-c{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}.ums-c>*{grid-column:1/-1}.ums-c>.ums-g.half{grid-column:auto}' +
+    '.ums-c h2,.ums-c .k,.ums-hint{display:none}.ums-seg button{padding:8px 6px;font-size:14px}.ums-seg button small{display:none}' +
+    '.ums-ph{flex-wrap:nowrap;overflow-x:auto;padding:3px}.ums-ph button{flex:none;width:44px;height:55px}' +
+    '.ums-x{top:10px;right:10px;z-index:2;background:rgba(242,240,235,.92)}' +
+    '.ums-a{grid-template-columns:1fr 1fr;gap:8px}.ums-a button{padding:12px 14px;font-size:15px}.ums-a button.go{grid-column:1/-1}}';
+
+  var ICON_SHARE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2.5M6 6l4-4 4 4M4 10v6.5h12V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var fontsReady = null;
+  function fonts() {
+    if (fontsReady) return fontsReady;
+    var want = ['800 expanded 100px Archivo', '700 expanded 30px Archivo', '400 40px Archivo', '500 26px Archivo'];
+    fontsReady = document.fonts && document.fonts.load ? Promise.all(want.map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    return fontsReady;
+  }
+
+  function open(o) {
+    if (!document.getElementById('ums-css')) { var st = document.createElement('style'); st.id = 'ums-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var state = { fmt: touch ? 'story' : 'post', look: 'poster', bw: false, ph: 0 };
+    var canShareFiles = !!(navigator.canShare && window.File);
+    var el = document.createElement('div'); el.className = 'ums'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share ' + o.name);
+    el.innerHTML =
+      '<div class="ums-p"><button type="button" class="ums-x" aria-label="Close">&times;</button>' +
+        '<div class="ums-v"><canvas></canvas></div>' +
+        '<div class="ums-c"><h2>Share ' + esc(o.name.split(' ')[0]) + '</h2>' +
+          '<div class="ums-g half"><p class="k">Size</p><div class="ums-seg" data-k="fmt"><button type="button" data-v="story">Story<small>9:16</small></button><button type="button" data-v="post">Post<small>1:1</small></button></div></div>' +
+          '<div class="ums-g half"><p class="k">Look</p><div class="ums-seg" data-k="look"><button type="button" data-v="poster">Poster</button><button type="button" data-v="card">Card</button></div></div>' +
+          '<div class="ums-g"><p class="k">Colour</p><div class="ums-seg" data-k="bw"><button type="button" data-v="0">Colour</button><button type="button" data-v="1">Black &amp; white</button></div></div>' +
+          (o.photos.length > 1 ? '<div class="ums-g"><p class="k">Photo</p><div class="ums-ph">' + o.photos.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.src) + '" alt="" style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"></button>'; }).join('') + '</div></div>' : '') +
+          '<div class="ums-a">' +
+            (canShareFiles ? '<button type="button" class="go" data-a="share">' + ICON_SHARE + 'Share</button>' : '') +
+            '<button type="button"' + (canShareFiles ? '' : ' class="go"') + ' data-a="save">Download</button>' +
+            '<button type="button" data-a="link">Copy link</button>' +
+          '</div>' +
+          '<p class="ums-hint">' + (canShareFiles ? 'Share opens Instagram, WhatsApp and the rest. Add the link as a sticker on a story.' : 'Download the image, then post it with the link.') + '</p>' +
+        '</div></div>';
+    // on <html>, not <body>: the page transitions can put a transform on body, which would trap a fixed overlay inside it
+    document.documentElement.appendChild(el);
+    var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), file = null, logoImg = null, imgs = [];
+
+    function sync() {
+      el.querySelectorAll('.ums-seg').forEach(function (g) {
+        var k = g.getAttribute('data-k'), v = k === 'bw' ? (state.bw ? '1' : '0') : state[k];
+        g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+      });
+      el.querySelectorAll('.ums-ph button').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-i') === state.ph ? 'true' : 'false'); });
+    }
+    function draw() {
+      var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
+      var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
+      (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
+      file = null;
+      // made ahead of the tap, so Share runs straight from the click (Safari needs that)
+      try {
+        cv.toBlob(function (b) { if (b) file = new File([b], (o.file || 'unmute') + '-' + state.fmt + '.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', .92);
+      } catch (err) { file = null; }
+    }
+    function set(k, v) { state[k] = v; sync(); draw(); }
+
+    el.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t === el || t.closest('.ums-x')) return close();
+      var seg = t.closest('.ums-seg button');
+      if (seg) { var k = seg.parentNode.getAttribute('data-k'), v = seg.getAttribute('data-v'); return set(k, k === 'bw' ? v === '1' : v); }
+      var pb = t.closest('.ums-ph button'); if (pb) return set('ph', +pb.getAttribute('data-i'));
+      var act = t.closest('.ums-a button'); if (!act) return;
+      var a = act.getAttribute('data-a');
+      if (a === 'link') {
+        var done = function () { act.textContent = 'Link copied'; setTimeout(function () { act.textContent = 'Copy link'; }, 1800); };
+        if (navigator.clipboard) navigator.clipboard.writeText(o.url).then(done, function () { prompt('Copy this link', o.url); });
+        else prompt('Copy this link', o.url);
+      } else if (a === 'share' && file && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: o.name, text: o.name + ' on unMute: ' + o.url }).catch(function () {});
+      } else if (file || a === 'save' || a === 'share') {
+        var go = function (f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); };
+        if (file) go(file); else cv.toBlob(function (b) { go(new File([b], (o.file || 'unmute') + '-' + state.fmt + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', .92);
+      }
+    });
+    function key(ev) { if (ev.key === 'Escape') close(); }
+    function close() { document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
+    document.addEventListener('keydown', key);
+
+    sync();
+    cv.classList.add('busy');
+    var logoP = o.logo ? load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.logo.replace(/currentColor/g, WHITE))).catch(function () { return null; }) : Promise.resolve(null);
+    var photoP = Promise.all(o.photos.map(function (p) { return load(p.src).then(function (img) { return { img: img, fx: p.fx, fy: p.fy }; }, function () { return null; }); }));
+    Promise.all([fonts(), logoP, photoP]).then(function (r) {
+      logoImg = r[1]; imgs = r[2];
+      if (!imgs[state.ph]) state.ph = Math.max(0, imgs.findIndex(Boolean));
+      // photos that could not be loaded drop out of the picker
+      el.querySelectorAll('.ums-ph button').forEach(function (b) { if (!imgs[+b.getAttribute('data-i')]) b.remove(); });
+      sync(); draw(); cv.classList.remove('busy');
+    });
+    el.tabIndex = -1; el.style.outline = 'none'; setTimeout(function () { el.focus(); }, 30);
+    return el;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  window.UMShare = { open: open, icon: ICON_SHARE };
+})();

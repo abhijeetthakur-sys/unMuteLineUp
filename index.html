@@ -139,6 +139,19 @@
   .ed .tag.up { background: var(--yellow); }
   .video .new { display: inline-block; margin-top: 16px; font-size: 12px; padding: 4px 8px; border-radius: 5px; background: var(--yellow); color: var(--ink); }
   @media (min-width: 900px) { .ed a { grid-template-columns: 60px 340px 1fr auto; } .ed .meta { grid-column: 3; } }
+  /* Apple Music Hall-style reveal: on hover a past edition's photo opens out from the middle of its row and the type turns white */
+  .ed a { position: relative; isolation: isolate; overflow: hidden; }
+  .ed .bg { position: absolute; inset: 0; z-index: -1; clip-path: inset(50% 0 50% 0); transition: clip-path .7s var(--ease); pointer-events: none; background: var(--ink); }
+  .ed .bg img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.4s var(--ease); filter: brightness(.58) saturate(1.05); }
+  @media (hover: hover) and (pointer: fine) {
+    .ed.has-bg a { transition: color .35s, padding .35s var(--ease); }
+    .ed.has-bg a:hover, .ed.has-bg a:focus-visible { background: none; color: var(--white); padding-top: 40px; padding-bottom: 40px; }
+    .ed.has-bg a:hover .bg, .ed.has-bg a:focus-visible .bg { clip-path: inset(0 0 0 0); }
+    .ed.has-bg a:hover .bg img, .ed.has-bg a:focus-visible .bg img { transform: scale(1); }
+    .ed.has-bg a:hover .tag, .ed.has-bg a:focus-visible .tag { color: var(--ink); }
+    .ed.has-bg a:hover .n, .ed.has-bg a:hover .meta, .ed.has-bg a:focus-visible .n, .ed.has-bg a:focus-visible .meta { color: rgba(251,250,248,.82); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ed .bg, .ed .bg img, .ed.has-bg a { transition: none; } }
 
   /* ---------- JOIN ---------- */
   .join { background: var(--pink); color: var(--white); }
@@ -310,7 +323,7 @@
   document.getElementById('videos').innerHTML = vids.map(function (a, i) {
     var e = U.ed(a.ed);
     return '<article class="video' + (i === 0 ? ' big' : '') + '"><div class="player"><button type="button" data-yt="' + a.video + '" aria-label="Play ' + esc(a.songs[0]) + ' by ' + esc(a.name) + '"><img src="https://i.ytimg.com/vi/' + a.video + '/maxresdefault.jpg" alt="" loading="lazy"><span class="play"></span></button></div>' +
-      (fresh.indexOf(a) > -1 ? '<span class="new label">New</span>' : '') + '<h3 class="d">' + esc(a.songs[0]) + '</h3><p class="who"><a href="' + U.artistURL(a.slug) + '">' + esc(a.name) + '</a>, unMute ' + esc(e.city) + '</p>' +
+      (fresh.indexOf(a) > -1 ? '<span class="new label">New</span>' : '') + (U.epTag(a) ? '<span class="ep label">' + esc(U.epTag(a)) + '</span>' : '') + '<h3 class="d">' + esc(a.songs[0]) + '</h3><p class="who"><a href="' + U.artistURL(a.slug) + '">' + esc(a.name) + '</a>, unMute ' + esc(e.city) + '</p>' +
       (i === 0 && a.quote ? '<blockquote>“' + esc(a.quote) + '”</blockquote>' : '') + '</article>';
   }).join('');
 
@@ -325,8 +338,11 @@
   /* editions */
   document.getElementById('eds').innerHTML = D.editions.slice().sort(function (a, b) { return a.n - b.n; }).map(function (e) {
     var people = U.artistsOf(e.id).length || e.count || 0, past = U.isPast(e), rel = U.isLive(e);
-    var meta = U.dateMed(e) + (e.venue ? ', ' + esc(e.venue) : '') + (people ? '. ' + people + ' performers' : '');
-    return '<li class="ed"><a href="' + U.editionURL(e) + '"><span class="n">' + (e.n < 10 ? '0' : '') + e.n + '</span><h3 class="d">' + esc(e.city) + '</h3><span class="meta">' + meta + '</span><span class="tag label' + (past && !rel ? '' : ' up') + '">' + (rel ? 'Out now' : past ? 'Past' : 'Upcoming') + '</span></a></li>';
+    var meta = 'S' + U.pad2(U.season(e)) + ' · ' + U.dateMed(e) + (e.venue ? ', ' + esc(e.venue) : '') + (people ? '. ' + people + ' performers' : '');
+    // the photo that opens behind the row: the group shot, else a lineup banner, else a lineup photo
+    var who = U.artistsOf(e.id).filter(U.released), hp = who.filter(function (x) { return x.heroPhoto; })[0], src = e.group || (hp && hp.heroPhoto) || (who[0] && who[0].photos && who[0].photos[0]);
+    var bg = past && src ? U.photo(src, 1800, 900, true) : null;
+    return '<li class="ed' + (bg ? ' has-bg' : '') + '"><a href="' + U.editionURL(e) + '">' + (bg ? '<span class="bg" aria-hidden="true"><img src="' + bg.src + '" alt="" loading="lazy"' + (bg.op ? ' style="object-position:' + bg.op + '"' : '') + '></span>' : '') + '<span class="n">' + (e.n < 10 ? '0' : '') + e.n + '</span><h3 class="d">' + esc(e.city) + '</h3><span class="meta">' + meta + '</span><span class="tag label' + (past && !rel ? '' : ' up') + '">' + (rel ? 'Out now' : past ? 'Past' : 'Upcoming') + '</span></a></li>';
   }).join('');
 
   /* photo band: the group photo from the most recent show that has one */

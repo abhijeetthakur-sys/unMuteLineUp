@@ -77,7 +77,7 @@
   if (e.group) box.insertAdjacentHTML('afterbegin', '<img class="bg" src="' + U.photo(e.group, 1800, 1000).src + '" alt="">');
   else if (withPh.length >= 3) box.insertAdjacentHTML('afterbegin', '<div class="mosaic" aria-hidden="true">' + withPh.slice(0, 6).map(function (a) { var p = U.photo(a.photos[0], 500, 700); return '<img src="' + p.src + '" style="object-position:' + (p.op || p.pos + ' 30%') + '" alt="">'; }).join('') + '</div>');
   else box.insertAdjacentHTML('afterbegin', '<div class="bignum" aria-hidden="true">' + (e.n < 10 ? '0' : '') + e.n + '</div>');
-  hero.innerHTML = '<div><span class="eno label">Edition ' + e.n + (U.isLive(e) ? ', out now' : past ? '' : ', upcoming') + '</span><h1 class="d">' + esc(e.city) + '</h1>' +
+  hero.innerHTML = '<div><span class="eno label">' + esc(U.seasonTag(e)) + (U.isLive(e) ? ', out now' : past ? '' : ', upcoming') + '</span><h1 class="d">' + esc(e.city) + '</h1>' +
     '<p class="when">' + U.dateLong(e) + (e.venue ? ', ' + esc(e.venue) : '') + '</p><p class="note">' + esc(e.note) + '</p>' +
     '' + '</div>' +
     (e.postcard ? '<img class="pc" src="' + U.postcard(e, 760) + '" alt="unMute ' + esc(e.city) + ' postcard">' : '');
@@ -101,11 +101,11 @@
     // one card per video: a duet is one performance, so its singers share a card
     (vids.length ? '<section class="s" style="padding-top:0"><div class="wrap"><h2 class="d">Watch</h2><div class="vids">' + vids.filter(function (a, i) { return vids.findIndex(function (b) { return b.video === a.video; }) === i; }).map(function (a) {
       var who = vids.filter(function (b) { return b.video === a.video; }).map(function (b) { return b.name; }).join(' & ');
-      return '<a class="ytlink" href="https://www.youtube.com/watch?v=' + a.video + '" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/' + a.video + '/mqdefault.jpg" alt=""></span><span><b>' + esc(a.songs[0]) + '</b><span>' + esc(who) + '</span></span></a>';
+      return '<a class="ytlink" href="https://www.youtube.com/watch?v=' + a.video + '" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/' + a.video + '/mqdefault.jpg" alt=""></span><span>' + (U.epTag(a) ? '<small class="label">' + esc(U.epTag(a)) + '</small>' : '') + '<b>' + esc(a.songs[0]) + '</b><span>' + esc(who) + '</span></span></a>';
     }).join('') + '</div></div></section>' : '') +
     '<section class="s" style="padding-top:0"><div class="wrap"><nav class="pager" aria-label="Other editions">' +
-    (prev ? '<a href="' + U.editionURL(prev) + '"><small>Edition ' + prev.n + '</small><b>' + esc(prev.city) + ' ' + U.year(prev) + '</b></a>' : '') +
-    (next ? '<a class="next" href="' + U.editionURL(next) + '"><small>Edition ' + next.n + '</small><b>' + esc(next.city) + ' ' + U.year(next) + '</b></a>' : '') +
+    (prev ? '<a href="' + U.editionURL(prev) + '"><small>' + esc(U.seasonTag(prev)) + '</small><b>' + esc(prev.city) + ' ' + U.year(prev) + '</b></a>' : '') +
+    (next ? '<a class="next" href="' + U.editionURL(next) + '"><small>' + esc(U.seasonTag(next)) + '</small><b>' + esc(next.city) + ' ' + U.year(next) + '</b></a>' : '') +
     '</nav></div></section>' +
     '<section class="cta"><div class="wrap"><h2 class="d">Start with a free class</h2><p>Book a trial class with an Artium teacher. If you enrol afterwards, your first course is 15% off.</p><a class="btn light" href="' + U.trial('EDITION', e.id) + '">Book a free class</a></div></section>';
 

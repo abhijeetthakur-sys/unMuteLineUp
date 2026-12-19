@@ -49,6 +49,11 @@
   .where a { text-underline-offset: 4px; text-decoration-thickness: 1.5px; } .where a:hover { color: var(--pink); }
   .pill { display: inline-block; margin-top: 22px; background: var(--paper-2); border-radius: 6px; padding: 8px 12px; }
   .pill.up { background: var(--yellow); }
+  /* share button, right under the banner: opens the share card (share.js) */
+  .sharebtn { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0 8px; vertical-align: top; font: inherit; font-weight: 700; font-size: 14px; line-height: 1;
+    padding: 9px 14px 9px 12px; border-radius: 999px; border: 0; background: var(--ink); color: var(--white); cursor: pointer; transition: background .2s, transform .3s var(--ease); }
+  .sharebtn svg { width: 16px; height: 16px; }
+  .sharebtn:hover { background: var(--pink); transform: translateY(-1px); }
   .apost { padding: clamp(64px, 9vw, 110px) 0 0; }
   .apost h2 { font-size: clamp(26px, 3.4vw, 42px); margin-bottom: clamp(24px, 3.4vw, 40px); }
   .watch { display: grid; grid-template-columns: 1fr; background: var(--paper); border-radius: 14px; overflow: hidden; }
@@ -153,6 +158,7 @@
 
 <script src="../data.js"></script>
 <script src="../site.js"></script>
+<script src="../share.js"></script>
 <script>
 (function () {
   var U = UM, esc = U.esc;
@@ -186,7 +192,7 @@
   /* event row: date + watch card */
   var watch = a.video
     ? '<div class="watch"><div class="l"><span class="yt"><i></i>YouTube</span><a class="th" href="' + yt + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(song) + ' on YouTube"><img src="https://i.ytimg.com/vi/' + a.video + '/maxresdefault.jpg" alt=""></a><a class="btn" href="' + yt + '" target="_blank" rel="noopener"><span class="tri"></span>Play</a></div>' +
-      '<div class="r"><ol>' + (a.vids || [{ id: a.video, song: song }]).map(function (v) {
+      '<div class="r">' + (U.epTag(a) ? '<span class="label">' + esc(U.epTag(a)) + '</span>' : '') + '<ol>' + (a.vids || [{ id: a.video, song: song }]).map(function (v) {
         return '<li><a class="song" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' + esc(v.song) + '</a>' + (v.with ? '<small>with ' + esc(v.with) + '</small>' : '') + '</li>';
       }).join('') + '</ol><a class="ext" href="' + yt + '" target="_blank" rel="noopener">Watch on YouTube ' + ext + '</a></div></div>'
     : '<div class="watch empty"><div class="l"><span class="label">' + (a.songs && a.songs.length ? (past ? 'Performed' : 'On the setlist') : 'Setlist') + '</span>' +
@@ -212,7 +218,8 @@
     '<section class="event"><div class="wrap"><div>' +
       '<p class="d when">' + U.dateMed(e) + '</p>' +
       '<p class="where"><a href="' + U.editionURL(e) + '">unMute ' + esc(e.city) + '</a>' + (e.venue ? ', ' + esc(e.venue) : '') + '</p>' +
-      '<span class="pill label' + (!past || (a.out && !a.pending && U.isLive(e)) ? ' up' : '') + '">' + (a.out && !a.pending && U.isLive(e) ? 'Out now on YouTube' : a.pending ? 'Performance out ' + U.dayLabel(a.out) : past ? 'Edition ' + e.n + ', performed' : 'Edition ' + e.n + ', coming up') + '</span>' +
+      '<span class="pill label' + (!past || (a.out && !a.pending && U.isLive(e)) ? ' up' : '') + '">' + (a.out && !a.pending && U.isLive(e) ? 'Out now on YouTube' : a.pending ? 'Performance out ' + U.dayLabel(a.out) : past ? U.seasonTag(e) + ', performed' : U.seasonTag(e) + ', coming up') + '</span>' +
+      (past ? '<button type="button" class="sharebtn" id="share-btn">' + UMShare.icon + 'Share ' + esc(first) + '</button>' : '') +
     '</div>' + watch + '</div></section>' +
 
     '<section class="about"><div class="panel' + (aboutSrc ? '' : ' solo') + '"><div class="txt"><h2 class="d">' + esc(a.name) + '</h2><p class="sub">' + esc(line) + '</p>' +
@@ -248,6 +255,22 @@
   }
   if (hi && ph.length && (/^yt:[^:]+:0/.test(ph[0]) || (rawFrame && !narrow))) makeTall();
   if (hi) { var chk = function () { if (hi.naturalHeight > hi.naturalWidth) makeTall(); }; hi.complete ? chk() : hi.addEventListener('load', chk); }
+
+  /* share card: their photos (portraits first, the wide hero last), the face position from tools/focus.json */
+  var shareBtn = document.getElementById('share-btn');
+  if (shareBtn) shareBtn.addEventListener('click', function () {
+    var list = ph.filter(function (p) { return !/^yt:/.test(p); }).concat(a.heroPhoto ? [a.heroPhoto] : []);
+    if (!list.length) list = ph.slice(0, 1);
+    UMShare.open({
+      name: a.name, line: line, file: a.slug,
+      eyebrow: 'Performed at unMute ' + e.city, tag: U.epTag(a) || U.seasonTag(e), sub: U.dateMed(e),
+      url: 'https://artiumunmute.vercel.app/artist/?a=' + a.slug, host: 'artiumunmute.vercel.app',
+      logo: U.logo(''), returnFocus: shareBtn,
+      photos: list.map(function (p) { var q = U.photo(p, 1600, 0, true), f = (U.D.focus || {})[p.replace(/\s@\d+%$/, '')] || [.5, .32]; return { src: q.src, fx: f[0], fy: f[1] }; })
+    });
+  });
+  // artistURL#share opens the share card straight away (send artists this link)
+  if (shareBtn && location.hash === '#share') setTimeout(function () { shareBtn.click(); }, 300);
 
   /* "More" only when the bio is actually cut off */
   var bioEl = document.getElementById('bio'), more = document.getElementById('more');
@@ -323,6 +346,8 @@
       // 3. their photo gallery (same data as their Originals page)
       var d = ((window.ORIGINALS_PEOPLE || {})[slug]) || {}, seen = {}, pics = [];
       function add(img, cap) { if (img && !seen[img] && img !== d.hero) { seen[img] = 1; pics.push({ src: PORTAL + img, cap: cap || '' }); } }
+      // their unMute photos first: the portraits after the card pair, then stage shots (raw video frames carry logos, so they stay out)
+      ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); pics.push({ src: q.src, op: q.op, cap: 'unMute ' + U.seasonTag(e) }); } });
       (d.gallery || []).forEach(function (x) { add(x.img, x.caption); });
       (d.journey || []).forEach(function (x) { add(x.img, x.caption); });
       ((d.studio || {}).photos || []).forEach(function (x) { add(x, ''); });
@@ -331,7 +356,7 @@
       if (pics.length && about) {
         var sec = document.createElement('section'); sec.className = 'agal'; sec.setAttribute('aria-labelledby', 'agal-h');
         sec.innerHTML = '<div class="wrap"><h2 class="d" id="agal-h">Photos</h2><div class="agrid">' + pics.map(function (x, i) {
-          return '<button type="button" class="atile" data-i="' + i + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '"><img src="' + esc(x.src) + '" alt="" loading="lazy">' + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
+          return '<button type="button" class="atile" data-i="' + i + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '"><img src="' + esc(x.src) + '"' + (x.op ? ' style="object-position:' + x.op + '"' : '') + ' alt="" loading="lazy">' + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
         }).join('') + '</div></div>';
         about.insertAdjacentElement('afterend', sec);
         var lb, at = 0;

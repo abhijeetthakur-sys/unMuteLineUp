@@ -67,7 +67,8 @@
   }
   // who appears on the Artists page and the home page: people whose show is over and whose content has started
   // going out (their performance is up, or one of their posts has reached its date). Until then they're only on their edition's lineup.
-  function released(a) { return isPast(ed(a.ed)) && (!!(a.video || (a.vids && a.vids.length)) || feed(null, a.slug).length > 0); }
+  // after the show, an artist goes up once anything of theirs is out: the video, a post, or the post-show photos (local img/ photos)
+  function released(a) { return isPast(ed(a.ed)) && (!!(a.video || (a.vids && a.vids.length)) || feed(null, a.slug).length > 0 || (a.photos || []).some(function (p) { return p.indexOf('img/') === 0; })); }
   // an upcoming lineup stays hidden on the site until the day of the show (or `reveal: 'YYYY-MM-DD'` on the edition).
   // The QR postcard pages always show it.
   function revealed(e) { return isPast(e) || reached(e.reveal || e.date); }
@@ -133,6 +134,11 @@
   function artistURL(slug) { return ROOT + 'artist/index.html?a=' + slug; }
   // the site always opens its own edition page; the postcard pages (e.page) are only for the QR codes
   function editionURL(e) { return ROOT + 'edition/index.html?e=' + e.id; }
+  /* seasons and episodes: 'Mumbai S02', 'E01 | Mumbai S02' (see the notes at the top of data.js) */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function season(e) { return (e && e.season) || 1; }
+  function seasonTag(e) { return e.city + ' S' + pad2(season(e)); }
+  function epTag(a) { var e = a && a.ep && ed(a.ed); return e ? 'E' + pad2(a.ep) + ' | ' + seasonTag(e) : ''; }
   // The Stage: Artium's home for performance stories (newsletters)
   var STAGE = 'https://artium-stage.vercel.app';
   function trial(campaign, content) { return 'https://register.artiumacademy.com/?utm_source=UNMUTE&utm_medium=SITE&utm_campaign=' + campaign + (content ? '&utm_content=' + content : ''); }
@@ -313,5 +319,5 @@
 
   window.UM = { D: D, ROOT: ROOT, esc: esc, logo: logo, ed: ed, artist: artist, artistsOf: artistsOf, released: released, shown: shown, moreFromUnmute: moreFromUnmute, revealed: revealed, upcoming: upcoming, past: past, nextShow: nextShow,
     isPast: isPast, daysTo: daysTo, now: now, reached: reached, dayLabel: dayLabel, ytId: ytId, videoURL: videoURL, feed: feed, isLive: isLive, liveCities: liveCities, postCard: postCard, announce: announce, KIND: KIND, desig: desig, postTitle: postTitle, shortDay: shortDay, dateLong: dateLong, dateMed: dateMed, year: year, parts: parts, MONTHS: MONTHS,
-    meter: meter, artistURL: artistURL, editionURL: editionURL, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
+    meter: meter, artistURL: artistURL, editionURL: editionURL, season: season, seasonTag: seasonTag, epTag: epTag, pad2: pad2, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
 })();
