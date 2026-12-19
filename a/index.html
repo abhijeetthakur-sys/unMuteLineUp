@@ -4,7 +4,7 @@
 <script>
 (function () {
   var slug = (location.pathname.match(/\/a\/([^\/]+)/) || [])[1] || '';
-  try { if (slug && '' && navigator.sendBeacon) navigator.sendBeacon('', JSON.stringify({ kind: 'share', event: 'visit', artist: slug, page: location.href, ref: document.referrer })); } catch (e) {}
+  try { if (slug && 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec' && navigator.sendBeacon) navigator.sendBeacon('https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec', JSON.stringify({ kind: 'share', event: 'visit', artist: slug, page: location.href, ref: document.referrer })); } catch (e) {}
   location.replace(slug ? '/artist/?a=' + slug : '/');
 })();
 </script></head><body style="background:#16120F"></body></html>

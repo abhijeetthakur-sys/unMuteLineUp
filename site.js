@@ -35,7 +35,7 @@
   // the Apps Script behind the performer form (tools/form-backend.gs); it also logs share-card use to the Shares sheet
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec';
   // share logging stays off until the Apps Script has been redeployed with logShare (an older deployment would file each event as a form)
-  var LOG_SHARES = false;
+  var LOG_SHARES = true;
   function videoURL(v) { return /^[\w-]{11}$/.test(v || '') ? 'https://www.youtube.com/watch?v=' + v : v; }
   // how a post is described. On an artist's own page it gets a title; elsewhere the artist's name leads
   // and this short line sits under it. Any post can set its own `title` instead.

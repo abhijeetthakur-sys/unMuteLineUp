@@ -23,7 +23,7 @@
   try {
     var body = JSON.stringify({ kind: 'share', event: 'visit', artist: 'sarah-shinde', name: "Sarah Shinde", page: location.href, ref: document.referrer,
       device: /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'phone' : 'computer' });
-    if ('' && navigator.sendBeacon) navigator.sendBeacon('', body);
+    if ('https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec' && navigator.sendBeacon) navigator.sendBeacon('https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec', body);
   } catch (e) {}
   location.replace(go);
 })();
