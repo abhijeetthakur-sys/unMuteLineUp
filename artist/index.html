@@ -75,6 +75,14 @@
   .watch li::before { content: counter(s); color: var(--soft); }
   .watch li .song { text-decoration: none; font-weight: 500; } .watch li .song:hover { color: var(--pink); }
   .watch li small { grid-column: 2; display: block; font-size: 13px; color: var(--soft); }
+  .watch li.sh { grid-template-columns: 26px 1fr auto; align-items: start; column-gap: 10px; }
+  .songshare { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; color: #fff; background: linear-gradient(100deg,#4B28E3,#B43DB3 50%,#E00073); }
+  .songshare svg { width: 14px; height: 14px; }
+  .songshare:hover { filter: brightness(1.08); }
+  .songshare:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .watch li .songshare { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .vcell { display: grid; gap: 10px; align-content: start; }
+  .vcell .songshare { justify-self: start; }
   .watch .ext { font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
   .watch .ext:hover { color: var(--pink); }
 
@@ -208,7 +216,8 @@
   var watch = a.video
     ? '<div class="watch"><div class="l"><span class="yt"><i></i>YouTube</span><a class="th" href="' + yt + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(song) + ' on YouTube"><img src="https://i.ytimg.com/vi/' + a.video + '/maxresdefault.jpg" alt=""></a><a class="btn" href="' + yt + '" target="_blank" rel="noopener"><span class="tri"></span>Play</a></div>' +
       '<div class="r">' + (U.epTag(a) ? '<span class="label">' + esc(U.epTag(a)) + '</span>' : '') + '<ol>' + (a.vids || [{ id: a.video, song: song }]).map(function (v) {
-        return '<li><a class="song" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' + esc(v.song) + '</a>' + (v.with ? '<small>with ' + esc(v.with) + '</small>' : '') + '</li>';
+        return '<li class="sh"><a class="song" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' + esc(v.song) + '</a>' + (v.with ? '<small>with ' + esc(v.with) + '</small>' : '') +
+          '<button type="button" class="songshare" data-vid="' + esc(v.id) + '" aria-label="Share ' + esc(v.song) + '">' + UMShare.icon + 'Share</button></li>';
       }).join('') + '</ol><a class="ext" href="' + yt + '" target="_blank" rel="noopener">Watch on YouTube ' + ext + '</a></div></div>'
     : '<div class="watch empty"><div class="l"><span class="label">' + (a.songs && a.songs.length ? (past ? 'Performed' : 'On the setlist') : 'Setlist') + '</span>' +
       (a.songs && a.songs.length ? '<p style="margin:0;font-size:20px">' + a.songs.map(esc).join(', ') + '</p>' : '<p class="soft" style="margin:0">To be announced.</p>') +
@@ -290,6 +299,33 @@
       photos: list.map(function (p) { var q = U.photo(p, 1600, 0, true), f = (U.D.focus || {})[p.replace(/\s@\d+%$/, '')] || [.5, .32]; return { src: q.src, fx: f[0], fy: f[1] }; })
     });
   });
+  /* a song from the set, once it is on YouTube: the song card, with a still from the performance (their stage photos first) */
+  page.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.songshare'); if (!b) return;
+    if (b.hasAttribute('data-og')) {   // their Artium Originals release
+      var os = ((window.ORIGINALS || {}).songs || []).filter(function (x) { return x.id === b.getAttribute('data-og'); })[0];
+      if (os) UMShare.originals(os, { returnFocus: b, endpoint: U.ENDPOINT });
+      return;
+    }
+    (function () {
+      var v = (a.vids || [{ id: a.video, song: song }]).filter(function (x) { return x.id === b.getAttribute('data-vid'); })[0];
+      if (!v) return;
+      // stage shots (3, 4) first, then the video's own frames (the thumbnail, :0, has text on it), then their portraits
+      var stills = ph.filter(function (p) { return p.indexOf('img/') === 0; }).slice(2).concat([1, 2, 3].map(function (n) { return 'yt:' + v.id + ':' + n; }), ph.filter(function (p) { return !/^yt:/.test(p); }).slice(0, 2));
+      UMShare.open({
+        kind: 'song', title: v.song || song || 'Live at unMute', artist: a.name + (v.with ? ' & ' + v.with : ''), file: a.slug + '-' + v.id,
+        eyebrow: 'Live at unMute ' + e.city, tag: U.epTag(a) || (e.city + ' ' + U.year(e) + ' | S' + U.pad2(U.season(e))), sub: U.dateMed(e),
+        listen: 'Watch the performance on YouTube', play: true, looks: ['cover', 'poster'],
+        url: 'https://artiumunmute.vercel.app/a/' + a.slug + '/', short: 'artiumunmute.vercel.app/a/' + a.slug,
+        logo: U.logo(''), returnFocus: b, endpoint: U.ENDPOINT,
+        photos: stills.filter(function (p, i) { return stills.indexOf(p) === i; }).map(function (p) {
+          var q = U.photo(p, 1600, 0, true), f = (U.D.focus || {})[p.replace(/\s@\d+%$/, '')] || [.5, .4];
+          return { src: q.src, fx: f[0], fy: f[1] };
+        })
+      });
+    })();
+  });
+
   // artistURL#share opens the share card straight away (send artists this link)
   if (shareBtn && location.hash === '#share') setTimeout(function () { shareBtn.click(); }, 300);
 
@@ -402,8 +438,9 @@
               '<span class="vth"><img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="" loading="lazy"><i class="vplay"></i></span>' +
               '<span class="vk"><b style="background:' + color + '"></b>' + esc(kicker) + '</span><span class="vt">' + esc(title) + '</span></a>';
           };
-          var um = (a.vids || [{ id: a.video, song: song }]).slice(0, 2).map(function (v) { return tile(v.id, 'unMute ' + e.city, v.song || song || 'Live', '#E00073'); });
-          var og = vids.map(function (s) { return tile(s.yt, 'Artium Originals', s.title, '#4C6FFF'); });
+          var shb = function (attr, title) { return '<button type="button" class="songshare" ' + attr + ' aria-label="Share ' + esc(title) + '">' + UMShare.icon + 'Share this song</button>'; };
+          var um = (a.vids || [{ id: a.video, song: song }]).slice(0, 2).map(function (v) { return '<div class="vcell">' + tile(v.id, 'unMute ' + e.city, v.song || song || 'Live', '#E00073') + shb('data-vid="' + esc(v.id) + '"', v.song || song || 'Live') + '</div>'; });
+          var og = vids.map(function (s) { return '<div class="vcell">' + tile(s.yt, 'Artium Originals', s.title, '#4C6FFF') + shb('data-og="' + esc(s.id) + '"', s.title) + '</div>'; });
           var pair = document.createElement('div'); pair.className = 'vpair'; pair.innerHTML = um.concat(og).join('');
           w1.parentNode.replaceChild(pair, w1);
         } else {
@@ -411,7 +448,7 @@
           var v0 = vids[0], yurl = 'https://www.youtube.com/watch?v=' + v0.yt;
           var card = document.createElement('div'); card.className = 'watch orig';
           card.innerHTML = '<div class="l"><span class="yt"><i></i>YouTube, Artium Originals</span><a class="th" href="' + yurl + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(v0.title) + ' on YouTube"><img src="https://i.ytimg.com/vi/' + v0.yt + '/maxresdefault.jpg" alt="" loading="lazy"></a><a class="btn" href="' + yurl + '" target="_blank" rel="noopener"><span class="tri"></span>Play</a></div>' +
-            '<div class="r"><ol>' + vids.map(function (s) { return '<li><a class="song" href="https://www.youtube.com/watch?v=' + s.yt + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></li>'; }).join('') + '</ol>' +
+            '<div class="r"><ol>' + vids.map(function (s) { return '<li class="sh"><a class="song" href="https://www.youtube.com/watch?v=' + s.yt + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><button type="button" class="songshare" data-og="' + esc(s.id) + '" aria-label="Share ' + esc(s.title) + '">' + UMShare.icon + 'Share</button></li>'; }).join('') + '</ol>' +
             '<a class="ext" href="' + profileUrl + '" data-avenue-link="originals" data-avenue-deep>' + esc(first) + ' on Artium Originals ' + ext + '</a></div>';
           var set = document.createElement('div'); set.className = 'watchset'; w1.parentNode.insertBefore(set, w1); set.appendChild(w1); set.appendChild(card);
         }

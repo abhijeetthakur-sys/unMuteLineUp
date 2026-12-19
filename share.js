@@ -11,6 +11,17 @@
        logo: '<svg ...>',                                     // drawn in white; currentColor parts turn white
        file: 'ian-daniel'
      });
+
+   A song (an Originals release, or an unMute performance on YouTube) uses the same sheet with kind: 'song':
+
+     UMShare.open({
+       kind: 'song', title: 'Gagan Ki Ot', artist: 'Abhishek Marotkar',
+       eyebrow: 'Artium Originals', tag: '4 December 2026', listen: 'Listen on Spotify, Apple Music, YouTube',
+       photos: [{ src: 'cover.jpg', fx: .5, fy: .5 }], looks: ['cover'], colour: false,   // looks: cover, poster
+       play: true,                                    // a play mark on the picture, for a video
+       logoSrc: 'originals-logo-white.png',           // or logo: '<svg ...>' as above
+       url: '...', short: '...', file: 'gagan-ki-ot', endpoint: '...'
+     });
 */
 (function () {
   var INK = '#16120F', WHITE = '#FBFAF8', YELLOW = '#EBE23F';
@@ -166,7 +177,7 @@
       var y = nb + 64;
       if (o.line) text(ctx, o.line, W / 2, y, 400, 38, 'rgba(251,250,248,.9)', 'center');
       y += 44;
-      pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  ·  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920);
+      pill(ctx, [o.eyebrow, o.sub].filter(Boolean).join('  \u00b7  ').toUpperCase(), W / 2, y, 24, YELLOW, INK, 'center', 920);
       if (o.tag) pill(ctx, o.tag.toUpperCase(), W / 2, y + 66, 22, 'outline', WHITE, 'center', 920);
       text(ctx, o.short || o.host, W / 2, H - 80, 500, 26, 'rgba(251,250,248,.7)', 'center', false, 0, 920);
     } else {
@@ -182,6 +193,79 @@
       var n2 = nameLines(ctx, o.name, cw, 108);
       var top = drawName(ctx, n2, cx - n2.px * .03, yb, 'left');
       if (o.eyebrow) text(ctx, o.eyebrow.toUpperCase(), cx, top - 26, 700, 18, YELLOW, 'left', true, .06);
+    }
+  }
+
+
+  /* ---------- a song: the cover (or a still from the performance) framed on its own blurred colours ---------- */
+  function pillW(ctx, s, px) { setFont(ctx, 700, px, true); track(ctx, .04, px); return ctx.measureText(s).width + px * 1.5; }
+  function playMark(ctx, cx, cy, r) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(14,10,8,.42)'; ctx.fill();
+    ctx.lineWidth = Math.max(3, r * .05); ctx.strokeStyle = 'rgba(251,250,248,.85)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * .3, cy - r * .42); ctx.lineTo(cx + r * .46, cy); ctx.lineTo(cx - r * .3, cy + r * .42); ctx.closePath();
+    ctx.fillStyle = WHITE; ctx.fill(); ctx.restore();
+  }
+  // a song title in big wide caps: one line if it stays big, otherwise the most even split into two (or three) lines
+  function titleLines(ctx, t, maxW, maxPx) {
+    var up = t.toUpperCase(), words = up.split(/\s+/);
+    setFont(ctx, 800, 100, true); track(ctx, -.01, 100);
+    var wd = function (l) { return ctx.measureText(l).width; };
+    var one = Math.min(maxPx, 100 * maxW / wd(up));
+    if (one >= maxPx * .72 || words.length < 2) return { lines: [up], px: Math.floor(one) };
+    var best = null;
+    for (var i = 1; i < words.length; i++) {
+      var two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], px = Math.min(maxPx, 100 * maxW / Math.max(wd(two[0]), wd(two[1])));
+      if (!best || px > best.px) best = { lines: two, px: px };
+    }
+    if (best.px < maxPx * .6 && words.length > 2) {
+      for (var a = 1; a < words.length - 1; a++) for (var b = a + 1; b < words.length; b++) {
+        var three = [words.slice(0, a).join(' '), words.slice(a, b).join(' '), words.slice(b).join(' ')];
+        var p3 = Math.min(maxPx * .9, 100 * maxW / Math.max(wd(three[0]), wd(three[1]), wd(three[2])));
+        if (p3 > best.px * 1.15) best = { lines: three, px: p3 };
+      }
+    }
+    best.px = Math.floor(best.px);
+    return best;
+  }
+  function song(ctx, W, H, o, ph, logo, bw, ratio) {
+    var story = H > W, m = story ? 80 : 56, k = story ? 1 : .72;
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+    if (ph) ctx.drawImage(blurred(ph, W, H, bw), 0, 0);
+    ctx.fillStyle = 'rgba(14,10,8,.46)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = vgrad(ctx, H * .5, H, [[0, 'rgba(14,10,8,0)'], [1, 'rgba(14,10,8,.6)']]); ctx.fillRect(0, H * .5, W, H * .5);
+    grain(ctx, W, H, .09);
+    // logo, top centre
+    var lh = story ? 92 : 62, lw = lh * ratio, top = story ? 104 : 50;
+    if (logo) ctx.drawImage(logo, (W - lw) / 2, top, lw, lh);
+    var bandTop = top + lh + (story ? 72 : 36);
+    // the words, built upwards from the link at the bottom
+    var y = H - m + (story ? 0 : 8);
+    text(ctx, o.short || o.host, W / 2, y, 500, Math.round(28 * k), 'rgba(251,250,248,.68)', 'center', false, 0, W - 2 * m);
+    if (o.listen) { y -= story ? 72 : 50; text(ctx, o.listen.toUpperCase(), W / 2, y, 700, Math.round(24 * k), 'rgba(251,250,248,.88)', 'center', true, .06, W - 2 * m); }
+    var pills = [o.eyebrow, o.tag].filter(Boolean).map(function (x) { return x.toUpperCase(); }), ppx = Math.round(24 * k);
+    if (pills.length) {
+      y -= (story ? 64 : 44) + ppx * 2;
+      var gap = 16, ws = pills.map(function (p) { return pillW(ctx, p, ppx); }), tw = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (pills.length - 1);
+      if (tw <= W - 2 * m) {
+        var x = (W - tw) / 2;
+        pills.forEach(function (p, i) { pill(ctx, p, x, y, ppx, i === 0 ? YELLOW : 'outline', i === 0 ? INK : WHITE, 'left'); x += ws[i] + gap; });
+      } else {   // too wide for one row: stack them
+        pill(ctx, pills[pills.length - 1], W / 2, y, ppx, pills.length > 1 ? 'outline' : YELLOW, pills.length > 1 ? WHITE : INK, 'center', W - 2 * m);
+        if (pills.length > 1) { y -= ppx * 2 + 14; pill(ctx, pills[0], W / 2, y, ppx, YELLOW, INK, 'center', W - 2 * m); }
+      }
+    }
+    if (o.artist) { y -= story ? 56 : 40; text(ctx, o.artist, W / 2, y, 400, Math.round(42 * k), 'rgba(251,250,248,.92)', 'center', false, 0, W - 2 * m); }
+    y -= story ? 70 : 50;
+    var n = titleLines(ctx, o.title || o.name, W - 2 * m, story ? 132 : 92);
+    var capTop = drawName(ctx, n, W / 2, y, 'center');
+    // the picture: as big a square as fits between the logo and the title
+    var bandBot = capTop - (story ? 80 : 40), size = Math.min(story ? 860 : 560, bandBot - bandTop, W - 2 * m);
+    if (size > 120) {
+      var px = (W - size) / 2, py = bandTop + (bandBot - bandTop - size) / 2, r = story ? 30 : 22;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = story ? 90 : 60; ctx.shadowOffsetY = story ? 36 : 24;
+      rrect(ctx, px, py, size, size, r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+      if (ph) { ctx.save(); rrect(ctx, px, py, size, size, r); ctx.clip(); ctx.drawImage(photoLayer(ph, size, size, .4, bw), px, py); ctx.restore(); }
+      if (o.play) playMark(ctx, px + size / 2, py + size / 2, size * .11);
     }
   }
 
@@ -244,18 +328,21 @@
   function open(o) {
     if (!document.getElementById('ums-css')) { var st = document.createElement('style'); st.id = 'ums-css'; st.textContent = CSS; document.head.appendChild(st); }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    var state = { fmt: touch ? 'story' : 'post', look: 'poster', bw: false, ph: 0 };
+    var isSong = o.kind === 'song', looks = o.looks || (isSong ? ['cover'] : ['poster', 'card']);
+    var LOOK = { poster: 'Poster', card: 'Card', cover: 'Cover' };
+    var state = { fmt: touch ? 'story' : 'post', look: looks[0], bw: false, ph: 0 };
+    var who = isSong ? o.title : o.name;
     var canShareFiles = !!(navigator.canShare && window.File);
     var inApp = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|Barcelona/.test(navigator.userAgent);   // in-app browsers can't download
-    function ev(name) { log(o.endpoint, { event: name, artist: o.file, name: o.name, size: state.fmt, look: state.look, colour: state.bw ? 'black and white' : 'colour' }); }
-    var el = document.createElement('div'); el.className = 'ums'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share ' + o.name);
+    function ev(name) { log(o.endpoint, { event: name, artist: o.file, name: isSong ? 'Song: ' + o.title + (o.artist ? ', ' + o.artist : '') : o.name, size: state.fmt, look: state.look, colour: state.bw ? 'black and white' : 'colour' }); }
+    var el = document.createElement('div'); el.className = 'ums'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share ' + who);
     el.innerHTML =
       '<div class="ums-p"><button type="button" class="ums-x" aria-label="Close">&times;</button>' +
-        '<div class="ums-v"><div class="ums-cw"><canvas></canvas><img alt="' + esc(o.name) + ', unMute share image"></div></div>' +
-        '<div class="ums-c"><h2>Share ' + esc(o.name.split(' ')[0]) + '</h2>' +
+        '<div class="ums-v"><div class="ums-cw"><canvas></canvas><img alt="' + esc(who) + ', share image"></div></div>' +
+        '<div class="ums-c"><h2>Share ' + (isSong ? 'this song' : esc(o.name.split(' ')[0])) + '</h2>' +
           '<div class="ums-g half"><p class="k">Size</p><div class="ums-seg" data-k="fmt"><button type="button" data-v="story">Story<small>9:16</small></button><button type="button" data-v="post">Post<small>1:1</small></button></div></div>' +
-          '<div class="ums-g half"><p class="k">Look</p><div class="ums-seg" data-k="look"><button type="button" data-v="poster">Poster</button><button type="button" data-v="card">Card</button></div></div>' +
-          '<div class="ums-g"><p class="k">Colour</p><div class="ums-seg" data-k="bw"><button type="button" data-v="0">Colour</button><button type="button" data-v="1">Black &amp; white</button></div></div>' +
+          (looks.length > 1 ? '<div class="ums-g half"><p class="k">Look</p><div class="ums-seg" data-k="look">' + looks.map(function (l) { return '<button type="button" data-v="' + l + '">' + LOOK[l] + '</button>'; }).join('') + '</div></div>' : '') +
+          (o.colour === false ? '' : '<div class="ums-g' + (looks.length > 1 ? '' : ' half') + '"><p class="k">Colour</p><div class="ums-seg" data-k="bw"><button type="button" data-v="0">Colour</button><button type="button" data-v="1">Black &amp; white</button></div></div>') +
           (o.photos.length > 1 ? '<div class="ums-g"><p class="k">Photo</p><div class="ums-ph">' + o.photos.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + esc(p.src) + '" alt="" style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"></button>'; }).join('') + '</div></div>' : '') +
           '<div class="ums-a">' +
             (canShareFiles ? '<button type="button" class="go" data-a="share">' + ICON_SHARE + 'Share</button>' : '') +
@@ -268,7 +355,7 @@
     // on <html>, not <body>: the page transitions can put a transform on body, which would trap a fixed overlay inside it
     document.documentElement.appendChild(el);
     var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
-    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), file = null, logoImg = null, imgs = [];
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), file = null, logoImg = null, imgs = [], logoRatio = 645 / 229;
     var pv = el.querySelector('.ums-cw img'), pvURL = '';
     function cw() { pv.parentNode.style.borderRadius = getComputedStyle(cv).borderRadius; }
 
@@ -282,7 +369,9 @@
     function draw() {
       var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
       var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
-      (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
+      if (state.look === 'cover') song(ctx, s[0], s[1], o, ph, logoImg, state.bw, logoRatio);
+      else if (isSong) poster(ctx, s[0], s[1], { name: o.title, line: o.artist, eyebrow: o.eyebrow, tag: o.tag, sub: o.sub, short: o.short, host: o.host }, ph, logoImg, state.bw);
+      else (state.look === 'card' ? card : poster)(ctx, s[0], s[1], o, ph, logoImg, state.bw);
       file = null; pv.classList.remove('on'); cw();
       // made ahead of the tap, so Share runs straight from the click (Safari needs that)
       try {
@@ -311,7 +400,7 @@
         else prompt('Copy this link', o.url);
       } else if (a === 'share' && file && navigator.canShare({ files: [file] })) {
         ev('share tapped');
-        navigator.share({ files: [file], title: o.name, text: o.name + ' at unMute: ' + o.url }).then(function () { ev('shared'); }, function () {});
+        navigator.share({ files: [file], title: who, text: (isSong ? o.title + (o.artist ? ' by ' + o.artist : '') : o.name + ' at unMute') + ': ' + o.url }).then(function () { ev('shared'); }, function () {});
       } else if (a === 'save' && touch && file && canShareFiles && navigator.canShare({ files: [file] })) {
         // on a phone, the share sheet's "Save Image" puts it in Photos; a download would land in Files
         ev('save tapped');
@@ -329,7 +418,7 @@
     sync();
     ev('open');
     cv.classList.add('busy');
-    var logoP = o.logo ? load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.logo.replace(/currentColor/g, WHITE))).catch(function () { return null; }) : Promise.resolve(null);
+    var logoP = o.logoSrc ? load(o.logoSrc).then(function (i) { logoRatio = (i.naturalWidth || 645) / (i.naturalHeight || 229); return i; }, function () { return null; }) : o.logo ? load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.logo.replace(/currentColor/g, WHITE))).catch(function () { return null; }) : Promise.resolve(null);
     var photoP = Promise.all(o.photos.map(function (p) { return load(p.src).then(function (img) { return { img: img, fx: p.fx, fy: p.fy }; }, function () { return null; }); }));
     Promise.all([fonts(), logoP, photoP]).then(function (r) {
       logoImg = r[1]; imgs = r[2];
@@ -343,5 +432,22 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  window.UMShare = { open: open, icon: ICON_SHARE, log: log };
+  /* an Artium Originals release (a song from talent-at-artium.vercel.app/originals/releases.js): its cover, title, artist and where to listen */
+  var PORTAL = 'https://talent-at-artium.vercel.app/', MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function originals(s, extra) {
+    var plats = [['spotify', 'Spotify'], ['apple', 'Apple Music'], ['jiosaavn', 'JioSaavn'], ['youtube', 'YouTube']].filter(function (x) { return s[x[0]]; }).map(function (x) { return x[1]; });
+    var names = s.lead ? [s.lead] : (s.singers && s.singers.length ? s.singers : s.music || []);
+    var by = s.many && !s.lead ? 'Many voices from Artium' : names.length < 3 ? names.join(' & ') : names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+    var d = (s.date || '').split('-').map(Number);
+    var o = {
+      kind: 'song', title: s.title, artist: by, file: s.id, eyebrow: 'Artium Originals', tag: d[2] ? d[2] + ' ' + MON[d[1] - 1] + ' ' + d[0] : '',
+      listen: plats.length ? 'Listen on ' + plats.join(' \u00b7 ') : '', looks: ['cover'], colour: false,
+      photos: [{ src: PORTAL + s.art, fx: .5, fy: .5 }], logoSrc: PORTAL + 'img/brand/originals-logo-white.png',
+      url: PORTAL + 'originals/s/' + s.id + '/', short: 'talent-at-artium.vercel.app/originals/s/' + s.id
+    };
+    for (var k in extra || {}) o[k] = extra[k];
+    return open(o);
+  }
+
+  window.UMShare = { open: open, originals: originals, icon: ICON_SHARE, log: log };
 })();

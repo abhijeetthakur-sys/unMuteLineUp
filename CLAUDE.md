@@ -43,6 +43,7 @@ New photos go into `photos/<edition>/<artist-slug>/` named 1, 2, 3 (group shots 
 Edition banners use the group photo if there is one, then a mosaic of at least 3 lineup photos, then the edition number in big type.
 
 ## Sharing
+- Songs: `UMShare.open({ kind: 'song', ... })` draws the song card (cover or a still framed on its own blur, title, artist, where to listen). The artist page puts a Share button on each song in the YouTube block (stage shots, then the video's frames, never the titled thumbnail `yt:id:0`). `UMShare.originals(release)` builds it for an Artium Originals release; talent-at-artium.vercel.app/originals loads share.js from this site, so a change here changes the Originals share card too. Its song links (`/originals/s/<id>/`) come from `tools/song-links.py` in that repo.
 
 - Artist pages (past shows) have a gradient "Share <first>'s page" button on the banner. It opens `share.js`: a story (9:16) or post (1:1) image made in the browser. Three looks (Card, Poster, Bold), colours Auto (from the photo), Pink, Violet, Yellow, Mono. The tag is "<City> <year> | S0n". `artist/?a=<slug>#share` opens it directly.
 - Share links are `artiumunmute.vercel.app/a/<slug>/`: static pages written by `tools/links.py` (run by `photos.py publish`; needs node) with the artist's preview photo (`img/og/<slug>.jpg`, 1200x630, no text). They redirect to the artist page. Only past shows get one, so an upcoming lineup stays secret. Upload the `a` folder with `img` and `data.js`.
