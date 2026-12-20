@@ -175,14 +175,14 @@ window.UNMUTE = {
 
     // Mumbai, December 2026 (7 of 11 so far)
     { slug: 'radnyee-marotkar', name: 'Radnyee Marotkar', ed: 'mumbai-2026' },
-    { slug: 'anvita-mohod', name: 'Anvita Mohod', ed: 'mumbai-2026' },
+    { slug: 'anvita-mohod', name: 'Anvita Mohod', ed: 'mumbai-2026', role: 'Artium teacher' },
     { slug: 'anay-pratapwar', name: 'Anay Pratapwar', ed: 'mumbai-2026' },
     { slug: 'sarah-shinde', name: 'Sarah Shinde', ed: 'mumbai-2026' },
     { slug: 'rachel-dohling', name: 'Rachel Dohling', ed: 'mumbai-2026', desig: 'ATDP Mentor & Western Vocals Course Manager' },
     { slug: 'apeksha-panchal', name: 'Apeksha Panchal', ed: 'mumbai-2026' },
     { slug: 'aadya-mohanty', name: 'Aadya Mohanty', ed: 'mumbai-2026' },
     { slug: 'ian-daniel', name: 'Ian Daniel', ed: 'mumbai-2026' },
-    { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', ed: 'mumbai-2026' },
+    { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', ed: 'mumbai-2026', role: 'Artium teacher' },
 
 
     /* ---- Kolkata, 22 Jan 2027 (source: Kolkata lineup page) ---- */
