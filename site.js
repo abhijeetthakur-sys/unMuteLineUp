@@ -203,14 +203,15 @@
     window.TAA.open();
   });
 
+  var FIND = '<button type="button" class="um-find" data-um-search aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Search</button>';
   function header(active, mode) {
     var home = mode === 'home';
     var links = [['Shows', ROOT + 'index.html#shows', 'shows'], ['Artists', ROOT + 'artists/index.html', 'artists'], ['Watch', ROOT + 'index.html#watch', 'watch'], ['Editions', ROOT + 'index.html#editions', 'editions'], ['The Stage', STAGE, 'stage']];
     var nav = links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] === 'stage' ? ' target="_blank" rel="noopener"' : '') + (l[2] === active ? ' aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     return '<header class="top' + (home ? ' home' : mode === 'dark' ? ' dark' : '') + '"><div class="wrap">' +
       (home ? '<span class="mark mark-slot" aria-hidden="true"></span>' : '<a class="mark" href="' + ROOT + 'index.html" aria-label="unMute home">' + logo('', 'artium unMute') + '</a>') +
-      '<nav aria-label="Main"><span class="navlinks">' + nav + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</span><a class="btn light" href="' + trial('NAV') + '">Book a free class</a></nav>' +
-      '</div><div class="mnav">' + nav + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</div></header>';
+      '<nav aria-label="Main"><span class="navlinks">' + nav + FIND + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</span><a class="btn light" href="' + trial('NAV') + '">Book a free class</a></nav>' +
+      '</div><div class="mnav">' + nav + FIND + '<span class="taa-sep" aria-hidden="true"></span>' + TAA_ENTRY + '</div></header>';
   }
   function footer() {
     return '<footer class="foot"><div class="wrap">' +
@@ -221,6 +222,106 @@
       '<p class="fine">unMute is a live performance series by Artium Academy.</p>' +
       '</div></footer>';
   }
+
+  /* ---- search: artists, songs and cities. Built the first time it opens. "/" opens it from any page with the header.
+     Only what the site already shows is searchable: artists whose content is out (shown()), never an upcoming lineup. ---- */
+  var SR = null;
+  function sNorm(t) { return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ' '); }
+  function sHit(words, t) { t = ' ' + t; return words.every(function (w) { return t.indexOf(' ' + w) >= 0; }); }
+  function sMark(text, words) {
+    var t = sNorm(text), w = words[0], i = w ? (' ' + t).indexOf(' ' + w) : -1;   // the word's start in t
+    if (i < 0 || t.length !== text.length) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + w.length)) + '</mark>' + esc(text.slice(i + w.length));
+  }
+  function searchBuild() {
+    var items = [];
+    shown().forEach(function (a) {
+      var e = ed(a.ed), ph = a.photos && a.photos[0] ? photo(a.photos[0], 96, 96) : null;
+      items.push({ kind: 'a', href: artistURL(a.slug), title: a.name, sub: desig(a) + (e ? ', unMute ' + e.city : ''), img: ph, n: sNorm(a.name),
+        t: sNorm([a.name, a.does, a.role, a.line, desig(a), e && e.city, e && seasonTag(e)].join(' ')) });
+      (a.songs || []).forEach(function (so) {
+        items.push({ kind: 's', href: artistURL(a.slug), title: so, sub: a.name + ', unMute ' + (e ? e.city : ''), img: ph, n: sNorm(so), t: sNorm([so, a.name].join(' ')) });
+      });
+    });
+    D.editions.forEach(function (e) {
+      var when = e.tba ? 'Date to be announced' : dateMed(e);
+      items.push({ kind: 'e', href: editionURL(e), title: 'unMute ' + e.city + (season(e) > 1 ? ' S' + pad2(season(e)) : ''), sub: when + (e.venue ? ', ' + e.venue : ''), n: sNorm(e.city), t: sNorm([e.city, seasonTag(e), 's' + season(e), 'season ' + season(e), e.venue, year(e)].join(' ')) });
+    });
+    return items;
+  }
+  function searchInit() {
+    if (SR) return SR;
+    var d = document.createElement('dialog');
+    d.className = 'um-search'; d.setAttribute('aria-label', 'Search unMute');
+    d.innerHTML = '<div class="um-s-sheet"><div class="um-s-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>' +
+      '<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="um-s-results" placeholder="Search artists, songs and cities" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="um-s-close">Close</button></div><ul class="um-s-results" id="um-s-results" role="listbox" aria-label="Results"></ul><p class="um-s-hint"></p></div>';
+    document.body.appendChild(d);
+    var input = d.querySelector('input'), list = d.querySelector('ul'), hint = d.querySelector('.um-s-hint'), data = searchBuild(), shownList = [], active = -1, last = null;
+    var GROUPS = { a: 'Artists', s: 'Songs', e: 'Cities' };
+    function setHint() {
+      var cities = D.editions.filter(isPast).slice(0, 2).map(function (e) { return '<button type="button" data-q="' + esc(e.city) + '">' + esc(e.city) + '</button>'; }).join(' ');
+      hint.innerHTML = 'Search by name, song or city. Try ' + cities + (cities ? ' or ' : '') + '<button type="button" data-q="Carnatic">Carnatic</button>.';
+    }
+    function setActive(i) {
+      active = i;
+      list.querySelectorAll('.um-s-item').forEach(function (n) { n.setAttribute('aria-selected', String(+n.dataset.i === i)); });
+      if (i >= 0) { input.setAttribute('aria-activedescendant', 'um-sr-' + i); var n = list.querySelector('#um-sr-' + i); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    }
+    function run() {
+      var words = sNorm(input.value.trim()).split(/\s+/).filter(Boolean), html = '';
+      shownList = [];
+      if (!words.length) { list.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); setHint(); return; }
+      ['a', 's', 'e'].forEach(function (k) {
+        var hits = data.filter(function (x) { return x.kind === k && sHit(words, x.t); })
+          .sort(function (x, y) { return (y.n.indexOf(words[0]) === 0) - (x.n.indexOf(words[0]) === 0) || x.title.localeCompare(y.title); });
+        if (!hits.length) return;
+        html += '<li class="um-s-group" role="presentation">' + GROUPS[k] + '</li>';
+        hits.slice(0, k === 'a' ? 8 : 4).forEach(function (x) {
+          var i = shownList.length; shownList.push(x);
+          html += '<li class="um-s-item" role="option" id="um-sr-' + i + '" data-i="' + i + '"><span class="um-th">' + (x.img ? '<img alt="" loading="lazy" src="' + esc(x.img.src) + '" style="object-position:' + (x.img.op || x.img.pos + ' 30%') + '">' : '') + '</span>' +
+            '<span class="um-tx"><b>' + sMark(x.title, words) + '</b><small>' + esc(x.sub) + '</small></span></li>';
+        });
+        if (hits.length > (k === 'a' ? 8 : 4)) html += '<li class="um-s-group" role="presentation">and ' + (hits.length - (k === 'a' ? 8 : 4)) + ' more. Keep typing to narrow it down.</li>';
+      });
+      list.innerHTML = html;
+      input.setAttribute('aria-expanded', String(!!shownList.length));
+      setActive(shownList.length ? 0 : -1);
+      hint.innerHTML = shownList.length ? '<kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close' : 'Nothing for “' + esc(input.value.trim()) + '”. Try a name, a song or a city.';
+    }
+    function go(i) { var x = shownList[i]; if (x) location.href = x.href; }
+    function open() {
+      if (d.open) return;
+      last = document.activeElement; input.value = ''; run();
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      input.focus();
+    }
+    function close() { if (d.close) d.close(); else d.removeAttribute('open'); }
+    d.addEventListener('close', function () { if (last && last.focus) last.focus(); });
+    d.querySelector('.um-s-close').addEventListener('click', close);
+    d.addEventListener('click', function (e) {
+      if (e.target === d) { close(); return; }
+      var qb = e.target.closest('[data-q]'); if (qb) { input.value = qb.dataset.q; run(); input.focus(); return; }
+      var it = e.target.closest('.um-s-item'); if (it) go(+it.dataset.i);
+    });
+    list.addEventListener('pointermove', function (e) { var n = e.target.closest('.um-s-item'); if (n && +n.dataset.i !== active) setActive(+n.dataset.i); });
+    input.addEventListener('input', run);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (shownList.length) setActive((active + 1) % shownList.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (shownList.length) setActive((active - 1 + shownList.length) % shownList.length); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) go(active); }
+    });
+    return (SR = { open: open });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-um-search]');
+    if (b) { e.preventDefault(); searchInit().open(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || !document.querySelector('[data-um-search]')) return;
+    if (document.querySelector('dialog[open]') || /input|textarea|select/i.test((document.activeElement || {}).tagName || '')) return;
+    e.preventDefault(); searchInit().open();
+  });
 
   /* ---- next-show bar ---- */
   function nextbar(showAfter) {
