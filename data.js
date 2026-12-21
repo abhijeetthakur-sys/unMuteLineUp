@@ -171,7 +171,8 @@ window.UNMUTE = {
       photos: ['yt:rv0HpfKsSoE:2 @60%', 'yt:rv0HpfKsSoE:0 @32%'], vids: [{ id: 'rv0HpfKsSoE', song: 'Tu Jo Mila' }], ep: 'unmute-london-sk',
       posts: [{ type: 'story', date: '2026-12-21', url: 'https://artium-newsletters.vercel.app/unmute-london-sk' }] },
     { slug: 'minnu-elsa-varghese', name: 'Minnu Elsa Varghese', ed: 'london-2026', line: 'Vocalist and Artium learner',
-      photos: ['yt:6mXIgY4jVTg:2 @50%', 'yt:6mXIgY4jVTg:1 @42%'], vids: [{ id: '6mXIgY4jVTg', song: 'Chahun Main Ya Naa' }] },
+      photos: ['yt:6mXIgY4jVTg:2 @50%', 'yt:6mXIgY4jVTg:1 @42%'], vids: [{ id: '6mXIgY4jVTg', song: 'Chahun Main Ya Naa' }], ep: 'unmute-london-mv',
+      posts: [{ type: 'story', date: '2026-12-24', url: 'https://artium-newsletters.vercel.app/unmute-london-mv' }] },
     { slug: 'rajat-nigam', name: 'Rajat Nigam', ed: 'london-2026', line: 'Artium learner' },
 
     // Mumbai, December 2026 (7 of 11 so far)
