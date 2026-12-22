@@ -63,7 +63,7 @@
   /* ---------- motion ----------
      T is the clock of the motion version, in seconds; null draws the still (every element in its final place).
      The looks ask at(start, duration) how far an element has come in, so the last frame of a video is the still. */
-  var T = null, DUR = 8, FPS = 30, CLIP_FPS = 25;   // the clips are 25 fps like every source: a video with footage is made at 25, so no frame repeats
+  var T = null, DUR = 30, FPS = 30, CLIP_FPS = 25;   // every motion video is 30 s (an Instagram story card allows 60). The clips (clips/*.mp4, tools/clips.py) are cut 30.5 s; a card with only photos runs through them (slideshow in paint)   // the clips are 25 fps like every source: a video with footage is made at 25, so no frame repeats
   // CLIP: a <video> of the performance (clips/<youtube-id>.mp4) to play in the song card's square; set only while a motion frame is drawn
   var CLIP = null;
   // the Artium Academy logo (white, with its tagline), signed on every card: img/brand/artium-academy.svg on this site
@@ -789,8 +789,30 @@
       });
       el.querySelectorAll('.ums-ph button').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-i') === state.ph ? 'true' : 'false'); });
     }
+    /* A motion video with no footage (an artist's card, an Originals cover, a performance with no clip) would hold one picture for 30 s.
+       With more than one photo it runs through them instead: the chosen photo first, up to four others, the chosen photo again as the last
+       frame, each fading into the next. One photo just gets the slow push. */
+    var XF = null;
+    function slides() {
+      var ok = []; imgs.forEach(function (m, i) { if (m) ok.push(i); });
+      if (ok.length < 2) return null;
+      var base = imgs[state.ph] ? state.ph : ok[0], others = ok.filter(function (i) { return i !== base; }).slice(0, 4);
+      return [base].concat(others, [base]);
+    }
     function paint(c, W, H) {
-      var ph = imgs[state.ph] || imgs.filter(Boolean)[0] || null;
+      var seq = T != null && !CLIP ? slides() : null;
+      if (!seq) return frame(c, W, H, imgs[state.ph] || imgs.filter(Boolean)[0] || null);
+      var L = DUR / seq.length, i = Math.min(seq.length - 1, Math.floor(T / L)), into = T - i * L, FADE = .9;
+      frame(c, W, H, imgs[seq[i]]);
+      if (i < seq.length - 1 && into > L - FADE) {
+        var k = (into - (L - FADE)) / FADE; k = k * k * (3 - 2 * k);
+        if (!XF || XF.width !== W || XF.height !== H) XF = layer(W, H);
+        var xc = XF.getContext('2d'); xc.clearRect(0, 0, W, H);
+        frame(xc, W, H, imgs[seq[i + 1]]);
+        c.save(); c.globalAlpha = k; c.drawImage(XF, 0, 0); c.restore();
+      }
+    }
+    function frame(c, W, H, ph) {
       c.save();
       if (state.look === 'label') label(c, W, H, o, ph, logoImg, state.bw, logoRatio);
       else if (state.look === 'cover') song(c, W, H, o, ph, logoImg, state.bw, logoRatio);

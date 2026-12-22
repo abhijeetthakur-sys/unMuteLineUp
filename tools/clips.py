@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Footage clips for the motion song card: clips/<youtube-id>.mp4
 
-For every published unMute performance in data.js (an artist's `vids`, or `video`), cut 8.5 seconds at 25 fps (every source is 25 or 50 fps: 30 would repeat a frame in six, which judders)
+For every published unMute performance in data.js (an artist's `vids`, or `video`), cut 30.5 seconds at 25 fps (every source is 25 or 50 fps: 30 would repeat a frame in six, which judders)
 from the middle of the performance (40% in, never before 0:25, past any opening name card),
 crop a centre square from the top 87% (the captions sit in the bottom 13%; the corner logos fall outside it), grade it soft and faded, no sound.
 share.js plays it inside the song card's square when someone makes a motion video; without a clip
@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'clips')
-SIZE, LEN = 900, 8.5
+SIZE, LEN = 900, 30.5   # share.js plays DUR_CLIP = 30 s of it (an Instagram story card allows 60 s)
+CRF_SQUARE, CRF_VERTICAL = 27, 29   # soft, faded footage compresses well; 30 s clips at the old quality (19 / 20) were ~8 MB and ~15 MB each
 GRADE = "eq=saturation=0.55:contrast=0.93:brightness=0.015,curves=all='0/0.06 1/0.97'"
 
 def videos():
@@ -48,7 +49,8 @@ def make(v, starts):
         first = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=start_time', '-of', 'csv=p=0', os.path.join(tmp, got)], text=True).strip() or 0)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', os.path.join(tmp, got), '-t', str(LEN), '-an',
                         '-vf', 'crop=trunc(ih*.87/2)*2:trunc(ih*.87/2)*2:(iw-ow)/2:0,scale=%d:%d:flags=lanczos,fps=25,%s' % (SIZE, SIZE, GRADE),
-                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
+                        '-c:v', 'libx264', '-preset', 'slow', '-crf', str(CRF_SQUARE), '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst + '.part.mp4'], check=True)
+        os.replace(dst + '.part.mp4', dst)
         shutil.rmtree(tmp, ignore_errors=True)
         return vid, 'ok %.0fs in, %d KB' % (s, os.path.getsize(dst) // 1024)
     except Exception as e:
@@ -120,17 +122,21 @@ def plan(track, cutlist, cwf):
     return shots, notes
 
 def expr(shots, W, cw):
+    # a flat sum of one term per segment (each is zero outside its own time span). Nesting if() per segment broke ffmpeg's
+    # expression parser once clips grew to 30 s (hundreds of keys when the singer moves): "Missing ')' or too many args"
     segs = []
     for a, b, keys in shots:
         for (t0, c0), (t1, c1) in zip(keys, keys[1:]):
             if t1 <= t0: continue
             x0 = min(max(c0 * W - cw / 2, 0), W - cw); x1 = min(max(c1 * W - cw / 2, 0), W - cw)
             segs.append((t0, t1, x0, x1))
-    e = None
-    for t0, t1, x0, x1 in reversed(segs):
-        s = ('%.1f' % x0) if abs(x1 - x0) < .5 else '(%.1f+(%.1f)*(t-%.3f)/%.3f)' % (x0, x1 - x0, t0, t1 - t0)
-        e = s if e is None else 'if(lt(t,%.3f),%s,%s)' % (t1, s, e)
-    return 'trunc((%s)/2)*2' % (e or '0')
+    if not segs: return '0'
+    terms = []
+    for k, (t0, t1, x0, x1) in enumerate(segs):
+        val = ('%.1f' % x0) if abs(x1 - x0) < .5 else '(%.1f+(%.1f)*(t-%.3f)/%.3f)' % (x0, x1 - x0, t0, t1 - t0)
+        span = 'gte(t,%.3f)*lt(t,%.3f)' % (t0, t1) if k < len(segs) - 1 else 'gte(t,%.3f)' % t0   # the last one holds to the end
+        terms.append('%s*%s' % (span, val))
+    return 'trunc((%s)/2)*2' % '+'.join(terms)
 
 def make_vertical(v, starts):
     vid, url = v['id'], 'https://www.youtube.com/watch?v=' + v['id']
@@ -156,7 +162,8 @@ def make_vertical(v, starts):
         x = expr(shots, W, cw)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', src, '-t', str(LEN), '-an', '-vf',
                         "setpts=PTS-STARTPTS,crop=w=%d:h=%d:x='%s':y=0,scale=1080:1920:flags=lanczos,fps=25,%s" % (cw, ch, x, GRADE),
-                        '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
+                        '-c:v', 'libx264', '-preset', 'slow', '-crf', str(CRF_VERTICAL), '-g', '13', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst + '.part.mp4'], check=True)
+        os.replace(dst + '.part.mp4', dst)
         return vid, 'ok %dp, %d shots, %d KB%s' % (H, len(shots), os.path.getsize(dst) // 1024, ('  NOTE: ' + '; '.join(notes)) if notes else '')
     except Exception as e:
         return vid, 'FAILED ' + str(e)[:160]
@@ -170,7 +177,7 @@ def vsheet(ids):
         p = os.path.join(OUT, 'v', i + '.mp4')
         if not os.path.exists(p): continue
         row = []
-        for t in (0.3, 1.8, 3.3, 4.8, 6.3, 8.2):
+        for t in (0.3, 6, 12, 18, 24, 30):
             f = os.path.join(tempfile.gettempdir(), 'vclip_%s_%s.png' % (i, t))
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', p, '-frames:v', '1', '-vf', 'scale=108:192', f])
             row.append(Image.open(f) if os.path.exists(f) else Image.new('RGB', (108, 192), 'red'))
@@ -190,16 +197,16 @@ def sheet(ids):
         p = os.path.join(OUT, i + '.mp4')
         if not os.path.exists(p): continue
         f = os.path.join(tempfile.gettempdir(), 'clip_%s.png' % i)
-        for t, tag in ((0.2, 'a'), (4.2, 'b'), (8.2, 'c')):
+        for t, tag in ((0.2, 'a'), (10, 'b'), (20, 'c'), (30, 'd')):
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', p, '-frames:v', '1', '-vf', 'scale=200:200', f + tag + '.png'])
-        tiles.append([Image.open(f + tag + '.png') if os.path.exists(f + tag + '.png') else Image.new('RGB', (200, 200), 'red') for tag in 'abc'])
+        tiles.append([Image.open(f + tag + '.png') if os.path.exists(f + tag + '.png') else Image.new('RGB', (200, 200), 'red') for tag in 'abcd'])
     if not tiles: return
-    cols = 3
-    W = cols * (3 * 200 + 20)
+    cols = 2
+    W = cols * (4 * 200 + 20)
     rows = (len(tiles) + cols - 1) // cols
     s = Image.new('RGB', (W, rows * 210), 'white')
     for k, tr in enumerate(tiles):
-        x, y = (k % cols) * (3 * 200 + 20), (k // cols) * 210
+        x, y = (k % cols) * (4 * 200 + 20), (k // cols) * 210
         for j, im in enumerate(tr): s.paste(im, (x + j * 200, y))
     s.save(os.path.join(OUT, '_sheet.jpg'), quality=85)
 
