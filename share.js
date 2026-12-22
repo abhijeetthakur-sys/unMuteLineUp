@@ -694,12 +694,15 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function encodeVideo(paint, W, H, onProg, cancelled, before, fps) {
     var F = fps || FPS;
-    // the phone's or computer's hardware encoder first (same bitrate, so the same quality, several times faster), then whatever the browser has
+    // the phone's or computer's hardware encoder first (same bitrate, so the same quality, several times faster), then whatever the browser has.
+    // Bitrate: the performance clips are 0.7 to 1.6 Mbps and Instagram re-encodes stories to about 3.5 Mbps, so 6 Mbps (story) and 5 (post)
+    // lose nothing anyone can see, and keep a 30 s video near 20 MB. At 12 Mbps a story was about 45 MB, and phones' share sheets
+    // quietly refused it: the Share button did nothing.
     var codecs = [], cfg = null;
     ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'].forEach(function (k) { codecs.push([k, 'prefer-hardware']); codecs.push([k, 'no-preference']); });
     function pick(i) {
       if (i >= codecs.length) return Promise.reject(new Error('This browser cannot make H.264 video'));
-      var c = { codec: codecs[i][0], hardwareAcceleration: codecs[i][1], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: F, latencyMode: 'quality', avc: { format: 'avc' } };
+      var c = { codec: codecs[i][0], hardwareAcceleration: codecs[i][1], width: W, height: H, bitrate: W * H > 1.5e6 ? 6e6 : 5e6, framerate: F, latencyMode: 'quality', avc: { format: 'avc' } };
       return VideoEncoder.isConfigSupported(c).then(function (r) { if (r.supported) return c; return pick(i + 1); }, function () { return pick(i + 1); });
     }
     return loadMuxer().then(function () { return pick(0); }).then(function (c) {
@@ -1025,19 +1028,35 @@
         var done = function () { act.textContent = 'Link copied'; setTimeout(function () { act.textContent = 'Copy link'; }, 1800); };
         if (navigator.clipboard) navigator.clipboard.writeText(o.url).then(done, function () { prompt('Copy this link', o.url); });
         else prompt('Copy this link', o.url);
+      } else if (sharing) {
+        return;   // a second share while the first is open makes the browser refuse both
       } else if (a === 'share' && file && navigator.canShare({ files: [file] })) {
         ev('share tapped');
-        navigator.share({ files: [file], title: who, text: (isSong ? o.title + (o.artist ? ' by ' + o.artist : '') : o.name + ' at unMute') + ': ' + o.url }).then(function () { ev('shared'); }, function () {});
+        var d = { files: [file] };
+        // some phones refuse a video with text alongside it: after one refusal, the file goes alone
+        if (!fileOnly) { d.title = who; d.text = (isSong ? o.title + (o.artist ? ' by ' + o.artist : '') : o.name + ' at unMute') + ': ' + o.url; }
+        sharing = true;
+        navigator.share(d).then(function () { sharing = false; ev('shared'); }, function (e) { sharing = false; refused(e, file); });
       } else if (a === 'save' && touch && file && canShareFiles && navigator.canShare({ files: [file] })) {
         // on a phone, the share sheet's "Save Image" puts it in Photos; a download would land in Files
         ev('save tapped');
-        navigator.share({ files: [file] }).then(function () { ev('downloaded'); }, function () {});
+        sharing = true;
+        navigator.share({ files: [file] }).then(function () { sharing = false; ev('downloaded'); }, function (e) { sharing = false; refused(e, file); });
       } else if (file || a === 'save' || a === 'share') {
         ev('downloaded');
-        var go = function (f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); };
         if (file) go(file); else cv.toBlob(function (b) { go(new File([b], (o.file || 'unmute') + '-' + state.fmt + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', .92);
       }
     });
+    var sharing = false, fileOnly = false;
+    function go(f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+    // the share sheet was refused (not closed by the person, which is AbortError): never leave the tap doing nothing, hand over the file instead
+    function refused(e, f) {
+      var n = e && e.name || 'Error';
+      if (n === 'AbortError') return;
+      ev('share failed: ' + n + ' (' + Math.round(f.size / 1e6) + ' MB ' + (f.type === 'video/mp4' ? 'video' : 'image') + ')');
+      fileOnly = true;
+      go(f);
+    }
     function key(ev) { if (ev.key === 'Escape') close(); }
     function close() { stopPreview(); job++; vjob++; clearTimeout(bgT); vdone = {}; CACHE.clear(); if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
     document.addEventListener('keydown', key);
