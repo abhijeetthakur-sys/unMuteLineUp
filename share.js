@@ -942,9 +942,16 @@
         raf = requestAnimationFrame(tick);
       })(t0);
     }
+    /* The video is made in the background as soon as the sheet opens, for the settings on screen, while the artist is still
+       looking at the image: by the time they tap Motion video it is often ready. Any change of look, size, colour or photo
+       starts it again for the new settings (paint reads the live settings, so a half-made video for the old ones is dropped).
+       Finished videos are kept for the last few settings, so going back to one is instant. */
+    var vjob = 0, vmaking = null, vprog = 0, vdone = {}, vorder = [], vfail = {}, bgT = 0;
+    function vkey() { return [state.fmt, state.look, state.bw ? 1 : 0, state.ph].join('|'); }
+    function busy(p) { if (state.type === 'motion') labels(p == null ? 'Making the video\u2026' : 'Making the video ' + Math.round(p * 100) + '%'); }
     function makeVideo() {
-      var my = ++job, s = SIZE[state.fmt];
-      labels('Making the video\u2026');
+      var my = ++vjob, s = SIZE[state.fmt], k = vkey();
+      vmaking = k; vprog = 0; busy();
       var withClip = useClip(), lk = state.look, encClip = null, rd = null;
       function seekPath() {   // the old way, for browsers without VideoDecoder: a <video> seeked to every frame
         encClip = encC[lk] || (encC[lk] = clipEl(withClip));
@@ -952,20 +959,25 @@
       }
       (withClip ? (DECODE_OK ? clipReader(withClip).then(function (r) { rd = r; return true; }, seekPath) : seekPath()) : Promise.resolve(false))
         .then(function (on) {
-          if (my !== job) { if (rd) rd.close(); return null; }
+          if (my !== vjob) { if (rd) rd.close(); return null; }
           if (on === 'retry') { makeVideo(); return null; }
           return encodeVideo(function (c, W, H) { CLIP = !on ? null : rd ? rd.canvas : encClip; paint(c, W, H); CLIP = null; }, s[0], s[1],
-            function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; },
+            function (p) { if (my === vjob) { vprog = p; busy(p); } }, function () { return my !== vjob || !el.isConnected; },
             !on ? null : rd ? function (t, i) { return rd.frame(i); } : function (t) { return seekTo(encClip, t); }, on ? CLIP_FPS : FPS)
             .then(function (b) { if (rd) rd.close(); return b; }, function (e) { if (rd) rd.close(); throw e; });
         })
         .then(function (blob) {
-          if (!blob || my !== job) return;
-          file = new File([blob], (o.file || 'unmute') + '-' + state.fmt + '.mp4', { type: 'video/mp4' });
-          labels();
+          if (!blob || my !== vjob) return;
+          vmaking = null;
+          var f = new File([blob], (o.file || 'unmute') + '-' + k.split('|')[0] + '.mp4', { type: 'video/mp4' });
+          vdone[k] = f; vorder.push(k);
+          while (vorder.length > 3) delete vdone[vorder.shift()];   // each is tens of MB: keep the last three
+          if (state.type === 'motion' && vkey() === k) { file = f; labels(); }
         }, function (err) {
-          if (my !== job) return;
+          if (my !== vjob) return;
+          vmaking = null;
           if (rd && DECODE_OK) { DECODE_OK = false; makeVideo(); return; }   // the decoder failed part way: make it again the old way
+          if (state.type !== 'motion') { vfail[k] = true; return; }   // made in the background: say nothing until they ask for the video
           labels(); state.type = 'still'; sync(); draw();
           var h = el.querySelector('.ums-hint'); if (h) h.textContent = 'This browser could not make the video, so here is the image. Chrome or Safari can make the video.';
         });
@@ -973,8 +985,19 @@
     function draw() {
       var s = SIZE[state.fmt]; cv.width = s[0]; cv.height = s[1]; cv.className = state.fmt;
       stopPreview(); job++; file = null; pv.classList.remove('on'); cw();
-      if (state.type === 'motion') { startPreview(); makeVideo(); return; }
+      var k = vkey();
+      if (vmaking && vmaking !== k) { vjob++; vmaking = null; }   // the settings changed: that video was for the old ones
+      clearTimeout(bgT);
+      if (state.type === 'motion') {
+        startPreview();
+        if (vdone[k]) { file = vdone[k]; labels(); }            // made already, in the background
+        else if (vmaking === k) busy(vprog);                    // still being made: show how far it has got
+        else makeVideo();
+        return;
+      }
       labels();
+      // and start the video for these settings, once they have stopped changing for a moment
+      if (CAN_MOTION && !vdone[k] && vmaking !== k && !vfail[k]) bgT = setTimeout(function () { if (el.isConnected && state.type === 'still' && vkey() === k && !vmaking) makeVideo(); }, 700);
       paint(ctx, s[0], s[1]);
       // made ahead of the tap, so Share runs straight from the click (Safari needs that)
       try {
@@ -1016,7 +1039,7 @@
       }
     });
     function key(ev) { if (ev.key === 'Escape') close(); }
-    function close() { stopPreview(); job++; CACHE.clear(); if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
+    function close() { stopPreview(); job++; vjob++; clearTimeout(bgT); vdone = {}; CACHE.clear(); if (pvURL) URL.revokeObjectURL(pvURL); document.removeEventListener('keydown', key); document.documentElement.style.overflow = prevOverflow; el.remove(); if (o.returnFocus) o.returnFocus.focus(); }
     document.addEventListener('keydown', key);
 
     sync();
