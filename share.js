@@ -139,7 +139,7 @@
       g.putImageData(d, 0, 0);
     }
     ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'overlay';
-    ctx.fillStyle = ctx.createPattern(grainTile, 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore();
+    ctx.fillStyle = ctx._umsGrain || (ctx._umsGrain = ctx.createPattern(grainTile, 'repeat')); ctx.fillRect(0, 0, w, h); ctx.restore();
   }
   function rrect(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -694,10 +694,12 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function encodeVideo(paint, W, H, onProg, cancelled, before, fps) {
     var F = fps || FPS;
-    var codecs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'], cfg = null;
+    // the phone's or computer's hardware encoder first (same bitrate, so the same quality, several times faster), then whatever the browser has
+    var codecs = [], cfg = null;
+    ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'].forEach(function (k) { codecs.push([k, 'prefer-hardware']); codecs.push([k, 'no-preference']); });
     function pick(i) {
       if (i >= codecs.length) return Promise.reject(new Error('This browser cannot make H.264 video'));
-      var c = { codec: codecs[i], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: F, latencyMode: 'quality', avc: { format: 'avc' } };
+      var c = { codec: codecs[i][0], hardwareAcceleration: codecs[i][1], width: W, height: H, bitrate: W * H > 1.5e6 ? 12e6 : 9e6, framerate: F, latencyMode: 'quality', avc: { format: 'avc' } };
       return VideoEncoder.isConfigSupported(c).then(function (r) { if (r.supported) return c; return pick(i + 1); }, function () { return pick(i + 1); });
     }
     return loadMuxer().then(function () { return pick(0); }).then(function (c) {
@@ -711,7 +713,7 @@
         if (err) throw err;
         if (i >= N) return enc.flush().then(function () { enc.close(); if (err) throw err; muxer.finalize(); return new Blob([muxer.target.buffer], { type: 'video/mp4' }); });
         // the clip is seeked to the middle of its frame, never to an edge where rounding can show the one before
-        return Promise.resolve(before ? before((i + .5) / F) : null).then(function () {
+        return Promise.resolve(before ? before((i + .5) / F, i) : null).then(function () {
           if (cancelled()) return null;
           // the last frame lands exactly on the still
           var keep = T; T = i === N - 1 ? null : i / F; paint(x, W, H); T = keep;
@@ -724,6 +726,85 @@
       }
       return step();
     });
+  }
+
+  /* ---------- the clip for the MP4, decoded once from start to end (WebCodecs) ----------
+     Seeking a <video> for every frame waited for each one to be shown, up to 150 ms a frame: a 30 s video took minutes.
+     Decoding the file in order gives exactly the same frames, many times faster. Where VideoDecoder or the demuxer
+     (vendor/mp4box.all.min.js) is missing, makeVideo falls back to seeking. */
+  function loadMP4Box() {
+    if (window.MP4Box) return Promise.resolve();
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'vendor/mp4box.all.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function demux(ab) {
+    return new Promise(function (res, rej) {
+      var f = MP4Box.createFile(), samples = [], track = null;
+      f.onError = rej;
+      f.onReady = function (info) {
+        track = info.videoTracks[0]; if (!track) return;
+        f.setExtractionOptions(track.id, null, { nbSamples: Infinity }); f.start();
+      };
+      f.onSamples = function (id, u, s) { samples.push.apply(samples, s); };
+      ab.fileStart = 0; f.appendBuffer(ab); f.flush();
+      if (!track || !samples.length) return rej(new Error('no video in the clip'));
+      var e = f.getTrackById(track.id).mdia.minf.stbl.stsd.entries[0], box = e.avcC;
+      if (!box) return rej(new Error('not H.264'));
+      var DS = MP4Box.DataStream || window.DataStream, ds = new DS(undefined, 0, DS.BIG_ENDIAN); box.write(ds);   // the browser build puts DataStream on window
+      res({ config: { codec: track.codec, codedWidth: track.video.width, codedHeight: track.video.height, description: new Uint8Array(ds.buffer, 8) },
+            samples: samples, scale: 1e6 / track.timescale });
+    });
+  }
+  var DECODE_OK = true;   // set false if decoding ever fails in this browser: then every video uses the seeking path
+  function clipReader(url) {
+    if (!window.VideoDecoder || !window.EncodedVideoChunk) return Promise.reject(new Error('no VideoDecoder'));
+    return Promise.all([loadMP4Box(), fetch(url).then(function (r) { if (!r.ok) throw new Error('no clip'); return r.arrayBuffer(); })])
+      .then(function (r) { return demux(r[1]); })
+      .then(function (d) { return VideoDecoder.isConfigSupported(d.config).then(function (q) { if (!q.supported) throw new Error('cannot decode the clip'); return d; }); })
+      .then(function (d) {
+        var us = function (t) { return Math.round(t * d.scale); };
+        var times = d.samples.map(function (x) { return us(x.cts); }).sort(function (a, b) { return a - b; });   // presentation order
+        var ready = [], next = 0, done = false, err = null, waiters = [];
+        function wake() { var w = waiters; waiters = []; w.forEach(function (fn) { fn(); }); }
+        var dec = new VideoDecoder({
+          output: function (fr) { ready.push(fr); ready.sort(function (a, b) { return a.timestamp - b.timestamp; }); wake(); },
+          error: function (e) { err = e; wake(); }
+        });
+        dec.configure(d.config);
+        function feed() {
+          while (next < d.samples.length && ready.length + dec.decodeQueueSize < 12) {
+            var x = d.samples[next++];
+            dec.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: us(x.cts), duration: us(x.duration), data: x.data }));
+          }
+          if (next >= d.samples.length && !done && !feed.flushing) { feed.flushing = true; dec.flush().then(function () { done = true; wake(); }, function (e) { err = e; wake(); }); }
+        }
+        // a canvas that stands in for the <video>: the looks read readyState, videoWidth and videoHeight and draw it
+        var cv = document.createElement('canvas'), cx = cv.getContext('2d');
+        cv.readyState = 0; cv.videoWidth = d.config.codedWidth; cv.videoHeight = d.config.codedHeight;
+        function show(fr) {
+          var w = fr.displayWidth, h = fr.displayHeight;
+          if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.videoWidth = w; cv.videoHeight = h; }
+          cx.drawImage(fr, 0, 0, w, h); cv.readyState = 4;
+        }
+        return {
+          canvas: cv,
+          // the clip's frame number i, drawn into the canvas (after the last frame the canvas keeps it)
+          frame: function (i) {
+            var want = times[Math.min(i, times.length - 1)];
+            return new Promise(function (res, rej) {
+              (function look() {
+                if (err) return rej(err);
+                while (ready.length && ready[0].timestamp < want) ready.shift().close();   // frames already used
+                var fr = ready[0];
+                // the exact frame (the usual case); a later one only if the decoder has finished or its buffer is full
+                if (fr && (fr.timestamp === want || done || ready.length >= 12)) { show(fr); return res(); }
+                if (done) return res();   // past the last frame: the canvas keeps it
+                feed(); waiters.push(look);
+              })();
+            });
+          },
+          close: function () { ready.forEach(function (fr) { fr.close(); }); ready = []; try { dec.close(); } catch (e) {} }
+        };
+      });
   }
 
   function clipEl(src) {
@@ -864,15 +945,19 @@
     function makeVideo() {
       var my = ++job, s = SIZE[state.fmt];
       labels('Making the video\u2026');
-      var withClip = useClip(), lk = state.look, encClip = null;
-      if (withClip) encClip = encC[lk] || (encC[lk] = clipEl(withClip));
-      (withClip ? loaded(encClip).then(function () { return true; }, function () { return fallBack(lk) ? 'retry' : false; }) : Promise.resolve(false))
+      var withClip = useClip(), lk = state.look, encClip = null, rd = null;
+      function seekPath() {   // the old way, for browsers without VideoDecoder: a <video> seeked to every frame
+        encClip = encC[lk] || (encC[lk] = clipEl(withClip));
+        return loaded(encClip).then(function () { return true; }, function () { return fallBack(lk) ? 'retry' : false; });
+      }
+      (withClip ? (DECODE_OK ? clipReader(withClip).then(function (r) { rd = r; return true; }, seekPath) : seekPath()) : Promise.resolve(false))
         .then(function (on) {
-          if (my !== job) return null;
+          if (my !== job) { if (rd) rd.close(); return null; }
           if (on === 'retry') { makeVideo(); return null; }
-          return encodeVideo(function (c, W, H) { CLIP = on ? encClip : null; paint(c, W, H); CLIP = null; }, s[0], s[1],
+          return encodeVideo(function (c, W, H) { CLIP = !on ? null : rd ? rd.canvas : encClip; paint(c, W, H); CLIP = null; }, s[0], s[1],
             function (p) { if (my === job) labels('Making the video ' + Math.round(p * 100) + '%'); }, function () { return my !== job; },
-            on ? function (t) { return seekTo(encClip, t); } : null, on ? CLIP_FPS : FPS);
+            !on ? null : rd ? function (t, i) { return rd.frame(i); } : function (t) { return seekTo(encClip, t); }, on ? CLIP_FPS : FPS)
+            .then(function (b) { if (rd) rd.close(); return b; }, function (e) { if (rd) rd.close(); throw e; });
         })
         .then(function (blob) {
           if (!blob || my !== job) return;
@@ -880,6 +965,7 @@
           labels();
         }, function (err) {
           if (my !== job) return;
+          if (rd && DECODE_OK) { DECODE_OK = false; makeVideo(); return; }   // the decoder failed part way: make it again the old way
           labels(); state.type = 'still'; sync(); draw();
           var h = el.querySelector('.ums-hint'); if (h) h.textContent = 'This browser could not make the video, so here is the image. Chrome or Safari can make the video.';
         });
