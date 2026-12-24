@@ -182,24 +182,8 @@ window.UNMUTE = {
       bio: 'Radnyee is seven, from Thane, and has been singing since she was four. At unMute Mumbai she sang Haan Ke Haan from Maharaj. Her father and teacher, Abhishek Marotkar, sang at unMute Mumbai a year earlier.',
       story: {
         "hook": "Three weeks of practice, one tricky stretch of humming, and her teacher, who is also her father, in the audience.",
-        "facts": [
-          [
-            "From",
-            "Thane"
-          ],
-          [
-            "Singing since",
-            "Age 4"
-          ],
-          [
-            "With Artium since",
-            "2025"
-          ],
-          [
-            "Prepared for",
-            "Three weeks"
-          ]
-        ],
+        "facts": [["From", "Thane"], ["Learns", "Film music"], ["Learns with", "Abhishek Marotkar"], ["At Artium since", "2025"]],
+        "credits": {"from": "Maharaj (2024)", "music": "Sohail Sen", "lyrics": "Kausar Munir", "voice": "Monali Thakur"},
         "meaning": "A very melodious song. Radnyee practised with the practice studio in the Artium app.",
         "hardest": "The humming.",
         "teacherSaid": "“Practise every day, listen to the song every day, and don’t sing along while you listen.”",
@@ -238,24 +222,8 @@ window.UNMUTE = {
       bio: 'A Hindustani classical vocalist with a love of film music, Anvita studied engineering before turning to music full time, and is now working on a PhD in music. At unMute Mumbai she sang Sunya Sunya, a Marathi song full of longing.',
       story: {
         "hook": "She wanted the room to feel a song full of longing, even for a moment.",
-        "facts": [
-          [
-            "From",
-            "Amravati"
-          ],
-          [
-            "Lives in",
-            "Mumbai"
-          ],
-          [
-            "Teaching at Artium since",
-            "2024"
-          ],
-          [
-            "Trained in",
-            "Hindustani classical"
-          ]
-        ],
+        "facts": [["From", "Amravati"], ["Lives in", "Mumbai"], ["Teaches", "Hindustani classical and film music"], ["At Artium since", "2024"]],
+        "credits": {"from": "Umbartha (1982), Marathi", "music": "Hridaynath Mangeshkar", "lyrics": "Suresh Bhat", "voice": "Lata Mangeshkar"},
         "audience": "I wanted the audience to feel the depth of emotion and the beauty of the song. It carries a sense of longing and nostalgia, and I wanted people to connect with that, even for a moment.",
         "before": "A mix of excitement, nervousness and gratitude. There was a sense of responsibility to give my best and connect with the audience.",
         "moment": "Appreciation from people in my musical community, especially those I was meeting for the first time.",
@@ -297,24 +265,8 @@ window.UNMUTE = {
       bio: 'Anay is a nine-year-old Western vocalist from Pune, and unMute Mumbai was his first time on a stage. He sang In Summer from Frozen, spoken lines and all.',
       story: {
         "hook": "His first time on any stage, after a week of practice squeezed in while he was unwell.",
-        "facts": [
-          [
-            "From",
-            "Pune"
-          ],
-          [
-            "Singing since",
-            "2024"
-          ],
-          [
-            "With Artium since",
-            "2024"
-          ],
-          [
-            "Prepared for",
-            "One week"
-          ]
-        ],
+        "facts": [["From", "Pune"], ["Learns", "Western vocals"], ["Learns with", "Sparsh Bajpai"], ["At Artium since", "2024"]],
+        "credits": {"from": "Frozen (2013)", "writers": "Kristen Anderson-Lopez and Robert Lopez", "voice": "Josh Gad"},
         "meaning": "“Singing makes me feel alive, and it’s fun.”",
         "hardest": "The song had a talking part, a bit like dubbing, which he had never done before. His teacher guided him through the voice acting.",
         "teacherSaid": "Lots of small things that make a song more engaging.",
@@ -358,24 +310,8 @@ window.UNMUTE = {
       bio: 'Sarah is ten, from Navi Mumbai, and has been training since she was five. At unMute Mumbai she sang Tera Mujhse Hai Pehle Ka Nata in a new arrangement made for the night.',
       story: {
         "hook": "She had to unlearn the version she knew by heart. Then she walked on feeling like a star.",
-        "facts": [
-          [
-            "From",
-            "Navi Mumbai"
-          ],
-          [
-            "Singing since",
-            "Age 4"
-          ],
-          [
-            "With Artium since",
-            "2024"
-          ],
-          [
-            "Prepared for",
-            "A week"
-          ]
-        ],
+        "facts": [["From", "Navi Mumbai"], ["Learns", "Hindi film music"], ["Learns with", "Abhishek Marotkar"], ["At Artium since", "2024"]],
+        "credits": {"from": "Aa Gale Lag Jaa (1973)", "music": "R.D. Burman", "lyrics": "Sahir Ludhianvi", "voice": "Kishore Kumar"},
         "meaning": "She felt proud to be chosen for this song, and blessed to be taught it so differently. She is happy and cheerful every time she sings it.",
         "hardest": "Unlearning the version she had already practised and learning the new arrangement. In the end she was happy to know it both ways.",
         "teacherSaid": "“All the best. Give your best, don’t worry, everything will go perfectly. Just sing your heart out.”",
@@ -419,24 +355,8 @@ window.UNMUTE = {
       bio: 'Apeksha is ten, lives in Doha, and learns film music and Hindustani classical with Artium. At unMute Mumbai she sang Ae Watan from Raazi.',
       story: {
         "hook": "One line in Ae Watan took more work than the rest of the song put together.",
-        "facts": [
-          [
-            "Lives in",
-            "Doha, Qatar"
-          ],
-          [
-            "Grew up in",
-            "Pune and Doha"
-          ],
-          [
-            "With Artium since",
-            "2022"
-          ],
-          [
-            "Practises",
-            "An hour a day"
-          ]
-        ],
+        "facts": [["Lives in", "Doha, Qatar"], ["Learns", "Film music and Hindustani classical"], ["Learns with", "Abhishek Marotkar and Kaustubh Bagchi"], ["At Artium since", "2022"]],
+        "credits": {"from": "Raazi (2018)", "music": "Shankar–Ehsaan–Loy", "lyrics": "Gulzar, after Allama Iqbal", "voice": "Arijit Singh and Sunidhi Chauhan"},
         "hardest": "One line: “Lab pe aati hai dua ban ke tamanna meri.”",
         "practice": "An hour every day. Every session leaves her more confident.",
         "before": "A little nervous, and full of excitement.",
@@ -463,24 +383,8 @@ window.UNMUTE = {
       bio: 'Aadya is nine, grew up in Mumbai, and won Voice of Powai 2026 in the under-12 category. At unMute Mumbai she sang Dil Mein Jagi Dhadkan from Sur.',
       story: {
         "hook": "Just before walking on, she was still deciding whether to say a few lines first. Nobody else had.",
-        "facts": [
-          [
-            "Grew up in",
-            "Mumbai"
-          ],
-          [
-            "Singing for",
-            "3½ years"
-          ],
-          [
-            "With Artium since",
-            "2025"
-          ],
-          [
-            "Prepared for",
-            "Three weeks"
-          ]
-        ],
+        "facts": [["Grew up in", "Mumbai"], ["Learns", "Hindi film music"], ["Learns with", "Sohan Bhattacharjee"], ["At Artium since", "2025"]],
+        "credits": {"from": "Sur (2002)", "music": "M.M. Kreem", "lyrics": "Nida Fazli", "voice": "Sunidhi Chauhan"},
         "meaning": "“The girl in the song is just like me. She is full of life, loves music and shares a lovely bond with her teacher. The song reflects my personality, my love for music, and my love and respect for my Sir.”",
         "hardest": "“Planning the breaths between the long phrases, because I had to keep singing without stopping while keeping my energy up for the whole song. And when I first heard the track, it felt different.”",
         "teacherSaid": "Jaydeep sir and Sohan sir planned her breathing through the song with her and guided her with the track. Sohan sir practised with her until she was confident, and told her, “Just be yourself.”",
@@ -527,24 +431,8 @@ window.UNMUTE = {
       bio: 'Ian is a twelve-year-old Western vocalist from Mumbai who started singing at six, with hymns at school. At unMute Mumbai he sang Listen, the ballad from Dreamgirls.',
       story: {
         "hook": "After the key change comes the hardest stretch of the song: high belts, riffs and runs, with nowhere to hide.",
-        "facts": [
-          [
-            "From",
-            "Mumbai"
-          ],
-          [
-            "Singing since",
-            "Age 6"
-          ],
-          [
-            "With Artium since",
-            "2023"
-          ],
-          [
-            "Practised",
-            "30 min, 4 days a week"
-          ]
-        ],
+        "facts": [["From", "Mumbai"], ["Learns", "Western vocals"], ["Learns with", "Tamoghno Banerjee"], ["At Artium since", "2023"]],
+        "credits": {"from": "Dreamgirls (2006)", "writers": "Henry Krieger, Anne Preven, Scott Cutler and Beyoncé", "voice": "Beyoncé"},
         "hardest": "After the key change: high belted notes, melismas, riffs and runs, which demanded vocal stamina and emotional expression.",
         "teacherSaid": "“Build your vocal stamina and support, practise religiously and never give up.” And remember that competitions don’t define a musician.",
         "practice": "Breathing, then vocal warm-ups. He breaks the song down while listening, with help from his teacher, does a few lip trills, sings it, then watches his recording to see where he can improve.",
@@ -590,24 +478,8 @@ window.UNMUTE = {
       bio: 'A Hindustani classical vocalist of the Kasur-Patiala gharana, trained under Shri Anol Chatterjee, Kaustubh stepped well outside that world to sing Aao Twist Karein from Bhoot Bangla. He also sings Guru Bin Kaun Bataave Baat on Artium Originals.',
       story: {
         "hook": "A Hindustani classical vocalist, a retro twist number, and a room he wanted to forget its inhibitions.",
-        "facts": [
-          [
-            "From",
-            "Jamshedpur"
-          ],
-          [
-            "Lives in",
-            "Mumbai"
-          ],
-          [
-            "Teaching at Artium since",
-            "2021"
-          ],
-          [
-            "Gharana",
-            "Kasur-Patiala"
-          ]
-        ],
+        "facts": [["From", "Jamshedpur"], ["Lives in", "Mumbai"], ["Gharana", "Kasur-Patiala"], ["At Artium since", "2021"]],
+        "credits": {"from": "Bhoot Bangla (1965)", "music": "R.D. Burman", "lyrics": "Hasrat Jaipuri", "voice": "Manna Dey"},
         "meaning": "Singing Aao Twist Karein at unMute was more than performing a retro favourite. It was about stepping out of my classical space, embracing a different side of myself and celebrating the joy of music. Music doesn’t have to fit into one genre or identity. Sometimes you just have to let go and enjoy the twist.",
         "hardest": "Stepping out of my comfort zone. Trained mainly in Hindustani classical, I had to find the energy, style and attitude of a retro Bollywood number. That challenge was also the most exciting part: learning to let go and be spontaneous.",
         "audience": "I wanted the audience to forget their inhibitions for a few minutes, feel the energy of the song and simply have fun. More than a perfect performance, I wanted everyone to feel part of the celebration.",

@@ -102,7 +102,28 @@
   .vk b { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .vt { font-size: 17px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vtile:hover .vt { color: var(--pink); }
-  .agal { padding: clamp(48px, 7vw, 88px) 0; }
+  .agal { padding: clamp(40px, 5vw, 72px) 0; }
+  .agal .glabel { margin: 28px 0 0; font-size: 14px; font-weight: 700; } .agal .glabel + .agrid { margin-top: 12px; }
+  .aph { margin: 0; display: grid; gap: 10px; align-content: start; }
+  .aph figcaption { font-size: 14px; line-height: 1.4; color: var(--soft); max-width: 32ch; }
+  .apost.hl { padding: clamp(44px, 5.5vw, 76px) 0; color: #fff; background: linear-gradient(110deg, #4B28E3, #B43DB3 55%, #E00073); }
+  .apost.hl h2 { margin-bottom: 0; } .apost.hl .kick { color: rgba(255,255,255,.75); display: block; margin-bottom: 12px; }
+  .apost.hl .ghead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; }
+  .apost.hl .ghead p { margin: 0; max-width: 40ch; color: rgba(255,255,255,.85); }
+  .apost.hl .atile, .apost.hl .feat { box-shadow: 0 18px 40px -18px rgba(20,0,40,.6); }
+  .feat { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; border-radius: 8px; overflow: hidden; background: var(--white); color: var(--ink); text-decoration: none; min-height: 100%; }
+  .feat .fimg { display: block; aspect-ratio: 4 / 5; background: var(--ink); overflow: hidden; }
+  .feat img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease), transform .7s var(--ease); }
+  .feat:hover img { filter: none; transform: scale(1.04); }
+  .feat .ftxt { display: grid; align-content: start; gap: 10px; padding: clamp(16px, 2vw, 26px); }
+  .feat .chip { position: static; justify-self: start; font: 700 11.5px/1 var(--font); padding: 6px 9px; border-radius: 6px; background: var(--yellow); color: var(--ink); font-style: normal; }
+  .feat b { font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(20px, 2vw, 28px); line-height: 1; }
+  .feat small { font-size: 14px; color: var(--soft); }
+  .feat .fgo { margin-top: 8px; font-weight: 600; font-size: 15px; } .feat .fgo i { font-style: normal; display: inline-block; transition: transform .3s var(--ease); }
+  .feat:hover .fgo { color: var(--pink); } .feat:hover .fgo i { transform: translateX(4px); }
+  @media (min-width: 900px) { .apost.hl.one .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
+    .apost.hl.one .ghead { display: block; } .apost.hl.one .ghead p { margin-top: 16px; } .apost.hl.one .agrid { margin-top: 0; grid-template-columns: 1fr; } .apost.hl.one .feat { grid-column: auto; } }
+  @media (max-width: 620px) { .feat { grid-template-columns: 1fr 1.1fr; } .feat b { font-size: 18px; } }
   .agal .ghead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
   .agal h2 { font-size: clamp(26px, 3.4vw, 42px); }
   .agal .ghead p { margin: 0; color: var(--soft); max-width: 44ch; }
@@ -153,12 +174,12 @@
   .about .pic:hover img { filter: none; }
 
   /* ---------- QUOTE ---------- */
-  .quote { padding: clamp(80px, 11vw, 150px) 0; }
+  .quote { padding: clamp(44px, 6vw, 84px) 0; }
   .quote blockquote { margin: 0; max-width: 26ch; font-weight: 400; font-stretch: 100%; font-size: clamp(28px, 3.8vw, 50px); line-height: 1.18; letter-spacing: -.015em; text-wrap: balance; }
   .quote cite { display: block; margin-top: 24px; font-style: normal; color: var(--soft); }
 
   /* ---------- EVENT INFORMATION ---------- */
-  .info { padding: 0 0 clamp(80px, 10vw, 130px); }
+  .info { padding: clamp(44px, 5.5vw, 76px) 0 clamp(56px, 7vw, 96px); }
   .info .wrap { display: grid; gap: 40px; }
   @media (min-width: 960px) { .info .wrap { grid-template-columns: 1fr 1.15fr; gap: 80px; } }
   .info h2 { margin-bottom: 22px; }
@@ -166,47 +187,37 @@
   .info .faq { border-top: 1px solid var(--line); }
 
   /* ---------- ALSO ON STAGE ---------- */
-  .rail { padding: clamp(72px, 9vw, 120px) 0; background: var(--paper); }
+  .rail { padding: clamp(52px, 6.5vw, 92px) 0; background: var(--paper); }
   .rail .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
   .rail .track { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(170px, 22vw, 250px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter) 12px; scrollbar-width: thin; }
   .rail .track > * { scroll-snap-align: start; }
   @media (min-width: 1320px) { .rail .track { padding-left: calc((100vw - var(--max)) / 2 + var(--gutter)); } }
   .missing { padding: 100px 0 160px; }
   /* ---------- THEIR STORY (from the performer form): facts, the song, family album, the night, roots, teaching, advice, family ---------- */
-  .st { padding: clamp(64px, 8vw, 110px) 0; }
+  .st { padding: clamp(44px, 5.5vw, 76px) 0; }
   .st .kick { display: block; margin-bottom: 14px; color: var(--soft); }
   .st h2.d { font-size: clamp(28px, 3.8vw, 50px); }
-  .facts { padding: clamp(40px, 5vw, 64px) 0 0; }
+  .facts { padding: clamp(28px, 3.5vw, 44px) 0 0; }
   .facts dl { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
   @media (min-width: 860px) { .facts dl { grid-template-columns: repeat(4, 1fr); } }
   .facts dl > div { padding: 20px 20px 22px 0; border-bottom: 1px solid var(--line); }
   @media (min-width: 860px) { .facts dl > div { border-bottom: 0; } .facts dl > div + div { padding-left: 22px; border-left: 1px solid var(--line); } }
   .facts dt { font-size: 13px; color: var(--soft); margin-bottom: 8px; }
-  .facts dd { margin: 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(19px, 2vw, 28px); line-height: 1.05; letter-spacing: -.01em; }
-  .song .wrap { display: grid; gap: clamp(28px, 4vw, 56px); }
-  @media (min-width: 960px) { .song .wrap { grid-template-columns: .9fr 1.1fr; } }
-  .song h2.d { font-size: clamp(36px, 5.4vw, 78px); max-width: 11ch; overflow-wrap: anywhere; }
+  .facts dd { margin: 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.05; letter-spacing: -.01em; }
+  .song .wrap { display: grid; gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+  @media (min-width: 960px) { .song:not(.solo) .wrap { grid-template-columns: .9fr 1.1fr; } }
+  .facts + .song { padding-top: clamp(32px, 4vw, 52px); }
+  .song + .quote, .quote + .agal, .song + .agal { padding-top: 0; }
+  .song .credits + .xref { margin-top: 18px; }
+  .song h2.d { font-size: clamp(34px, 4.4vw, 62px); max-width: 12ch; overflow-wrap: anywhere; }
+  .credits { margin: 22px 0 0; display: grid; gap: 7px; font-size: 15px; }
+  .credits div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+  .credits dt { color: var(--soft); } .credits dd { margin: 0; font-weight: 500; }
   .qa { margin: 0; border-top: 1px solid var(--line); }
   .qa > div { padding: 20px 0 22px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
   @media (min-width: 620px) { .qa > div { grid-template-columns: 170px 1fr; gap: 24px; } }
   .qa dt { font-weight: 700; font-size: 14px; padding-top: 3px; }
   .qa dd { margin: 0; font-size: 18px; line-height: 1.55; max-width: 56ch; }
-  .album { background: var(--ink); color: var(--white); }
-  .album .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; margin-bottom: 32px; }
-  .album .head p { margin: 0; color: rgba(251,250,248,.7); max-width: 40ch; }
-  .album .kick { color: rgba(251,250,248,.6); }
-  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 320px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
-    padding: 0 var(--gutter) 14px max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); scroll-padding-left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); }
-  .strip figure { margin: 0; scroll-snap-align: start; display: grid; gap: 14px; align-content: start; }
-  .strip .ph { aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #2a2420; }
-  .strip img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .6s var(--ease), transform .8s var(--ease); }
-  .strip figure:hover img, .strip figure:focus-within img { filter: none; transform: scale(1.03); }
-  .strip figcaption { font-size: 15px; line-height: 1.45; color: rgba(251,250,248,.86); max-width: 30ch; }
-  .night .grid { display: grid; gap: 14px; margin-top: 32px; }
-  @media (min-width: 860px) { .night .grid { grid-template-columns: repeat(3, 1fr); } }
-  .night .card { background: var(--paper); border-radius: 14px; padding: 24px 24px 28px; display: grid; gap: 10px; align-content: start; }
-  .night .card b { font-size: 14px; }
-  .night .card p { margin: 0; font-size: 19px; line-height: 1.45; }
   .roots { background: var(--paper); }
   .roots .wrap { display: grid; gap: clamp(32px, 5vw, 80px); }
   @media (min-width: 960px) { .roots .wrap { grid-template-columns: 1.05fr .95fr; } }
@@ -309,7 +320,8 @@
       (solo.length ? ' The set: ' + andList(solo) + '.' : '')
     : first + ' is on the lineup for unMute ' + e.city + ' on ' + U.dateMed(e) + (e.venue ? ' at ' + e.venue : '') + '.') + withLine);
   var duets = (a.vids || []).filter(function (v) { return v.with; }).map(function (v) { return v.song + ' with ' + v.with; });
-  var bioMore = [a.teacher ? 'Learns with ' + a.teacher + '.' : '', a.with && a.bio ? 'On stage: ' + a.with + '.' : '', duets.length && !a.bio ? 'Also sang ' + duets.join(', and ') + '.' : ''].filter(Boolean).join(' ');
+  var factTeacher = ((a.story || {}).facts || []).some(function (f) { return /^learns with/i.test(f[0]); });
+  var bioMore = [a.teacher && !factTeacher ? 'Learns with ' + a.teacher + '.' : '', a.with && a.bio ? 'On stage: ' + a.with + '.' : '', duets.length && !a.bio ? 'Also sang ' + duets.join(', and ') + '.' : ''].filter(Boolean).join(' ');
 
   // their posts, minus the full performance (that's already in the Watch card above)
   var myPosts = U.feed(null, a.slug).filter(function (x) { return x.p.type !== 'performance'; });
@@ -335,12 +347,12 @@
   var qa = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<dl class="qa">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; };
   var storyA = '', storyB = '';
   if (st.facts && st.facts.length) storyA += '<section class="facts" id="at-a-glance"><div class="wrap"><dl>' + st.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl></div></section>';
+  var cr = st.credits || {};
+  var credits = [['From', cr.from], ['Music', cr.music], ['Lyrics', cr.lyrics], ['Words and music', cr.writers], ['Original voice', cr.voice], ['Arrangement', cr.from || cr.voice ? 'Artium, for unMute' : '']].filter(function (r) { return r[1]; });
+  credits = credits.length ? '<dl class="credits">' + credits.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
   var songMore = (st.hardest || st.teacherSaid || st.audience) ? xref(isTeacher ? 'What was hardest about it, and what I wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
-  if (song && (st.meaning || songMore)) storyA += '<section class="st song" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2></div><div>' +
-    qa([['Why this song', st.meaning]]) + songMore + '</div></div></section>';
-  var al = a.albumPhotos || [];
-  if (al.length) storyB += '<section class="st album" id="album"><div class="wrap head"><div><span class="label kick">' + (isTeacher ? 'Their own photos' : 'The family album') + '</span><h2 class="d">' + esc(first) + ', ' + (isTeacher ? 'beyond unMute' : 'before unMute') + '</h2></div><p>' + (isTeacher ? 'Sent with the performer form.' : 'Sent by the family with the performer form.') + '</p></div><div class="strip">' +
-    al.map(function (p, i) { var q = U.photo(p, 900, 1125), note = (st.album || [])[i] || ''; return '<figure tabindex="0"><div class="ph"><img src="' + esc(q.src) + '"' + (q.op ? ' style="object-position:' + q.op + '"' : '') + ' alt="' + esc(note || a.name) + '" loading="lazy"></div>' + (note ? '<figcaption>' + esc(note) + '</figcaption>' : '') + '</figure>'; }).join('') + '</div></section>';
+  if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore) + '</div>' +
+    (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + '</div>' : '') + '</div></section>';
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
   var toc = [['The song, and the hard part', 'the-song', st.hardest || st.teacherSaid || st.audience], ['How ' + (isTeacher ? 'I' : first) + ' prepared', 'the-practice', st.practice],
     ['The night', 'the-night', st.before || st.moment], [isTeacher ? 'On stage with my learners' : 'What the family said', isTeacher ? 'teachers' : 'family', isTeacher ? (st.alongside || st.watching) : st.family],
@@ -360,12 +372,11 @@
     block('On repeat', st.listens && st.listens.length ? '<p>' + esc(st.listens.join(' / ')) + '</p>' : '') +
     block('Off stage', st.offstage ? '<p>' + esc(st.offstage) + '</p>' : '');
   if (rootsL || rootsR) storyB += '<section class="st roots" id="where-it-started"><div class="wrap"><div class="story"><span class="label kick">' + esc(first) + '’s story</span><h2 class="d">Where it started</h2>' + rootsL + '</div><div class="side">' + rootsR + '</div></div></section>';
-  storyB += nightHTML;   // after where it started: the album, the roots, then the night
+  storyB += nightHTML + (nightHTML ? '<div id="posts-at"></div>' : '');   // the newsletter and posts follow the night they tell
   if (st.teaching || st.learnt) storyB += '<section class="st teach" id="on-teaching"><div class="wrap">' +
     (st.teaching ? '<div><span class="label kick">On teaching</span><blockquote>“' + esc(st.teaching) + '”</blockquote></div>' : '') +
     (st.learnt ? '<div><span class="label kick">What my learners taught me</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
   if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick" style="color:var(--ink)">Advice for anyone about to go on stage</span><blockquote>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
-  storyB = storyB.replace(/<section class="st ([a-z]+)"(?![\s\S]*<section class="st )/, '<section class="st $1 st-last"');
 
   page.innerHTML =
     '<section class="ahero' + (heroSrc ? '' : ' none') + '">' +
@@ -388,8 +399,9 @@
 
     storyA +
 
-    (a.quote ? '<section class="quote"><div class="wrap"><blockquote>“' + esc(a.quote) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>' : '<div style="height:clamp(72px,9vw,120px)"></div>') +
+    (a.quote ? '<section class="quote"><div class="wrap"><blockquote>“' + esc(a.quote) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>' : '') +
 
+    '<div id="photos-at"></div>' + (storyB.indexOf('posts-at') < 0 ? '<div id="posts-at"></div>' : '') +
     storyB +
 
     '<section class="info"><div class="wrap"><div><h2 class="d">Event information</h2><p class="lede">' + esc(e.note) + '</p>' +
@@ -459,56 +471,73 @@
   // artistURL#share opens the share card straight away (send artists this link)
   if (shareBtn && location.hash === '#share') setTimeout(function () { shareBtn.click(); }, 300);
 
-  /* everything else of theirs in one place: their newsletter, their posts (Instagram, YouTube), then photos.
-     Built straight away; the photos from their Originals page are added when the portal answers */
+  /* two places for everything else of theirs:
+     1. all their photos together (from the night, the family album with its notes, their Artium Originals photos), notes under each photo
+     2. their newsletter and posts (Instagram, YouTube) in one highlighted section (#posts; the site's post cards link here) */
   var gal = (function () {
-    var items = [], about = page.querySelector('.about'), sec = null, lb = null, at = 0, pics = [], seen = {};
+    var lb = null, at = 0, pics = [], seen = {}, photoSec = null, postSec = null;
+    var groups = [{ label: 'From the night', items: [] }, { label: isTeacher ? 'Their own photos' : 'From the family album', items: [] }, { label: 'From Artium Originals', items: [] }];
+    var links = [];
     var pool = ph.filter(function (p) { return !/^(yt|cl|clw):/.test(p); });
-    var nl = a.ep ? 'https://artium-newsletters.vercel.app/' + a.ep.replace('&', '%26') + '.html' : '';
-    if (nl) {
+    if (nlURL && (!a.out || U.reached(a.out))) {
       var cover = a.aboutPhoto || pool[2] || pool[0] || ph[0];
-      items.push({ link: nl, img: cover ? U.photo(cover, 900, 1125) : null, chip: 'Newsletter', cls: 'nl', title: 'Read ' + first + '’s story', small: 'The Stage newsletter' });
+      links.push({ link: nlURL, img: cover ? U.photo(cover, 900, 1125) : null, chip: 'Newsletter', cls: 'nl', title: 'Read ' + first + '’s story', small: 'unMute Live, The Stage' });
     }
     myPosts.forEach(function (x) {
       if (a.ep && x.p.url && x.p.url.indexOf(a.ep.replace('&', '%26')) >= 0) return;   // the newsletter tile already covers it
       var plat = U.platform(x);
-      items.push({ link: U.videoURL(x.p.url), img: { src: U.postThumb(x) }, chip: plat, cls: plat === 'Instagram' ? 'ig' : plat === 'YouTube' ? 'yt' : 'nl', title: U.postTitle(x), small: U.shortDay(x.p.date) });
+      links.push({ link: U.videoURL(x.p.url), img: { src: U.postThumb(x) }, chip: plat, cls: plat === 'Instagram' ? 'ig' : plat === 'YouTube' ? 'yt' : 'nl', title: U.postTitle(x), small: U.shortDay(x.p.date) });
     });
-    function addPhoto(src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; items.push({ src: src, op: op, cap: cap || '' }); }
+    function addPhoto(g, src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; groups[g].items.push({ src: src, op: op, cap: cap || '' }); }
     // their unMute photos after the card pair (raw video frames carry logos, so they stay out)
-    ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); addPhoto(q.src, q.op, 'unMute ' + e.city + ' ' + U.year(e)); } });
-    function tile(x) {
-      var img = x.img || (x.src ? x : null), style = img && img.op ? ' style="object-position:' + img.op + '"' : '';
-      var pic = img && img.src ? '<img src="' + esc(img.src) + '"' + style + ' alt="" loading="lazy">' : '';
-      if (x.link) return '<a class="atile lnk" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + pic + '<em class="chip ' + x.cls + '">' + esc(x.chip) + '</em><span>' + esc(x.title) + (x.small ? '<small>' + esc(x.small) + '</small>' : '') + '</span></a>';
-      return '<button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + (x.cap ? '<span>' + esc(x.cap) + '</span>' : '') + '</button>';
+    ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); addPhoto(0, q.src, q.op, ''); } });
+    (a.albumPhotos || []).forEach(function (p, i) { var q = U.photo(p, 1600, 0, true); addPhoto(1, q.src, q.op, (st.album || [])[i] || ''); });
+    function photoTile(x) {
+      var pic = '<img src="' + esc(x.src) + '"' + (x.op ? ' style="object-position:' + x.op + '"' : '') + ' alt="' + esc(x.cap) + '" loading="lazy">';
+      return '<figure class="aph"><button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + '</button>' + (x.cap ? '<figcaption>' + esc(x.cap) + '</figcaption>' : '') + '</figure>';
+    }
+    function linkTile(x) {
+      if (x.chip === 'Newsletter') return '<a class="feat" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + (x.img && x.img.src ? '<span class="fimg"><img src="' + esc(x.img.src) + '"' + (x.img.op ? ' style="object-position:' + x.img.op + '"' : '') + ' alt="" loading="lazy"></span>' : '') +
+        '<span class="ftxt"><em class="chip nl">Newsletter</em><b>' + esc(x.title) + '</b><small>' + esc(x.small) + '</small><span class="fgo">Read the story <i>→</i></span></span></a>';
+      var pic = x.img && x.img.src ? '<img src="' + esc(x.img.src) + '"' + (x.img.op ? ' style="object-position:' + x.img.op + '"' : '') + ' alt="" loading="lazy">' : '';
+      return '<a class="atile lnk" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + pic + '<em class="chip ' + x.cls + '">' + esc(x.chip) + '</em><span>' + esc(x.title) + (x.small ? '<small>' + esc(x.small) + '</small>' : '') + '</span></a>';
     }
     function paint() {
-      if (!items.length || !about) return;
-      pics = items.filter(function (x) { return !x.link; });
-      var hasLinks = items.some(function (x) { return x.link; });
-      var sub = hasLinks ? 'Photos, posts and stories, all in one place.' : past ? 'Photos from the night. Posts and stories land here as they go out.' : 'Photos and posts land here as they go out.';
-      if (!sec) {
-        sec = document.createElement('section'); sec.className = 'agal'; sec.id = 'posts'; sec.setAttribute('aria-labelledby', 'agal-h');
-        (page.querySelector('.st-last') || about).insertAdjacentElement('afterend', sec);
-        sec.addEventListener('click', function (ev) {
-          var t = ev.target.closest('button.atile'); if (!t) return;
-          if (!lb) {
-            lb = document.createElement('div'); lb.className = 'alb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.hidden = true;
-            lb.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><figure><img alt=""><p></p></figure><button type="button" class="n" aria-label="Next photo">&rsaquo;</button>';
-            document.body.appendChild(lb);
-            lb.addEventListener('click', function (e2) { if (e2.target.closest('.n')) { at = (at + 1) % pics.length; show(); } else if (!e2.target.closest('img')) close(); });
-          }
-          at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
-        });
+      var full = groups.filter(function (g) { return g.items.length; });
+      pics = [].concat.apply([], full.map(function (g) { return g.items; }));
+      if (pics.length) {
+        if (!photoSec) {
+          photoSec = document.createElement('section'); photoSec.className = 'agal'; photoSec.id = 'photos'; photoSec.setAttribute('aria-labelledby', 'agal-h');
+          document.getElementById('photos-at').replaceWith(photoSec);
+          photoSec.addEventListener('click', function (ev) {
+            var t = ev.target.closest('button.atile'); if (!t) return;
+            if (!lb) {
+              lb = document.createElement('div'); lb.className = 'alb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.hidden = true;
+              lb.innerHTML = '<button type="button" class="x" aria-label="Close">&times;</button><figure><img alt=""><p></p></figure><button type="button" class="n" aria-label="Next photo">&rsaquo;</button>';
+              document.body.appendChild(lb);
+              lb.addEventListener('click', function (e2) { if (e2.target.closest('.n')) { at = (at + 1) % pics.length; show(); } else if (!e2.target.closest('img')) close(); });
+            }
+            at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
+          });
+        }
+        photoSec.innerHTML = '<div class="wrap"><div class="ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2>' +
+          (full.length > 1 ? '' : '<p>' + (past ? 'Photos from the night.' : 'Photos land here as they come in.') + '</p>') + '</div>' +
+          full.map(function (g) { return (full.length > 1 ? '<h3 class="glabel">' + esc(g.label) + '</h3>' : '') + '<div class="agrid">' + g.items.map(photoTile).join('') + '</div>'; }).join('') + '</div>';
       }
-      sec.innerHTML = '<div class="wrap"><div class="ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2><p>' + sub + '</p></div><div class="agrid">' + items.map(tile).join('') + '</div></div>';
+      if (links.length && !postSec) {
+        postSec = document.createElement('section'); postSec.className = 'apost hl' + (links.length === 1 ? ' one' : ''); postSec.id = 'posts'; postSec.setAttribute('aria-labelledby', 'apost-h');
+        var hasNL = links.some(function (x) { return x.cls === 'nl' && x.chip === 'Newsletter'; }), hasPosts = links.length > (hasNL ? 1 : 0);
+        postSec.innerHTML = '<div class="wrap"><div class="ghead"><div><span class="label kick">Read and watch</span><h2 class="d" id="apost-h">' + esc(first) + (hasNL && hasPosts ? '’s story and posts' : hasNL ? '’s story' : '’s posts') + '</h2></div>' +
+          '<p>' + (hasNL && hasPosts ? 'The newsletter, and every post about ' + esc(first) + ', in one place.' : hasNL ? 'The full story of ' + esc(first) + '’s night, in The Stage.' : 'Every post about ' + esc(first) + ', in one place.') + '</p></div>' +
+          '<div class="agrid">' + links.map(linkTile).join('') + '</div></div>';
+        document.getElementById('posts-at').replaceWith(postSec);
+      }
     }
     function show() { var it = pics[at]; lb.querySelector('img').src = it.src; lb.querySelector('p').textContent = it.cap; lb.querySelector('p').hidden = !it.cap; lb.querySelector('.n').hidden = pics.length < 2; }
     function close() { lb.hidden = true; document.removeEventListener('keydown', key); }
     function key(e2) { if (e2.key === 'Escape') close(); else if (e2.key === 'ArrowRight') { at = (at + 1) % pics.length; show(); } else if (e2.key === 'ArrowLeft') { at = (at - 1 + pics.length) % pics.length; show(); } }
     paint();
-    return { add: function (list) { list.forEach(function (x) { addPhoto(x.src, null, x.cap); }); paint(); } };
+    return { add: function (list) { list.forEach(function (x) { addPhoto(2, x.src, null, x.cap); }); paint(); } };
   })();
 
   /* "More" only when the bio is actually cut off */

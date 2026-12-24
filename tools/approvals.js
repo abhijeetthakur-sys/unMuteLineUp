@@ -11,6 +11,7 @@ window.UNMUTE.artists.filter(a => a.story).forEach(a => {
   add('About', a.bio);
   add('Quote', '"' + a.quote + '"');
   add('At a glance', s.facts.map(f => f[0] + ': ' + f[1]).join('\n'));
+  if (s.credits) { const c = s.credits; add('Song credits', [['From', c.from], ['Music', c.music], ['Lyrics', c.lyrics], ['Words and music', c.writers], ['Original voice', c.voice]].filter(r => r[1]).map(r => r[0] + ': ' + r[1]).join('\n') + '\nArrangement: Artium, for unMute'); }
   add('Why this song', s.meaning);
   if (s.album) add('Photos you sent, with their captions', s.album.map((n, i) => (i + 1) + '. ' + n).join('\n'));
   add('The night (a one-line teaser for your newsletter story)', s.hook);
