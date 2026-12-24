@@ -6,3 +6,6 @@ tools/.cache/
 tools/.bin/
 clips/_sheet.jpg
 clips/_vsheet.jpg
+
+# newsletter-only answers from the performer forms: not approved for publishing, kept out of git (backed up in Google Drive)
+private/

@@ -378,13 +378,13 @@
   var cr = st.credits || {};
   var credits = [['From', cr.from], ['Music', cr.music], ['Lyrics', cr.lyrics], ['Words and music', cr.writers], ['Original voice', cr.voice], ['Arrangement', cr.from || cr.voice ? 'Artium, for unMute' : '']].filter(function (r) { return r[1]; });
   credits = credits.length ? '<dl class="credits">' + credits.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
-  var songMore = (st.hardest || st.teacherSaid || st.audience) ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
+  var nls = st.nl || [], has = function (k) { return nls.indexOf(k) >= 0; };
+  var songMore = has('the-song') ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
   if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore) + '</div>' +
     (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + '</div>' : '') + '</div></section>';
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
-  var toc = [['The song, and the hard part', 'the-song', st.hardest || st.teacherSaid || st.audience], ['How ' + first + ' prepared', 'the-practice', st.practice],
-    ['The night', 'the-night', st.before || st.moment], [isTeacher ? 'Teacher and learners, on the night' : 'What the family said', isTeacher ? 'teachers' : 'family', isTeacher ? (st.alongside || st.watching) : st.family],
-    [first + '’s thank-yous', 'thanks', st.thanks]].filter(function (r) { return r[2]; });
+  var toc = [['The song, and the hard part', 'the-song'], ['How ' + first + ' prepared', 'the-practice'], ['The night', 'the-night'],
+    ['What the family said', 'family'], ['Teacher and learners, on the night', 'teachers'], [first + '’s thank-yous', 'thanks']].filter(function (r) { return has(r[1]); });
   var nightHTML = ''; if (st.hook || toc.length) nightHTML = '<section class="st cont" id="the-night"><div class="wrap"><div><span class="label kick">' + U.dateMed(e) + ', unMute ' + esc(e.city) + '</span><h2 class="d">The night</h2>' +
     (st.hook ? '<p class="hook">' + esc(st.hook) + '</p>' : '') + '</div>' +
     (toc.length ? '<div class="nl"><div class="nlhead"><span class="nlbrand">unMute Live newsletter</span><em class="nlchip' + (nlOut ? ' out">Out now' : '">' + (a.out ? 'Out ' + esc(U.shortDay ? U.shortDay(a.out) : U.dayLabel(a.out)) : 'Coming soon')) + '</em></div>' +

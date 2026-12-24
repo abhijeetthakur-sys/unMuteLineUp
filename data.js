@@ -182,14 +182,9 @@ window.UNMUTE = {
       bio: 'Radnyee is seven, from Thane, and has been singing since she was four. At unMute Mumbai she sang Haan Ke Haan from Maharaj. Her father and teacher, Abhishek Marotkar, sang at unMute Mumbai a year earlier.',
       story: {
         "hook": "Her teacher is also her father. On the night, he was in the audience.",
+        "nl": ["the-song","the-night","family","thanks"],
         "facts": [["From", "Thane"], ["Learns", "Film music"], ["Learns with", "Abhishek Marotkar"], ["At Artium since", "2025"]],
         "credits": {"from": "Maharaj (2024)", "music": "Sohail Sen", "lyrics": "Kausar Munir", "voice": "Monali Thakur"},
-        "hardest": "The humming.",
-        "teacherSaid": "“Practise every day, listen to the song every day, and don’t sing along while you listen.”",
-        "before": "Excited.",
-        "moment": "Being on the stage and singing.",
-        "came": "Her mother and father. Her father is also her teacher.",
-        "said": "Very nice performance.",
         "origin": "Her father is a working musician, so she grew up with music in the house, and chose it for herself. Artium is where she began to take it seriously.",
         "first": "Zindagi Ke Safar Mein Guzar Jaate Hain. It is still her favourite, because it is “very melodious”.",
         "milestones": [
@@ -205,11 +200,6 @@ window.UNMUTE = {
         ],
         "offstage": "Drawing and dancing.",
         "advice": "Don’t be nervous.",
-        "family": {
-          "text": "It was a blissful moment, watching Radnyee perform on unMute’s stage.",
-          "by": "Dhanashree, her mother"
-        },
-        "thanks": "Artium Academy and Ashish Joshi sir, team unMute, Abhijeet Thakur sir, Jaydeep Bagwadkar sir, Abhishek Marotkar sir, and my mother, father and family.",
         "album": [
           "Dressed in white and tricolour for a patriotic song.",
           "On stage, with a tabla and keyboard behind her."
@@ -221,12 +211,9 @@ window.UNMUTE = {
       bio: 'A Hindustani classical vocalist with a love of film music, Anvita studied engineering before turning to music full time, and is now working on a PhD in music. At unMute Mumbai she sang Sunya Sunya, a Marathi song full of longing.',
       story: {
         "hook": "Sunya Sunya is a song about longing. She wanted the room to feel it, even for a moment.",
+        "nl": ["the-song","the-night","family","teachers","thanks"],
         "facts": [["From", "Amravati"], ["Lives in", "Mumbai"], ["Teaches", "Hindustani classical and film music"], ["At Artium since", "2024"]],
         "credits": {"from": "Umbartha (1982), Marathi", "music": "Hridaynath Mangeshkar", "lyrics": "Suresh Bhat", "voice": "Lata Mangeshkar"},
-        "audience": "I wanted the audience to feel the depth of emotion and the beauty of the song. It carries a sense of longing and nostalgia, and I wanted people to connect with that, even for a moment.",
-        "before": "A mix of excitement, nervousness and gratitude. There was a sense of responsibility to give my best and connect with the audience.",
-        "moment": "Appreciation from people in my musical community, especially those I was meeting for the first time.",
-        "alongside": "Preparing alongside my learners was a beautiful experience. It gave me a chance to learn, grow and challenge myself while encouraging them to do the same. As a teacher, I grow with every student I teach.",
         "origin": "Her parents, her mother especially, were the first to notice the talent, and her gurus nurtured it from there. Her first big stage came at seven, with Satyam Shivam Sundaram. Classical training began at nine.",
         "turning": "Her music had its ups and downs while she studied engineering. Once the degree was done, she turned around completely and made music her full-time work.",
         "training": "Visharad in Hindustani classical, an MA in Music, NET qualified, and now working on a PhD in music. Her gurus: Shri Shyamkalyan Kolhale and Shri Sohan Bode.",
@@ -251,12 +238,7 @@ window.UNMUTE = {
         },
         "teaching": "Teaching lets me spread an appreciation of music on a much larger scale. Seeing my students grow and develop their skills with sincerity is truly fulfilling.",
         "learnt": "If you want to learn a new skill, neither age nor place should be a barrier.",
-        "advice": "Prepare 100%, be confident, believe in yourself, and enjoy the moment rather than worrying about perfection.",
-        "family": {
-          "text": "Your voice conveys the emotions beautifully.",
-          "by": "Ankit, her husband, and Harshlata, her mother"
-        },
-        "thanks": "My parents, my guru, my husband and all my family, for their constant support, and everyone who believed in me and my singing."
+        "advice": "Prepare 100%, be confident, believe in yourself, and enjoy the moment rather than worrying about perfection."
       } },
     { slug: 'anay-pratapwar', name: 'Anay Pratapwar', ed: 'mumbai-2026', line: 'Vocalist and Artium learner', does: 'Western vocals', teacher: 'Sparsh Bajpai',
       songs: ['In Summer'],
@@ -264,15 +246,9 @@ window.UNMUTE = {
       bio: 'Anay is a nine-year-old Western vocalist from Pune, and unMute Mumbai was his first time on a stage. He sang In Summer from Frozen, spoken lines and all.',
       story: {
         "hook": "It was his first time on any stage, and he spent the week before it practising while he was ill.",
+        "nl": ["the-song","the-practice","the-night","family","thanks"],
         "facts": [["From", "Pune"], ["Learns", "Western vocals"], ["Learns with", "Sparsh Bajpai"], ["At Artium since", "2024"]],
         "credits": {"from": "Frozen (2013)", "writers": "Kristen Anderson-Lopez and Robert Lopez", "voice": "Josh Gad"},
-        "hardest": "The song had a talking part, a bit like dubbing, which he had never done before. His teacher guided him through the voice acting.",
-        "teacherSaid": "Lots of small things that make a song more engaging.",
-        "practice": "Warm-ups, then the same part of the song again and again, trying variations. He had been unwell, so he had thirty minutes a day for a week.",
-        "before": "Anxious and nervous. It was his first time on a stage.",
-        "moment": "Everyone cheering loudly after the song, and special praise afterwards from Shrey Jadav.",
-        "came": "His mother and father.",
-        "said": "Encouraging words all round. In his words: “I sang in front of other musicians and people. They liked my performance so much, and they cheered for me after it.”",
         "origin": "His father was learning Western vocals online when Anay, out of nowhere, recorded a song on a singing app and posted it.",
         "first": "Let Me Down Slowly.",
         "turning": "His first online showcase at Artium, which gave him his confidence.",
@@ -293,11 +269,6 @@ window.UNMUTE = {
           "Love of My Life"
         ],
         "offstage": "Drawing.",
-        "family": {
-          "text": "It was a proud moment for me, watching him perform at unMute.",
-          "by": "Deepa, his mother"
-        },
-        "thanks": "My parents, my singing teachers, and my mentors in ATDP.",
         "album": [
           "At his mic at home."
         ]
@@ -308,16 +279,10 @@ window.UNMUTE = {
       bio: 'Sarah is ten, from Navi Mumbai, and has been training since she was five. At unMute Mumbai she sang Tera Mujhse Hai Pehle Ka Nata in a new arrangement made for the night.',
       story: {
         "hook": "She had to unlearn the version she knew by heart. On the night, she says, she felt like a star.",
+        "nl": ["the-song","the-practice","the-night","family","thanks"],
         "facts": [["From", "Navi Mumbai"], ["Learns", "Hindi film music"], ["Learns with", "Abhishek Marotkar"], ["At Artium since", "2024"]],
         "credits": {"from": "Aa Gale Lag Jaa (1973)", "music": "R.D. Burman", "lyrics": "Sahir Ludhianvi", "voice": "Kishore Kumar"},
         "meaning": "She felt proud to be chosen for this song, and blessed to be taught it so differently. She is happy and cheerful every time she sings it.",
-        "hardest": "Unlearning the version she had already practised and learning the new arrangement. In the end she was happy to know it both ways.",
-        "teacherSaid": "“All the best. Give your best, don’t worry, everything will go perfectly. Just sing your heart out.”",
-        "practice": "Practice day was tough, and it was when she realised music is not easy. It needs a lot of practice, and however much you refine, there is still room to improve.",
-        "before": "She felt like a star, a performer in the limelight.",
-        "moment": "Hearing Artium’s CEO, Ashish Joshi, praise her song, Arya saying she is a fan of her singing, and receiving a certificate signed by Sonu Nigam.",
-        "came": "Her grandparents, her mum and dad, and her sister.",
-        "said": "They loved her singing.",
         "origin": "At four, she learned a whole song on her own for a Mother’s Day video at school. That was when her mother realised music was in her, and found her first teacher, Ruchira Birje. Sarah began classical training at five.",
         "milestones": [
           "Independence Day and Republic Day in her society never start without her",
@@ -339,12 +304,7 @@ window.UNMUTE = {
           "why": "Sung by Shreya Ghoshal, one of her favourite singers, and a song she finds tough."
         },
         "offstage": "Dance (she has a best dancer award), craft and crochet.",
-        "advice": "You got this. You can do it!",
-        "family": {
-          "text": "She is the best gift God has given me. Mere ghar aayi ek nanhi pari, suron ki leke ladi, sari duniya mein naam ho uska.",
-          "by": "Kumkum, her mother"
-        },
-        "thanks": "Everyone who made this possible."
+        "advice": "You got this. You can do it!"
       } },
     { slug: 'rachel-dohling', name: 'Rachel Dohling', ed: 'mumbai-2026', desig: 'ATDP Mentor & Western Vocals Course Manager', songs: ['Million Reasons'] },
     { slug: 'apeksha-panchal', name: 'Apeksha Panchal', ed: 'mumbai-2026', line: 'Vocalist and Artium learner', teacher: 'Abhishek Marotkar (film music) and Kaustubh Bagchi (Hindustani classical)',
@@ -353,14 +313,9 @@ window.UNMUTE = {
       bio: 'Apeksha is ten, lives in Doha, and learns film music and Hindustani classical with Artium. At unMute Mumbai she sang Ae Watan from Raazi.',
       story: {
         "hook": "One line in Ae Watan gave her more trouble than the rest of the song.",
+        "nl": ["the-song","the-practice","the-night","family","thanks"],
         "facts": [["Lives in", "Doha, Qatar"], ["Learns", "Film music and Hindustani classical"], ["Learns with", "Abhishek Marotkar and Kaustubh Bagchi"], ["At Artium since", "2022"]],
         "credits": {"from": "Raazi (2018)", "music": "Shankar–Ehsaan–Loy", "lyrics": "Gulzar, after Allama Iqbal", "voice": "Arijit Singh and Sunidhi Chauhan"},
-        "hardest": "One line: “Lab pe aati hai dua ban ke tamanna meri.”",
-        "practice": "An hour every day. Every session leaves her more confident.",
-        "before": "A little nervous, and full of excitement.",
-        "moment": "Meeting her music mentors, the warm welcome from the whole Artium team, and the snacks.",
-        "came": "Her parents, siblings and cousins.",
-        "said": "Amazing. She sang very beautifully and confidently, and she had prepared very well.",
         "origin": "She was murmuring and humming spiritual songs and kirtans by the time she was two or three. Before Artium she learned with Abhay Kulkarni in Pune, and with Sundaraman Ayyer.",
         "also": [
           "O Papad Wale",
@@ -368,12 +323,7 @@ window.UNMUTE = {
           "Bapu Sehat Ke Liye"
         ],
         "offstage": "Arts and crafts, and hairstyling.",
-        "advice": "Don’t be scared or nervous if you have prepared well. Just chill and relax.",
-        "family": {
-          "text": "We feel blessed to have a daughter performing with such confidence at this young age. It feels like a miracle, a dream come true, to see what all the effort has led to.",
-          "by": "Ashish and Axita, her father and mother"
-        },
-        "thanks": "The almighty for his blessings, my parents for their constant push, my teachers for their relentless efforts shaping my voice, and a special thanks to Artium Academy for such a wonderful platform."
+        "advice": "Don’t be scared or nervous if you have prepared well. Just chill and relax."
       } },
     { slug: 'aadya-mohanty', name: 'Aadya Mohanty', ed: 'mumbai-2026', line: 'Vocalist and Artium learner', teacher: 'Sohan Bhattacharjee',
       songs: ['Dil Mein Jagi Dhadkan'],
@@ -381,16 +331,10 @@ window.UNMUTE = {
       bio: 'Aadya is nine, grew up in Mumbai, and won Voice of Powai 2026 in the under-12 category. At unMute Mumbai she sang Dil Mein Jagi Dhadkan from Sur.',
       story: {
         "hook": "Just before walking on, she was still deciding whether to say a few lines first. Nobody else had.",
+        "nl": ["the-song","the-practice","the-night","family","thanks"],
         "facts": [["Grew up in", "Mumbai"], ["Learns", "Hindi film music"], ["Learns with", "Sohan Bhattacharjee"], ["At Artium since", "2025"]],
         "credits": {"from": "Sur (2002)", "music": "M.M. Kreem", "lyrics": "Nida Fazli", "voice": "Sunidhi Chauhan"},
         "meaning": "“The girl in the song is just like me. She is full of life, loves music and shares a lovely bond with her teacher. The song reflects my personality, my love for music, and my love and respect for my Sir.”",
-        "hardest": "“Planning the breaths between the long phrases, because I had to keep singing without stopping while keeping my energy up for the whole song. And when I first heard the track, it felt different.”",
-        "teacherSaid": "Jaydeep sir and Sohan sir planned her breathing through the song with her and guided her with the track. Sohan sir practised with her until she was confident, and told her, “Just be yourself.”",
-        "practice": "Warm-ups first, 15 to 20 minutes of breathing, long notes, Om and alankars. Then she revises her last class, going back to the recordings when she needs to. For this song she listened at slow speed and even watched the film up to the song, to get the phrasing and expression. She doesn’t stop until she and her teacher are both satisfied.",
-        "before": "Very excited, a little scared, and still deciding whether to say a few lines before singing, since nobody else had.",
-        "moment": "Singing the song and hearing the crowd cheer.",
-        "came": "Her mother.",
-        "said": "A wonderful performance. People loved her confidence, and that she sang such a difficult song so well.",
         "origin": "It started with shloka classes. Slowly she began to enjoy the melody and the rhythm, and music took over. Her first teacher was Kavita Badoni.",
         "first": "Itni Si Hasi.",
         "turning": "Joining Artium and learning with Sohan Bhattacharjee. His classes made learning fun. She used to sing with a serious face; now she sings freely.",
@@ -410,11 +354,6 @@ window.UNMUTE = {
         },
         "offstage": "Drawing, crafts and playing.",
         "advice": "Just sing and have fun.",
-        "family": {
-          "text": "Watching Aadya perform made me feel incredibly proud and happy, seeing her enjoy every moment on stage.",
-          "by": "Her mother"
-        },
-        "thanks": "My teacher Sohan sir, Jaydeep sir, Abhijeet sir, the digital marketing team and everyone at Artium, my earlier teacher Kavita ma’am, and my friends and family. Special thanks to Bhaiya, who gave me the bee as a sweet memory of my performance.",
         "album": [
           "Mic in both hands, long before Dil Mein Jagi Dhadkan.",
           "An early stage, and a hand to hold on the way down.",
@@ -429,15 +368,9 @@ window.UNMUTE = {
       bio: 'Ian is a twelve-year-old Western vocalist from Mumbai who started singing at six, with hymns at school. At unMute Mumbai he sang Listen, the ballad from Dreamgirls.',
       story: {
         "hook": "After the key change, Listen keeps climbing: high belts, then riffs and runs, one after another.",
+        "nl": ["the-song","the-practice","the-night","family","thanks"],
         "facts": [["From", "Mumbai"], ["Learns", "Western vocals"], ["Learns with", "Tamoghno Banerjee"], ["At Artium since", "2023"]],
         "credits": {"from": "Dreamgirls (2006)", "writers": "Henry Krieger, Anne Preven, Scott Cutler and Beyoncé", "voice": "Beyoncé"},
-        "hardest": "After the key change: high belted notes, melismas, riffs and runs, which demanded vocal stamina and emotional expression.",
-        "teacherSaid": "“Build your vocal stamina and support, practise religiously and never give up.” And remember that competitions don’t define a musician.",
-        "practice": "Breathing, then vocal warm-ups. He breaks the song down while listening, with help from his teacher, does a few lip trills, sings it, then watches his recording to see where he can improve.",
-        "before": "A mix of emotions, while the host was introducing him and just before his name was called.",
-        "moment": "When the certificates were given out to the performers.",
-        "came": "His parents.",
-        "said": "Many people congratulated him on his performance and his stage presence.",
         "origin": "At school, when he was six, with his music teacher Abraham Nadar.",
         "first": "As the Deer, a hymn.",
         "turning": "A school inter-house competition.",
@@ -458,11 +391,6 @@ window.UNMUTE = {
         },
         "offstage": "Dancing and painting.",
         "advice": "Take a breath, calm down, go on stage and give it your all.",
-        "family": {
-          "text": "When I watch Ian perform, I feel nothing but proud. He worked so hard for this song. He’s a little naughty and curious, but most of the time I see the commitment and dedication in him.",
-          "by": "Rojirani, his mother"
-        },
-        "thanks": "My family, my parents, my Artium teacher Tamoghno Banerjee, the whole Artium team, and my former school music teacher, Abraham Nadar.",
         "album": [
           "Before any of the singing.",
           "Lollipop in hand.",
@@ -476,15 +404,10 @@ window.UNMUTE = {
       bio: 'A Hindustani classical vocalist of the Kasur-Patiala gharana, trained under Shri Anol Chatterjee, Kaustubh stepped well outside that world to sing Aao Twist Karein from Bhoot Bangla. He also sings Guru Bin Kaun Bataave Baat on Artium Originals.',
       story: {
         "hook": "A Kasur-Patiala gharana vocalist, singing a Manna Dey twist number.",
+        "nl": ["the-song","the-night","family","teachers","thanks"],
         "facts": [["From", "Jamshedpur"], ["Lives in", "Mumbai"], ["Gharana", "Kasur-Patiala"], ["At Artium since", "2021"]],
         "credits": {"from": "Bhoot Bangla (1965)", "music": "R.D. Burman", "lyrics": "Hasrat Jaipuri", "voice": "Manna Dey"},
         "meaning": "“Singing Aao Twist Karein at unMute was more than performing a retro favourite. It was about stepping out of my classical space, embracing a different side of myself and celebrating the joy of music. Music doesn’t have to fit into one genre or identity. Sometimes you just have to let go and enjoy the twist.”",
-        "hardest": "Stepping out of my comfort zone. Trained mainly in Hindustani classical, I had to find the energy, style and attitude of a retro Bollywood number. That challenge was also the most exciting part: learning to let go and be spontaneous.",
-        "audience": "I wanted the audience to forget their inhibitions for a few minutes, feel the energy of the song and simply have fun. More than a perfect performance, I wanted everyone to feel part of the celebration.",
-        "before": "Excitement, nervousness and anticipation, and the responsibility of representing our Artium family. The moment the music started, the nerves turned into energy.",
-        "moment": "The smiles and energy in the audience. And sharing the night with my fellow teachers and learners. It wasn’t just a performance; it was a celebration of the Artium family.",
-        "alongside": "For a change, my learners and I shared the same excitement, nervousness and anticipation as performers. We were learning from each other and cheering each other on. Music has no hierarchy.",
-        "watching": "As a teacher you see the practice, the doubts and the effort behind the scenes. Seeing it all come together on stage was incredibly fulfilling. In that moment I wasn’t just their teacher; I was their proudest audience member.",
         "origin": "It began at home, with Kaustubh’s mother. Lessons followed under Guru Smt. Uma Guha, then years under Guruji, Shri Anol Chatterjee. A childhood passion became a life’s purpose.",
         "turning": "The moment music stopped being only a passion and became the thing to give a life to. The years under Guruji gave that conviction its direction.",
         "training": "MA in Vocal Music, gold medal, Rabindra Bharati University, Kolkata. Sangeet Visharad, Prayag Sangeet Samiti. CCRT scholar, Ministry of Culture.",
@@ -508,11 +431,6 @@ window.UNMUTE = {
         "teaching": "Sharing what I’ve learnt and watching my students grow, as musicians and as people: discovering their own musical identity, gaining confidence, and feeling the joy of music.",
         "learnt": "Every person learns, expresses and experiences music differently. My learners remind me to be patient, adaptable and open to learning myself. Teaching is a two-way journey.",
         "advice": "Don’t wait until you feel completely ready, because that moment may never come. Trust your preparation and embrace the nerves. The stage is not a place to prove yourself but a place to express yourself. Your first performance doesn’t have to be perfect; it just has to be yours.",
-        "family": {
-          "text": "He is someone I’ve looked up to since childhood. More than an elder brother, he has been a guiding light. Every time I watch him on stage, I feel inspired all over again.",
-          "by": "Rauhik Bagchi, his younger brother"
-        },
-        "thanks": "Abhijeet Thakur. He came into this as a friend, and he has been so much more. Sometimes you need someone who sees a side of you that you haven’t explored and gently pushes you towards it. This performance wouldn’t have happened without him.",
         "album": [
           "Home ground: Hindustani classical."
         ]
