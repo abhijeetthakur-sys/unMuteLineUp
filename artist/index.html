@@ -90,6 +90,12 @@
   .watchset { display: grid; gap: 16px; }
   .watch.orig .yt i { background: #4C6FFF; }
   .watch.orig .yt i::after { border-left-color: #fff; }
+  .watch.orig.audio .yt i::after { display: none; }
+  .watch.orig.audio .th { aspect-ratio: 1 / 1; max-width: 240px; }
+  .watch.orig.audio li .ot { grid-column: 2; min-width: 0; }
+  .watch.orig.audio li .songshare { grid-row: 1; align-self: start; }
+  .watch.orig.audio .r p.line { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--soft); max-width: 40ch; }
+  .watch.orig.audio .r .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
   .vpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; align-content: start; }
   .vtile { display: grid; gap: 8px; text-decoration: none; color: inherit; align-content: start; }
   .vth { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); }
@@ -626,6 +632,23 @@
       if (txt && mine.length) txt.insertAdjacentHTML('beforeend', '<br><a class="story" href="' + profileUrl + '" data-avenue-link="originals" data-avenue-deep>Hear ' + esc(first) + ' on Artium Originals: ' + esc(mine.slice(0, 2).map(function (s) { return s.title; }).join(' and ')) + '</a>');
       // 2. YouTube tiles side by side: their unMute performance and their Originals release (compact: thumbnail, label, one-line title)
       var vids = mine.filter(function (s) { return s.yt; }).slice(0, 2), w1 = page.querySelector('.event .watch');
+      // a release with no YouTube video yet (audio only): cover art, where to listen, and its story
+      var audio = mine.filter(function (s) { return !s.yt; }).slice(0, 2);
+      var audioCard = function () {
+        var s0 = audio[0], listen = s0.spotify || s0.apple || s0.jiosaavn || profileUrl;
+        var c = document.createElement('div'); c.className = 'watch orig audio';
+        c.innerHTML = '<div class="l"><span class="yt"><i></i>Artium Originals</span><a class="th" href="' + esc(listen) + '" target="_blank" rel="noopener" aria-label="Listen to ' + esc(s0.title) + '"><img src="' + PORTAL + esc(s0.art || s0.thumb || '') + '" alt="' + esc(s0.title) + ' cover art" loading="lazy"></a></div>' +
+          '<div class="r"><ol>' + audio.map(function (s) {
+            var l = s.spotify || s.apple || s.jiosaavn || '';
+            return '<li class="sh"><div class="ot"><a class="song" href="' + esc(l || profileUrl) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.line ? '<p class="line">' + esc(s.line) + '</p>' : '') +
+              '<span class="links">' + (s.spotify ? '<a class="ext" href="' + esc(s.spotify) + '" target="_blank" rel="noopener">Listen on Spotify ' + ext + '</a>' : '') + (s.story ? '<a class="ext" href="' + esc(s.story) + '" target="_blank" rel="noopener">Read the story ' + ext + '</a>' : '') + '</span></div>' +
+              '<button type="button" class="songshare" data-og="' + esc(s.id) + '" aria-label="Share ' + esc(s.title) + '">' + UMShare.icon + 'Share</button></li>';
+          }).join('') + '</ol><a class="ext" href="' + profileUrl + '" data-avenue-link="originals" data-avenue-deep>' + esc(first) + ' on Artium Originals ' + ext + '</a></div>';
+        return c;
+      };
+      if (!vids.length && audio.length && w1) {
+        var aset = document.createElement('div'); aset.className = 'watchset'; w1.parentNode.insertBefore(aset, w1); aset.appendChild(w1); aset.appendChild(audioCard());
+      }
       if (vids.length && w1) {
         if (a.video) {
           var tile = function (id, kicker, title, color) {
