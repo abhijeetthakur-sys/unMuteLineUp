@@ -351,7 +351,7 @@
   // an editor's cross-reference: a link once the newsletter is out, a quiet promise until then
   var xref = function (txt, anchor) {
     return nlOut ? '<a class="xref" href="' + nlURL + '#' + anchor + '" target="_blank" rel="noopener"><i>→</i><span>' + esc(txt) + ': read it in <u>' + esc(storyName) + '</u></span></a>'
-      : '<span class="xref"><i>→</i><span>' + esc(txt) + ': in ' + esc(storyName) + ', published with the performance video.</span></span>';
+      : '<span class="xref"><i>→</i><span>' + esc(txt) + ': in ' + esc(storyName) + ', out soon.</span></span>';
   };
   var qa = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<dl class="qa">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; };
   var storyA = '', storyB = '';
@@ -370,7 +370,7 @@
     (st.hook ? '<p class="hook">' + esc(st.hook) + '</p>' : '') + '</div>' +
     (toc.length ? '<div class="toc"><h3>In ' + esc(storyName) + '</h3><ol>' + toc.map(function (r) {
       return nlOut ? '<li><a href="' + nlURL + '#' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + '<i>→</i></a></li>' : '<li><span>' + esc(r[0]) + '</span></li>';
-    }).join('') + '</ol>' + (nlOut ? '' : '<p>The full story comes out with the performance video' + (a.out ? ', ' + esc(U.dayLabel(a.out)) : '') + '.</p>') + '</div>' : '') + '</div></section>';
+    }).join('') + '</ol>' + (nlOut ? '' : '<p>' + (a.out ? 'The full story is out on ' + esc(U.dayLabel(a.out)) + '.' : 'The full story will be out soon.') + '</p>') + '</div>' : '') + '</div></section>';
   var para = function (lbl, txt) { return txt ? '<p><b>' + esc(lbl) + '</b>' + esc(txt) + '</p>' : ''; };
   var rootsL = para('How it began', st.origin) + para('The first song', st.first) + para('The turning point', st.turning) + para('Training', st.training);
   var block = function (h, body) { return body ? '<div><h3>' + esc(h) + '</h3>' + body + '</div>' : ''; };
