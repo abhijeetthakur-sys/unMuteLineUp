@@ -51,7 +51,9 @@ Edition banners use the group photo if there is one, then a mosaic of at least 3
 - The bridge: "The night" band on the artist page shows one editor's line, `story.hook` (the set-up, never the payoff), and a contents list of their story; the song section ends in one cross-reference line. Before the newsletter is out (no `ep`, or `out` not reached) they read "out with the performance video"; once `ep` is set they link straight to its sections.
 - Anchors both sides keep: the newsletter needs `#the-song #the-practice #the-night #family #thanks #teachers`; the site has `#at-a-glance #the-song #album #where-it-started #the-night #on-teaching #advice` (link from a newsletter as artiumunmute.vercel.app/artist/?a=<slug>#album). The newsletter links back the same way ("See Ian at two, already dancing, in his family album").
 
-Page layout (owner, 25 Dec 2026: keep the spacing tight, photos together, posts highlighted): all photos sit in one "on and off stage" section (`#photos`), grouped From the night / From the family album / From Artium Originals, captions under each photo. The newsletter and Instagram/YouTube posts have their own highlighted section (`#posts`, brand gradient; the newsletter is a wide feature card), right after the Night band.
+Page layout (owner, 25 Dec 2026: keep the spacing tight, photos together, posts highlighted): all photos sit in one "on and off stage" section (`#photos`) as a sideways strip with previous/next buttons (owner, 25 Dec 2026; buttons hide when everything fits), each photo with a small source label (unMute <city>, <date> / Family album / Artium Originals) and its note under it. The newsletter and Instagram/YouTube posts have their own highlighted section (`#posts`, brand gradient; the newsletter is a wide feature card), right after the Night band.
+
+Copy standard (owner, 25 Dec 2026: "top notch, not AI slop, non compromising"): plain, specific sentences from the form's facts; no triads, no "with nowhere to hide"-style flourishes, no claims beyond what the form says. Narrative fields (`origin`, `first`, `turning`, `training`, hooks, captions) are third person and avoid pronouns where the form doesn't give them; a performer's own words go in quotation marks. Drop a `meaning` that doesn't actually say why the song (Radnyee, Anay). Cross-reference lines read "<what>: in <First>’s full story, published with the performance video."
 
 Album photos go in `photos/<show>/<person>/album/1.jpg, 2.jpg...` in page order; `tools/photos.py publish` writes them to `img/<show>/album/` and sets `albumPhotos`. Every performer form says they see the written version before it is published: `node tools/approvals.js . <folder>` writes one message per performer with everything their page says (the owner keeps them in ../output/unmute-approvals/<show>/); the newsletter text goes to them separately.
 
@@ -86,11 +88,10 @@ Album photos go in `photos/<show>/<person>/album/1.jpg, 2.jpg...` in page order;
 - The performer form is live at `form/` (custom page, posts to the Apps Script in `tools/form-backend.gs`, which writes to a Google Sheet + per-performer Drive folder with PDF). Questions are defined once in `tools/form_spec.py` (each can carry a parent's wording in `p`, used when a parent fills it in with a young learner); running it regenerates `form/spec.js` and `tools/form-preview.html`. `artist-form.md` explains it.
 - Wording: "learner", never "student". ATDP can be named where it is true of the artist (the owner, 24 Dec 2026: keep a performer's thanks to their ATDP mentors; the page links ATDP learners and mentors itself). Arrangements are by Artium (Akshay and team), not the performer.
 - Lineup cards show a designation ("Vocalist & Artium Learner"), never the song. It comes from `desig()` in site.js; set `desig` on an artist to override.
-- Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. On the artist page they sit with the newsletter tile and photos in one "<First>, on and off stage" section. `photo-prompts.md` has AI photo prompts.
+- Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. On the artist page they sit with the newsletter card in the highlighted `#posts` section; photos have their own strip. `photo-prompts.md` has AI photo prompts.
 
 ## Open questions for the owner
 
-- Shrey Jadav or Shrey Yadav?
 - Mumbai 2025 date and venue (dashboard says Blue Frog; the newsletter says The Artium Stage)
 - Ananya S G, or Ananya Godavarty as on the dashboard?
 - Bangalore 2025 and Chennai 2026 venue and date come only from the dashboard

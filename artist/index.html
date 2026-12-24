@@ -103,9 +103,18 @@
   .vt { font-size: 17px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vtile:hover .vt { color: var(--pink); }
   .agal { padding: clamp(40px, 5vw, 72px) 0; }
-  .agal .glabel { margin: 28px 0 0; font-size: 14px; font-weight: 700; } .agal .glabel + .agrid { margin-top: 12px; }
+  .agal .ghead { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+  .arrows { display: flex; gap: 10px; flex: none; } .arrows[hidden] { display: none; }
+  .arr { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-size: 20px; cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
+  .arr:hover:not(:disabled) { background: var(--ink); color: var(--white); } .arr:disabled { opacity: .25; cursor: default; }
+  .pstrip { margin-top: 24px; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 23vw, 300px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 0 var(--gutter) 4px max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); scroll-padding-left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); }
+  .pstrip::-webkit-scrollbar { display: none; }
+  .pstrip .aph { scroll-snap-align: start; }
+  @media (max-width: 620px) { .pstrip { grid-auto-columns: 68vw; gap: 10px; } .arr { width: 42px; height: 42px; } }
   .aph { margin: 0; display: grid; gap: 10px; align-content: start; }
-  .aph figcaption { font-size: 14px; line-height: 1.4; color: var(--soft); max-width: 32ch; }
+  .aph figcaption { font-size: 14px; line-height: 1.4; max-width: 32ch; }
+  .aph figcaption span { display: block; font-size: 12px; color: var(--soft); margin-bottom: 3px; }
   .apost.hl { padding: clamp(44px, 5.5vw, 76px) 0; color: #fff; background: linear-gradient(110deg, #4B28E3, #B43DB3 55%, #E00073); }
   .apost.hl h2 { margin-bottom: 0; } .apost.hl .kick { color: rgba(255,255,255,.75); display: block; margin-bottom: 12px; }
   .apost.hl .ghead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; }
@@ -338,11 +347,11 @@
   var st = a.story || {}, isTeacher = /teacher/i.test(a.role || '') || /teacher/i.test(line);
   var nlOut = !!(a.ep && (!a.out || U.reached(a.out)));
   var nlURL = a.ep ? 'https://artium-newsletters.vercel.app/' + a.ep.replace('&', '%26') + '.html' : '';
-  var storyName = first + '’s unMute Live story';
+  var storyName = first + '’s full story';
   // an editor's cross-reference: a link once the newsletter is out, a quiet promise until then
   var xref = function (txt, anchor) {
-    return nlOut ? '<a class="xref" href="' + nlURL + '#' + anchor + '" target="_blank" rel="noopener"><i>→</i><span>' + esc(txt) + ', in <u>' + esc(storyName) + '</u></span></a>'
-      : '<span class="xref"><i>→</i><span>' + esc(txt) + ': in ' + esc(storyName) + ', out with the performance video</span></span>';
+    return nlOut ? '<a class="xref" href="' + nlURL + '#' + anchor + '" target="_blank" rel="noopener"><i>→</i><span>' + esc(txt) + ': read it in <u>' + esc(storyName) + '</u></span></a>'
+      : '<span class="xref"><i>→</i><span>' + esc(txt) + ': in ' + esc(storyName) + ', published with the performance video.</span></span>';
   };
   var qa = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<dl class="qa">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; };
   var storyA = '', storyB = '';
@@ -350,18 +359,18 @@
   var cr = st.credits || {};
   var credits = [['From', cr.from], ['Music', cr.music], ['Lyrics', cr.lyrics], ['Words and music', cr.writers], ['Original voice', cr.voice], ['Arrangement', cr.from || cr.voice ? 'Artium, for unMute' : '']].filter(function (r) { return r[1]; });
   credits = credits.length ? '<dl class="credits">' + credits.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
-  var songMore = (st.hardest || st.teacherSaid || st.audience) ? xref(isTeacher ? 'What was hardest about it, and what I wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
+  var songMore = (st.hardest || st.teacherSaid || st.audience) ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
   if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore) + '</div>' +
     (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + '</div>' : '') + '</div></section>';
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
-  var toc = [['The song, and the hard part', 'the-song', st.hardest || st.teacherSaid || st.audience], ['How ' + (isTeacher ? 'I' : first) + ' prepared', 'the-practice', st.practice],
-    ['The night', 'the-night', st.before || st.moment], [isTeacher ? 'On stage with my learners' : 'What the family said', isTeacher ? 'teachers' : 'family', isTeacher ? (st.alongside || st.watching) : st.family],
+  var toc = [['The song, and the hard part', 'the-song', st.hardest || st.teacherSaid || st.audience], ['How ' + first + ' prepared', 'the-practice', st.practice],
+    ['The night', 'the-night', st.before || st.moment], [isTeacher ? 'Teacher and learners, on the night' : 'What the family said', isTeacher ? 'teachers' : 'family', isTeacher ? (st.alongside || st.watching) : st.family],
     [first + '’s thank-yous', 'thanks', st.thanks]].filter(function (r) { return r[2]; });
   var nightHTML = ''; if (st.hook || toc.length) nightHTML = '<section class="st cont" id="the-night"><div class="wrap"><div><span class="label kick">' + U.dateMed(e) + ', unMute ' + esc(e.city) + '</span><h2 class="d">The night</h2>' +
     (st.hook ? '<p class="hook">' + esc(st.hook) + '</p>' : '') + '</div>' +
     (toc.length ? '<div class="toc"><h3>In ' + esc(storyName) + '</h3><ol>' + toc.map(function (r) {
       return nlOut ? '<li><a href="' + nlURL + '#' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + '<i>→</i></a></li>' : '<li><span>' + esc(r[0]) + '</span></li>';
-    }).join('') + '</ol>' + (nlOut ? '' : '<p>The full story is out with the performance video' + (a.out ? ', ' + esc(U.dayLabel(a.out)) : '') + '.</p>') + '</div>' : '') + '</div></section>';
+    }).join('') + '</ol>' + (nlOut ? '' : '<p>The full story comes out with the performance video' + (a.out ? ', ' + esc(U.dayLabel(a.out)) : '') + '.</p>') + '</div>' : '') + '</div></section>';
   var para = function (lbl, txt) { return txt ? '<p><b>' + esc(lbl) + '</b>' + esc(txt) + '</p>' : ''; };
   var rootsL = para('How it began', st.origin) + para('The first song', st.first) + para('The turning point', st.turning) + para('Training', st.training);
   var block = function (h, body) { return body ? '<div><h3>' + esc(h) + '</h3>' + body + '</div>' : ''; };
@@ -375,7 +384,7 @@
   storyB += nightHTML + (nightHTML ? '<div id="posts-at"></div>' : '');   // the newsletter and posts follow the night they tell
   if (st.teaching || st.learnt) storyB += '<section class="st teach" id="on-teaching"><div class="wrap">' +
     (st.teaching ? '<div><span class="label kick">On teaching</span><blockquote>“' + esc(st.teaching) + '”</blockquote></div>' : '') +
-    (st.learnt ? '<div><span class="label kick">What my learners taught me</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
+    (st.learnt ? '<div><span class="label kick">What learners have taught ' + esc(first) + '</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
   if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick" style="color:var(--ink)">Advice for anyone about to go on stage</span><blockquote>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
 
   page.innerHTML =
@@ -476,7 +485,7 @@
      2. their newsletter and posts (Instagram, YouTube) in one highlighted section (#posts; the site's post cards link here) */
   var gal = (function () {
     var lb = null, at = 0, pics = [], seen = {}, photoSec = null, postSec = null;
-    var groups = [{ label: 'From the night', items: [] }, { label: isTeacher ? 'Their own photos' : 'From the family album', items: [] }, { label: 'From Artium Originals', items: [] }];
+    var groups = [{ label: 'unMute ' + e.city + ', ' + U.dateMed(e), items: [] }, { label: isTeacher ? 'Their own photo' : 'Family album', items: [] }, { label: 'Artium Originals', items: [] }];
     var links = [];
     var pool = ph.filter(function (p) { return !/^(yt|cl|clw):/.test(p); });
     if (nlURL && (!a.out || U.reached(a.out))) {
@@ -488,13 +497,13 @@
       var plat = U.platform(x);
       links.push({ link: U.videoURL(x.p.url), img: { src: U.postThumb(x) }, chip: plat, cls: plat === 'Instagram' ? 'ig' : plat === 'YouTube' ? 'yt' : 'nl', title: U.postTitle(x), small: U.shortDay(x.p.date) });
     });
-    function addPhoto(g, src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; groups[g].items.push({ src: src, op: op, cap: cap || '' }); }
+    function addPhoto(g, src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; groups[g].items.push({ src: src, op: op, cap: cap || '', g: g }); }
     // their unMute photos after the card pair (raw video frames carry logos, so they stay out)
     ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); addPhoto(0, q.src, q.op, ''); } });
     (a.albumPhotos || []).forEach(function (p, i) { var q = U.photo(p, 1600, 0, true); addPhoto(1, q.src, q.op, (st.album || [])[i] || ''); });
     function photoTile(x) {
       var pic = '<img src="' + esc(x.src) + '"' + (x.op ? ' style="object-position:' + x.op + '"' : '') + ' alt="' + esc(x.cap) + '" loading="lazy">';
-      return '<figure class="aph"><button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + '</button>' + (x.cap ? '<figcaption>' + esc(x.cap) + '</figcaption>' : '') + '</figure>';
+      return '<figure class="aph"><button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + '</button><figcaption><span>' + esc(groups[x.g].label) + '</span>' + (x.cap ? esc(x.cap) : '') + '</figcaption></figure>';
     }
     function linkTile(x) {
       if (x.chip === 'Newsletter') return '<a class="feat" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + (x.img && x.img.src ? '<span class="fimg"><img src="' + esc(x.img.src) + '"' + (x.img.op ? ' style="object-position:' + x.img.op + '"' : '') + ' alt="" loading="lazy"></span>' : '') +
@@ -520,9 +529,16 @@
             at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
           });
         }
-        photoSec.innerHTML = '<div class="wrap"><div class="ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2>' +
-          (full.length > 1 ? '' : '<p>' + (past ? 'Photos from the night.' : 'Photos land here as they come in.') + '</p>') + '</div>' +
-          full.map(function (g) { return (full.length > 1 ? '<h3 class="glabel">' + esc(g.label) + '</h3>' : '') + '<div class="agrid">' + g.items.map(photoTile).join('') + '</div>'; }).join('') + '</div>';
+        photoSec.innerHTML = '<div class="wrap ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2>' +
+          (pics.length > 2 ? '<div class="arrows"><button type="button" class="arr prev" aria-label="Previous photos">&larr;</button><button type="button" class="arr next" aria-label="Next photos">&rarr;</button></div>' : '') + '</div>' +
+          '<div class="pstrip">' + pics.map(photoTile).join('') + '</div>';
+        var strip = photoSec.querySelector('.pstrip'), pv = photoSec.querySelector('.prev'), nx = photoSec.querySelector('.next');
+        if (pv) {
+          var step = function (d) { var f = strip.querySelector('.aph'); strip.scrollBy({ left: d * Math.max((f ? f.offsetWidth + 16 : 300), strip.clientWidth * .75), behavior: 'smooth' }); };
+          var ends = function () { photoSec.querySelector('.arrows').hidden = strip.scrollWidth <= strip.clientWidth + 4; pv.disabled = strip.scrollLeft < 4; nx.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4; };
+          pv.onclick = function () { step(-1); }; nx.onclick = function () { step(1); };
+          strip.addEventListener('scroll', ends, { passive: true }); requestAnimationFrame(ends);
+        }
       }
       if (links.length && !postSec) {
         postSec = document.createElement('section'); postSec.className = 'apost hl' + (links.length === 1 ? ' one' : ''); postSec.id = 'posts'; postSec.setAttribute('aria-labelledby', 'apost-h');
