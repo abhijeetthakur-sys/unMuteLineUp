@@ -42,6 +42,17 @@ New photos go into `photos/<edition>/<artist-slug>/` named 1, 2, 3 (group shots 
 
 Edition banners use the group photo if there is one, then a mosaic of at least 3 lineup photos, then the edition number in big type.
 
+## Artist stories, and the newsletter beside them
+
+**The site is the person; the newsletter is the performance** (owner, 24 Dec 2026: neither gives away everything of the other, and they link to each other like a magazine: "read about this in ..."). Each artist can carry a `story` in data.js, written from their performer form (Drive: "unMute performers" folder, one JSON per person).
+
+- On the site (evergreen, who they are): `facts` (four At a glance cells), the song with only `meaning` (why this song), the family album (`albumPhotos` + one note per photo in `story.album`, notes under the photo, never on it), where it started (`origin`, `first`, `turning`, `training`, `milestones`, `signature`, `also`, `listens`, `offstage`), on teaching (`teaching`, `learnt`) and `advice` (yellow band).
+- In their unMute Live newsletter (the story of one song): `hardest`, `teacherSaid`, `audience`, `practice`, the night (`before`, `moment`, `came`, `said`), `family`, `thanks`, teachers on their learners (`alongside`, `watching`), plus what only the newsletter has: the night's photos and video, teachers' voices, how the arrangement was made. These fields stay in data.js as the newsletter's source; the page does not show them.
+- The bridge: "The night" band on the artist page shows one editor's line, `story.hook` (the set-up, never the payoff), and a contents list of their story; the song section ends in one cross-reference line. Before the newsletter is out (no `ep`, or `out` not reached) they read "out with the performance video"; once `ep` is set they link straight to its sections.
+- Anchors both sides keep: the newsletter needs `#the-song #the-practice #the-night #family #thanks #teachers`; the site has `#at-a-glance #the-song #album #where-it-started #the-night #on-teaching #advice` (link from a newsletter as artiumunmute.vercel.app/artist/?a=<slug>#album). The newsletter links back the same way ("See Ian at two, already dancing, in his family album").
+
+Album photos go in `photos/<show>/<person>/album/1.jpg, 2.jpg...` in page order; `tools/photos.py publish` writes them to `img/<show>/album/` and sets `albumPhotos`. Every performer form says they see the written version before it is published: `node tools/approvals.js . <folder>` writes one message per performer with everything their page says (the owner keeps them in ../output/unmute-approvals/<show>/); the newsletter text goes to them separately.
+
 ## Sharing
 - Songs: `UMShare.open({ kind: 'song', ... })` draws the song card (cover or a still framed on its own blur, title, artist, where to listen). The artist page puts a Share button on each song in the YouTube block (stage shots, then the video's frames, never the titled thumbnail `yt:id:0`). `UMShare.originals(release)` builds an Artium Originals release in its own Label look (velvet, fine diagonal lines, a blue-to-magenta band behind the square cover, the platforms' real marks in badges, no date); talent-at-artium.vercel.app/originals loads share.js from this site, so a change here changes the Originals share card too. Its song links (`/originals/s/<id>/`) come from `tools/song-links.py` in that repo.
 
@@ -71,7 +82,7 @@ Edition banners use the group photo if there is one, then a mosaic of at least 3
 - Check every script with `node --check` after editing, and check new image URLs load.
 - Internal files (`*.md`, `tools/`, `photos/`, `hub-old.html`, `demo.html`) are kept off the live site by `.vercelignore`.
 - The performer form is live at `form/` (custom page, posts to the Apps Script in `tools/form-backend.gs`, which writes to a Google Sheet + per-performer Drive folder with PDF). Questions are defined once in `tools/form_spec.py` (each can carry a parent's wording in `p`, used when a parent fills it in with a young learner); running it regenerates `form/spec.js` and `tools/form-preview.html`. `artist-form.md` explains it.
-- Wording: "learner", never "student". Don't mention ATDP. Arrangements are by Artium (Akshay and team), not the performer.
+- Wording: "learner", never "student". ATDP can be named where it is true of the artist (the owner, 24 Dec 2026: keep a performer's thanks to their ATDP mentors; the page links ATDP learners and mentors itself). Arrangements are by Artium (Akshay and team), not the performer.
 - Lineup cards show a designation ("Vocalist & Artium Learner"), never the song. It comes from `desig()` in site.js; set `desig` on an artist to override.
 - Artist posts (Instagram/YouTube) go in each artist's `posts`; see the notes at the top of data.js. On the artist page they sit with the newsletter tile and photos in one "<First>, on and off stage" section. `photo-prompts.md` has AI photo prompts.
 

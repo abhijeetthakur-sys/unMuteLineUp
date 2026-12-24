@@ -16,6 +16,8 @@ In a person's folder:
                 Without one the panel is text only (no stand-in photo). Name must start with "about"
   1.jpg, 2.jpg, 3.jpg   their photos for the main website, in this order:
                 1st = artist card + top of their page, 2nd = card hover
+  album/1.jpg, 2.jpg ...  their own photos from the performer form (childhood, practice, family), in page order.
+                They show in the "family album" on their page, each with the note in story.album (data.js)
 Anything in a folder replaces that person's current photos. Empty folders change nothing,
 so it is safe to run on a laptop that doesn't have the raw photos.
 """
@@ -95,7 +97,7 @@ def report(eds, arts, names):
                 sd = os.path.join(d, s)
                 if not os.path.isdir(sd): continue
                 for f in sorted(os.listdir(sd)):
-                    if f.lower() in IGNORE: continue
+                    if f.lower() in IGNORE or f == 'album': continue   # album/: their family photos, published separately
                     if not f.lower().endswith(EXT): warn.append("%s/%s/%s is not a photo file, so it is ignored." % (e, s, f))
                     elif max(size_of(os.path.join(sd, f))) < 900: warn.append("%s/%s/%s is small (under 900 pixels). It may look blurry; ask for the original." % (e, s, f))
                 if len(split(sd)[2]) > 6: warn.append("%s/%s has more than 6 website photos. Only the first 6 are used." % (e, s))
@@ -162,7 +164,7 @@ def focus(local_refs):
 
 def publish():
     eds, arts, _ = lineup()
-    found = {'artists': {}, 'groups': {}, 'lineup': {}, 'hero': {}, 'about': {}, 'aboutTall': {}}
+    found = {'artists': {}, 'groups': {}, 'lineup': {}, 'hero': {}, 'about': {}, 'aboutTall': {}, 'album': {}}
     def kept(e, pat):   # photos already in img/ from an earlier publish (maybe on another laptop)
         d = os.path.join(OUT, e)
         return sorted('img/%s/%s' % (e, f) for f in os.listdir(d) if re.match(pat, f)) if os.path.isdir(d) else []
@@ -205,8 +207,16 @@ def publish():
             found['artists'][slug] = outs
         elif kept(e, re.escape(slug) + r'-\d+\.jpg$'):
             found['artists'][slug] = sorted(kept(e, re.escape(slug) + r'-\d+\.jpg$'), key=lambda f: int(re.search(r'-(\d+)\.jpg$', f).group(1)))
+        # the family album (photos from their performer form, in an album/ folder, numbered in page order); notes live in data.js (story.album)
+        al, al_dir = images(os.path.join(d, 'album')), os.path.join(OUT, e, 'album')
+        al_kept = lambda: sorted(('img/%s/album/%s' % (e, f) for f in os.listdir(al_dir) if re.match(re.escape(slug) + r'-\d+\.jpg$', f)), key=lambda f: int(re.search(r'-(\d+)\.jpg$', f).group(1))) if os.path.isdir(al_dir) else []
+        if al:
+            os.makedirs(al_dir, exist_ok=True)
+            for f in al_kept(): os.remove(os.path.join(ROOT, f))
+            for i, f in enumerate(al, 1): resize(os.path.join(d, 'album', f), os.path.join(ROOT, 'img/%s/album/%s-%d.jpg' % (e, slug, i)), 1600)
+        if al_kept(): found['album'][slug] = al_kept()
         if os.path.isdir(os.path.join(OUT, e)) and not os.listdir(os.path.join(OUT, e)): os.rmdir(os.path.join(OUT, e))
-    local = [p for l in found['artists'].values() for p in l] + list(found['lineup'].values()) + list(found['hero'].values()) + list(found['about'].values()) + list(found['aboutTall'].values()) + list(found['groups'].values())
+    local = [p for l in found['artists'].values() for p in l] + list(found['lineup'].values()) + list(found['hero'].values()) + list(found['about'].values()) + list(found['aboutTall'].values()) + list(found['groups'].values()) + [p for l in found['album'].values() for p in l]
     found['focus'] = focus(local)
     js = open(DATA).read()
     js = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n?', '', js, flags=re.S).rstrip() + '\n'
@@ -219,6 +229,7 @@ def publish():
           '    if (L.hero[a.slug]) a.heroPhoto = L.hero[a.slug];\n' \
           '    if (L.about[a.slug]) a.aboutPhoto = L.about[a.slug];\n' \
           '    if (L.aboutTall[a.slug]) a.aboutTall = L.aboutTall[a.slug];\n' \
+          '    if (L.album && L.album[a.slug]) a.albumPhotos = L.album[a.slug];\n' \
           '  });\n' \
           '})(' + json.dumps(found, indent=1) + ');\n' + END + '\n'
     open(DATA, 'w').write(js)
