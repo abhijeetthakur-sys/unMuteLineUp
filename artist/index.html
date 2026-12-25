@@ -219,12 +219,29 @@
   @media (min-width: 860px) { .facts dl > div { border-bottom: 0; } .facts dl > div + div { padding-left: 22px; border-left: 1px solid var(--line); } }
   .facts dt { font-size: 13px; color: var(--soft); margin-bottom: 8px; }
   .facts dd { margin: 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.05; letter-spacing: -.01em; }
-  .song .wrap { display: grid; gap: clamp(24px, 3.5vw, 48px); align-items: start; }
-  @media (min-width: 960px) { .song:not(.solo) .wrap { grid-template-columns: .9fr 1.1fr; } }
+  .song .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+  @media (min-width: 960px) { .song:not(.solo) .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
   .facts + .song { padding-top: clamp(32px, 4vw, 52px); }
   .song + .quote, .quote + .agal, .song + .agal { padding-top: 0; }
   .song .credits + .xref { margin-top: 18px; }
   .song h2.d { font-size: clamp(34px, 4.4vw, 62px); max-width: 12ch; overflow-wrap: anywhere; }
+  .song + .tch { padding-top: 0; }
+  .song .tcards { margin-top: 28px; }
+  .song .solo .tcards, .song.solo .tcards { max-width: 520px; }
+  .tcards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); max-width: 860px; min-width: 0; }
+  .tcard { display: grid; grid-template-columns: 118px 1fr; background: var(--white); border: 1px solid var(--line); color: var(--ink); text-decoration: none; overflow: hidden; }
+  .tcard.nopic { grid-template-columns: 1fr; }
+  .tcard img { width: 118px; height: 100%; min-height: 150px; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
+  a.tcard:hover img { filter: none; }
+  @media (max-width: 520px) { .tcard { grid-template-columns: 96px 1fr; } .tcard img { width: 96px; } }
+  .tcard .in { min-width: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .tcard .lab { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
+  .tcard .nm { margin: 4px 0 0; font-size: clamp(19px, 1.8vw, 23px); line-height: 1; }
+  .tcard .role { margin: 2px 0 0; font-size: 14px; color: var(--soft); }
+  .tcard .go { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; }
+  a.tcard:hover .go { color: var(--pink); }
+  .facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .studs .head .kick { display: block; margin-bottom: 8px; }
   .credits { margin: 22px 0 0; display: grid; gap: 7px; font-size: 15px; }
   .credits div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
   .credits dt { color: var(--soft); } .credits dd { margin: 0; font-weight: 500; }
@@ -380,14 +397,38 @@
   };
   var qa = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<dl class="qa">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; };
   var storyA = '', storyB = '';
-  if (st.facts && st.facts.length) storyA += '<section class="facts" id="at-a-glance"><div class="wrap"><dl>' + st.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl></div></section>';
+  /* their teachers (a.teacher): "Abhishek Marotkar (film music) and Kaustubh Bagchi (Hindustani classical)".
+     A teacher with their own page here (they performed at unMute) gets a photo and a link; the wording is "student of", never "taught by" (owner, 25 Dec 2026) */
+  var teachersOf = function (x) {
+    var t = (x.teacher || '').trim(); if (!t) return [];
+    if (/^[^()]+ and [^()]+\([^)]+\)$/.test(t)) return [{ name: t, what: '' }];   // a pair under one name: "Lalitha ji and Haripriya ji (Hyderabad Sisters)"
+    return t.split(/\s+and\s+(?![^()]*\))/).map(function (y) { var m = y.match(/^(.*?)\s*(?:\(([^)]+)\))?$/); return { name: m[1].trim(), what: m[2] || '' }; });
+  };
+  var teacherPage = function (name) { return U.D.artists.filter(function (y) { return y.name === name && U.released(y); })[0]; };
+  var localPic = function (y) { var q = (y.photos || []).filter(function (p) { return p.indexOf('img/') === 0; })[0]; return q ? U.photo(q, 500, 625) : null; };
+  var linkTeachers = function (txt) {
+    var h = esc(txt);
+    teachersOf(a).forEach(function (t) { var tp = teacherPage(t.name); if (tp) h = h.replace(esc(t.name), '<a href="' + U.artistURL(tp.slug) + '">' + esc(t.name) + '</a>'); });
+    return h;
+  };
+  if (st.facts && st.facts.length) storyA += '<section class="facts" id="at-a-glance"><div class="wrap"><dl>' + st.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + (/^learns with/i.test(f[0]) ? linkTeachers(f[1]) : esc(f[1])) + '</dd></div>'; }).join('') + '</dl></div></section>';
   var cr = st.credits || {};
   var credits = [['From', cr.from], ['Music', cr.music], ['Lyrics', cr.lyrics], ['Words and music', cr.writers], ['Original voice', cr.voice], ['Arrangement', cr.from || cr.voice ? 'Artium, for unMute' : '']].filter(function (r) { return r[1]; });
   credits = credits.length ? '<dl class="credits">' + credits.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
   var nls = st.nl || [], has = function (k) { return nls.indexOf(k) >= 0; };
   var songMore = has('the-song') ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
-  if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore) + '</div>' +
-    (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + '</div>' : '') + '</div></section>';
+  var myTeachers = past && !isTeacher ? teachersOf(a) : [];
+  var tHTML = !myTeachers.length ? '' : '<div class="tcards" id="teacher">' + myTeachers.map(function (t) {
+    var tp = teacherPage(t.name), pic = tp && localPic(tp), tf = t.name.split(' ')[0];
+    var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', tp && /teacher/i.test(tp.role || '') ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
+    var inner = (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="" loading="lazy">' : '') +
+      '<div class="in"><p class="lab">' + esc(first) + ' is a student of</p><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') +
+      (tp ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div>';
+    return tp ? '<a class="tcard' + (pic ? '' : ' nopic') + '" href="' + U.artistURL(tp.slug) + '">' + inner + '</a>' : '<div class="tcard nopic">' + inner + '</div>';
+  }).join('') + '</div>';
+  if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore + tHTML) + '</div>' +
+    (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + tHTML + '</div>' : '') + '</div></section>';
+  else if (tHTML) storyA += '<section class="st tch"><div class="wrap">' + tHTML + '</div></section>';
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
   var toc = [['The song, and the hard part', 'the-song'], ['How ' + first + ' prepared', 'the-practice'], ['The night', 'the-night'],
     ['What the family said', 'family'], ['Teacher and learners, on the night', 'teachers'], [first + '’s thank-yous', 'thanks']].filter(function (r) { return has(r[1]); });
@@ -411,6 +452,10 @@
   if (st.teaching || st.learnt) storyB += '<section class="st teach" id="on-teaching"><div class="wrap">' +
     (st.teaching ? '<div><span class="label kick">On teaching</span><blockquote>“' + esc(st.teaching) + '”</blockquote></div>' : '') +
     (st.learnt ? '<div><span class="label kick">What learners have taught ' + esc(first) + '</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
+  var students = U.D.artists.filter(function (y) { return y.slug !== a.slug && U.released(y) && teachersOf(y).some(function (t) { return t.name === a.name; }); })
+    .sort(function (x, y) { return U.ed(y.ed).date < U.ed(x.ed).date ? -1 : 1; });
+  if (students.length) storyB += '<section class="rail studs" id="students"><div class="wrap head"><div><span class="label kick">On the unMute stage</span><h2 class="d">' + esc(first) + '’s students</h2></div></div><div class="track">' +
+    students.map(function (y) { var ye = U.ed(y.ed), ys = (y.songs || [])[0]; return U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }); }).join('') + '</div></section>';
   if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick" style="color:var(--ink)">Advice for anyone about to go on stage</span><blockquote' + (st.advice.length > 140 ? ' class="long"' : '') + '>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
 
   page.innerHTML =
