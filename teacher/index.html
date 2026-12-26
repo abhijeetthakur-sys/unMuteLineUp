@@ -28,8 +28,7 @@
   .srow { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; padding: 0 0 clamp(28px, 4vw, 44px); }
   .srow + .srow { padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
   .srow blockquote { margin: 0; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; max-width: 56ch; }
-  .srow blockquote::before { content: '“'; display: block; height: 46px; font-weight: 900; font-size: 76px; line-height: 1; color: var(--pink); }
-  .srow cite { display: block; margin-top: 14px; font-style: normal; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
+  .srow cite { display: block; margin: 0 0 10px; font-style: normal; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--pink); }
   @media (max-width: 560px) { .srow { grid-template-columns: 1fr; } .srow .acard { max-width: 240px; } }
   .missing { padding: clamp(60px, 10vw, 140px) 0; }
   .cta { background: var(--ink); color: var(--paper-hi); padding: clamp(64px, 10vw, 120px) 0; }
@@ -77,7 +76,7 @@
       students.map(function (y) {
         var ye = U.ed(y.ed), ys = (y.songs || [])[0], said = t.on && t.on[y.slug];
         return '<div class="srow">' + U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }) +
-          (said ? '<div><blockquote>' + esc(said) + '</blockquote><cite>' + esc(first) + ', on ' + esc(y.name.split(' ')[0]) + '</cite></div>' : '<div></div>') + '</div>';
+          (said ? '<div><cite>' + esc(first) + ', on ' + esc(y.name.split(' ')[0]) + '</cite><blockquote>' + esc(said) + '</blockquote></div>' : '<div></div>') + '</div>';
       }).join('') + '</div></section>' : '') +
     '<section class="cta"><div class="wrap"><h2 class="d">Start with a free class</h2>' +
       '<p>Book a trial class with an Artium teacher. If you enrol afterwards, your first course is 15% off.</p>' +
