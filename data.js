@@ -448,6 +448,23 @@ window.UNMUTE = {
     { slug: 'sohini-chandra', name: 'Sohini Chandra', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789747254/Sohini_edmlco.png'] },
     { slug: 'rahul-mishra', name: 'Rahul Mishra', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729059/Rahul_a9groy.png'] },
     { slug: 'aindrila-chakraborty', name: 'Aindrila Chakraborty', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729063/Aindrila_pdfa7r.jpg'] }
+  ],
+
+  /* Teachers of unMute performers (owner, 26 Dec 2026). Each one's own photo (they sent it) and one approved line from
+     their note on each learner, keyed by the learner's slug. A teacher who performed at unMute links to their artist page;
+     everyone else gets a teacher page at teacher/?t=<slug>. Names must match the learners' `teacher` text exactly.
+     The full notes stay private (private/newsletter-fields.json) for the newsletters. Wording: "student of", never "taught by". */
+  teachers: [
+    { slug: 'abhishek-marotkar', name: 'Abhishek Marotkar', teaches: 'Hindi film music', photo: 'img/teachers/abhishek-marotkar.jpg', op: '56% 30%',
+      on: { 'apeksha-panchal': 'She is on one side of the screen and I am on the other, yet in class it truly feels as if we are sitting face to face.',
+            'radnyee-marotkar': 'She has a real desire to learn, a true hunger for it.',
+            'sarah-shinde': 'She learns with love and does everything I ask her to.' } },
+    { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', teaches: 'Hindustani classical', photo: 'img/teachers/kaustubh-bagchi.jpg', op: '52% 25%',
+      on: { 'apeksha-panchal': 'Sometimes, years of teaching give you an instinct to recognise something special in a learner. I felt that conviction with Apeksha.' } },
+    { slug: 'sohan-bhattacharjee', name: 'Sohan Bhattacharjee', teaches: 'Hindi film music', photo: 'img/teachers/sohan-bhattacharjee.jpg', op: '45% 30%',
+      on: { 'aadya-mohanty': 'Today, seeing her sing so freely, confidently, and joyfully is a beautiful reminder of how music can transform a person.' } },
+    { slug: 'sparsh-bajpai', name: 'Sparsh Bajpai', teaches: 'Western vocals', photo: 'img/teachers/sparsh-bajpai.jpg', op: '58% 35%',
+      on: { 'anay-pratapwar': 'I was very surprised to see how focused Anay was throughout the lessons, in every segment of the lesson.' } }
   ]
 };
 

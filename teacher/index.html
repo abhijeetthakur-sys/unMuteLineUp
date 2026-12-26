@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Talent at Artium avenue switcher (pill, menu, branded transitions between Artium's avenues). -->
+<script>if (/[?&]via=/.test(location.search)) document.documentElement.style.background = '#16120F';</script>
+<script src="https://talent-at-artium.vercel.app/avenues.js" data-avenue="unmute" data-pill="mobile"></script>
+<title>An Artium teacher at unMute</title>
+<meta name="description" content="An Artium teacher, and their students who have performed on the unMute stage.">
+<meta name="theme-color" content="#E9E6DF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+  /* A teacher's page (owner, 26 Dec 2026): for teachers of unMute performers who have not performed themselves.
+     Their photo, name, what they teach, and their students on the unMute stage with one line each from the teacher. */
+  .thero { padding: clamp(32px, 6vw, 80px) 0 clamp(36px, 6vw, 70px); }
+  .thero .wrap { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end; }
+  .thero img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--line); }
+  .thero h1 { font-size: clamp(38px, 5.6vw, 84px); line-height: .92; margin: 10px 0 0; }
+  .thero .role { margin: 18px 0 0; font-size: clamp(17px, 1.8vw, 20px); color: var(--soft); }
+  .thero .count { margin: 26px 0 0; display: inline-block; background: var(--yellow); padding: 8px 14px; font-weight: 700; font-size: 15px; }
+  @media (max-width: 680px) { .thero .wrap { grid-template-columns: 1fr; } .thero img { max-width: 300px; } }
+  .studs2 { padding: 0 0 clamp(64px, 9vw, 110px); }
+  .studs2 h2 { font-size: clamp(28px, 4vw, 48px); padding-top: 18px; border-top: 2px solid var(--ink); margin: 0 0 28px; }
+  .srow { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: center; padding: 0 0 clamp(28px, 4vw, 44px); }
+  .srow + .srow { padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--line); }
+  .srow blockquote { margin: 0; font-size: clamp(21px, 2.4vw, 30px); line-height: 1.3; font-weight: 500; max-width: 30ch; }
+  .srow cite { display: block; margin-top: 14px; font-style: normal; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
+  @media (max-width: 560px) { .srow { grid-template-columns: 1fr; } .srow .acard { max-width: 240px; } }
+  .missing { padding: clamp(60px, 10vw, 140px) 0; }
+  .cta { background: var(--ink); color: var(--paper-hi); padding: clamp(64px, 10vw, 120px) 0; }
+  .cta h2 { font-size: clamp(34px, 6vw, 80px); max-width: 14ch; }
+  .cta p { max-width: 38ch; margin: 22px 0 30px; font-size: clamp(18px, 2vw, 21px); color: rgba(243,241,236,.8); }
+</style>
+</head>
+<body data-root="../">
+<div id="site-header"></div>
+<main id="page"></main>
+<div id="site-footer"></div>
+
+<script src="../data.js"></script>
+<script src="../site.js"></script>
+<script>
+(function () {
+  var U = UM, D = U.D, esc = U.esc;
+  var slug = (location.search.match(/[?&]t=([a-z0-9-]+)/) || [])[1];
+  var t = (D.teachers || []).filter(function (x) { return x.slug === slug; })[0];
+  // a teacher who performed at unMute already has an artist page: send them there
+  var own = t && D.artists.filter(function (y) { return y.name === t.name && U.released(y); })[0];
+  if (own) { location.replace(U.artistURL(own.slug)); return; }
+  U.mount('artists');
+  var page = document.getElementById('page');
+  if (!t) { page.innerHTML = '<div class="wrap missing"><h1 class="d">Teacher not found</h1><p><a class="ulink" href="../artists/">See all the artists of unMute</a></p></div>'; return; }
+
+  var first = t.name.split(' ')[0];
+  var names = function (y) { return (y.teacher || '').split(/\s+and\s+(?![^()]*\))/).map(function (z) { return z.replace(/\s*\([^)]*\)\s*$/, '').trim(); }); };
+  var students = D.artists.filter(function (y) { return U.released(y) && names(y).indexOf(t.name) >= 0; })
+    .sort(function (x, y) { return U.ed(y.ed).date < U.ed(x.ed).date ? -1 : 1; });
+  var pic = t.photo ? U.photo(t.photo).src : '';
+
+  document.title = t.name + ', Artium teacher | unMute';
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.content = t.name + ' teaches ' + (t.teaches || 'music') + ' at Artium Academy. ' + (students.length ? 'Their students on the unMute stage: ' + students.map(function (y) { return y.name.split(' ')[0]; }).join(', ') + '.' : '');
+
+  page.innerHTML =
+    '<section class="thero"><div class="wrap">' +
+      (pic ? '<img src="' + pic + '" style="object-position:' + (t.op || '50% 30%') + '" alt="' + esc(t.name) + '">' : '<div></div>') +
+      '<div><span class="label kick">Artium teacher</span><h1 class="d">' + esc(t.name) + '</h1>' +
+        '<p class="role">' + esc(t.teaches ? t.teaches.charAt(0).toUpperCase() + t.teaches.slice(1) : 'Music') + ', Artium Academy</p>' +
+        (students.length ? '<p class="count">' + (students.length === 1 ? 'One student' : students.length + ' students') + ' on the unMute stage</p>' : '') +
+      '</div></div></section>' +
+    (students.length ? '<section class="studs2"><div class="wrap"><h2 class="d">' + esc(first) + '’s students</h2>' +
+      students.map(function (y) {
+        var ye = U.ed(y.ed), ys = (y.songs || [])[0], said = t.on && t.on[y.slug];
+        return '<div class="srow">' + U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }) +
+          (said ? '<div><blockquote>“' + esc(said) + '”</blockquote><cite>' + esc(first) + ', on ' + esc(y.name.split(' ')[0]) + '</cite></div>' : '<div></div>') + '</div>';
+      }).join('') + '</div></section>' : '') +
+    '<section class="cta"><div class="wrap"><h2 class="d">Start with a free class</h2>' +
+      '<p>Book a trial class with an Artium teacher. If you enrol afterwards, your first course is 15% off.</p>' +
+      '<a class="btn light" href="' + U.trial('TEACHER', t.slug) + '">Book a free class</a></div></section>';
+  // a long surname (Bhattacharjee) must never break mid-word: shrink the name until its longest word fits the column
+  var h1 = page.querySelector('.thero h1');
+  var fit = function () { if (!h1) return; h1.style.fontSize = ''; var fs = parseFloat(getComputedStyle(h1).fontSize);
+    h1.style.whiteSpace = 'nowrap'; var words = h1.textContent.split(' '), widest = 0;
+    words.forEach(function (w) { h1.textContent = w; widest = Math.max(widest, h1.scrollWidth); }); h1.textContent = words.join(' '); h1.style.whiteSpace = '';
+    var room = h1.clientWidth; if (widest > room) h1.style.fontSize = Math.floor(fs * room / widest) + 'px'; };
+  fit(); window.addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+  U.wire(page);
+  U.nextbar(400);
+})();
+</script>
+</body>
+</html>

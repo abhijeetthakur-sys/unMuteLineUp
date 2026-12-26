@@ -240,6 +240,7 @@
   .tcard .role { margin: 2px 0 0; font-size: 14px; color: var(--soft); }
   .tcard .go { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; }
   a.tcard:hover .go { color: var(--pink); }
+  .tcard .tq { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
   .facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .studs .head .kick { display: block; margin-bottom: 8px; }
   .credits { margin: 22px 0 0; display: grid; gap: 7px; font-size: 15px; }
@@ -408,7 +409,7 @@
   var localPic = function (y) { var q = (y.photos || []).filter(function (p) { return p.indexOf('img/') === 0; })[0]; return q ? U.photo(q, 500, 625) : null; };
   var linkTeachers = function (txt) {
     var h = esc(txt);
-    teachersOf(a).forEach(function (t) { var tp = teacherPage(t.name); if (tp) h = h.replace(esc(t.name), '<a href="' + U.artistURL(tp.slug) + '">' + esc(t.name) + '</a>'); });
+    teachersOf(a).forEach(function (t) { var tp = teacherPage(t.name), ti = U.teacherOf(t.name), href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : ''; if (href) h = h.replace(esc(t.name), '<a href="' + href + '">' + esc(t.name) + '</a>'); });
     return h;
   };
   if (st.facts && st.facts.length) storyA += '<section class="facts" id="at-a-glance"><div class="wrap"><dl>' + st.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + (/^learns with/i.test(f[0]) ? linkTeachers(f[1]) : esc(f[1])) + '</dd></div>'; }).join('') + '</dl></div></section>';
@@ -419,12 +420,15 @@
   var songMore = has('the-song') ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
   var myTeachers = past && !isTeacher ? teachersOf(a) : [];
   var tHTML = !myTeachers.length ? '' : '<div class="tcards" id="teacher">' + myTeachers.map(function (t) {
-    var tp = teacherPage(t.name), pic = tp && localPic(tp), tf = t.name.split(' ')[0];
-    var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', tp && /teacher/i.test(tp.role || '') ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
+    var tp = teacherPage(t.name), ti = U.teacherOf(t.name), tf = t.name.split(' ')[0];
+    var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
+    var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', said = ti && ti.on && ti.on[a.slug];
+    var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', (tp && /teacher/i.test(tp.role || '')) || (ti && !tp) ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
     var inner = (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="" loading="lazy">' : '') +
       '<div class="in"><p class="lab">' + esc(first) + ' is a student of</p><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') +
-      (tp ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div>';
-    return tp ? '<a class="tcard' + (pic ? '' : ' nopic') + '" href="' + U.artistURL(tp.slug) + '">' + inner + '</a>' : '<div class="tcard nopic">' + inner + '</div>';
+      (said ? '<p class="tq">“' + esc(said) + '”</p>' : '') +
+      (href ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div>';
+    return href ? '<a class="tcard' + (pic ? '' : ' nopic') + '" href="' + href + '">' + inner + '</a>' : '<div class="tcard nopic">' + inner + '</div>';
   }).join('') + '</div>';
   if (song && (st.meaning || songMore || credits)) storyA += '<section class="st song' + (st.meaning ? '' : ' solo') + '" id="the-song"><div class="wrap"><div><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + (st.meaning ? '' : songMore + tHTML) + '</div>' +
     (st.meaning ? '<div>' + qa([['Why this song', st.meaning]]) + songMore + tHTML + '</div>' : '') + '</div></section>';

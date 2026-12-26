@@ -136,6 +136,9 @@
 
   /* ---- links ---- */
   function artistURL(slug) { return ROOT + 'artist/index.html?a=' + slug; }
+  // teachers of performers (D.teachers): their own page, unless they performed at unMute and have an artist page
+  function teacherOf(name) { return (D.teachers || []).filter(function (t) { return t.name === name; })[0]; }
+  function teacherURL(slug) { return ROOT + 'teacher/index.html?t=' + slug; }
   // the site always opens its own edition page; the postcard pages (e.page) are only for the QR codes
   function editionURL(e) { return ROOT + 'edition/index.html?e=' + e.id; }
   /* seasons and episodes: 'Mumbai S02', 'E01 | Mumbai S02' (see the notes at the top of data.js) */
@@ -424,5 +427,5 @@
 
   window.UM = { D: D, ROOT: ROOT, esc: esc, logo: logo, ed: ed, artist: artist, artistsOf: artistsOf, released: released, shown: shown, moreFromUnmute: moreFromUnmute, revealed: revealed, upcoming: upcoming, past: past, nextShow: nextShow,
     isPast: isPast, daysTo: daysTo, now: now, reached: reached, dayLabel: dayLabel, ytId: ytId, videoURL: videoURL, feed: feed, isLive: isLive, liveCities: liveCities, postCard: postCard, postThumb: postThumb, platform: platform, ENDPOINT: LOG_SHARES ? ENDPOINT : '', announce: announce, KIND: KIND, desig: desig, postTitle: postTitle, shortDay: shortDay, dateLong: dateLong, dateMed: dateMed, year: year, parts: parts, MONTHS: MONTHS,
-    meter: meter, artistURL: artistURL, editionURL: editionURL, season: season, seasonTag: seasonTag, epTag: epTag, pad2: pad2, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
+    meter: meter, artistURL: artistURL, teacherOf: teacherOf, teacherURL: teacherURL, editionURL: editionURL, season: season, seasonTag: seasonTag, epTag: epTag, pad2: pad2, trial: trial, photo: photo, postcard: postcard, card: card, mount: mount, nextbar: nextbar, wire: wire };
 })();
