@@ -231,27 +231,32 @@
   .song .credits + .xref { margin-top: 18px; }
   .song h2.d { font-size: clamp(34px, 4.4vw, 62px); max-width: 12ch; overflow-wrap: anywhere; }
   .song + .tch { padding-top: 0; }
-  /* the teacher column (owner, 26 Dec 2026: beside the song details, divided by a rule) */
-  .tcol { min-width: 0; }
-  @media (min-width: 960px) { .song.two .tcol { border-left: 1px solid var(--line); padding-left: clamp(32px, 4vw, 64px); } }
-  @media (max-width: 959px) { .song .tcol { border-top: 1px solid var(--line); padding-top: 30px; } }
-  .tch .tcol { max-width: 640px; }
-  .tnote { display: block; color: var(--ink); text-decoration: none; }
-  .tnote + .tnote { margin-top: 38px; padding-top: 38px; border-top: 1px solid var(--line); }
-  .tnote .lab { display: block; margin: 0 0 clamp(18px, 2vw, 26px); }
-  /* the photo runs the full height of the note (owner, 26 Dec 2026: main character energy); the face stays centred */
-  .tnote .tg { display: grid; grid-template-columns: clamp(170px, 19vw, 260px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic body"; column-gap: clamp(20px, 2.4vw, 34px); }
-  .tnote.nopic .tg { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body"; }
-  .tnote img { grid-area: pic; display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
-  .tnote .th { grid-area: head; min-width: 0; } .tnote .tx { grid-area: body; min-width: 0; }
-  @media (max-width: 600px) { .tnote .tg { grid-template-columns: 120px minmax(0, 1fr); grid-template-areas: "pic head" "body body"; align-items: center; row-gap: 4px; } .tnote img { height: auto; min-height: 0; aspect-ratio: 4 / 5; } }
-  a.tnote:hover img { filter: none; }
-  .tnote .nm { margin: 0; font-size: clamp(18px, 1.55vw, 24px); line-height: .98; }
-  .tnote .role { margin: 8px 0 0; font-size: 14px; color: var(--soft); }
-  .tnote .tby { margin: 22px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--pink); }
-  .tnote .tq { margin: 8px 0 0; font-size: 18px; line-height: 1.6; max-width: 56ch; }
-  .tnote .go { display: inline-block; margin-top: 18px; font-size: 14px; font-weight: 700; }
-  a.tnote:hover .go { color: var(--pink); }
+  /* the teacher band (owner, 26 Dec 2026): dark, after the song; one teacher = big photo beside their words; two = side by side */
+  .tband { background: var(--ink); color: #F3F1EC; padding: clamp(56px, 8vw, 112px) 0; }
+  .tband .kick { color: rgba(243,241,236,.6); display: block; margin-bottom: clamp(26px, 3.4vw, 46px); }
+  .tband .tgrid { display: grid; gap: clamp(44px, 6vw, 80px); }
+  .tone { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(26px, 5vw, 80px); align-items: center; }
+  .tone.nopic { grid-template-columns: minmax(0, 1fr); }
+  .tph { display: block; overflow: hidden; }
+  .tph img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1); transition: filter .6s var(--ease), transform 1.2s var(--ease); }
+  .tone:hover .tph img { filter: none; transform: scale(1.02); }
+  .tline { margin: 0; font-weight: 600; font-stretch: 100%; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; max-width: 20ch; }
+  .tline span { color: var(--pink); margin-right: .04em; }
+  .tbody { margin: clamp(20px, 2.4vw, 30px) 0 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.65; color: rgba(243,241,236,.82); max-width: 58ch; }
+  .tsig { margin-top: clamp(26px, 3vw, 38px); padding-top: 22px; border-top: 1px solid rgba(243,241,236,.18); }
+  .tsig .lab { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--yellow); }
+  .tsig .nm { margin: 8px 0 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1; }
+  .tsig .role { margin: 8px 0 0; font-size: 14px; color: rgba(243,241,236,.6); }
+  .tsig .go { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 700; color: #F3F1EC; text-decoration: none; border-bottom: 2px solid var(--yellow); padding-bottom: 2px; }
+  .tsig .go:hover { color: var(--yellow); }
+  /* two teachers: two columns, photo smaller on top-left of each */
+  @media (min-width: 900px) { .tband.many .tgrid { grid-template-columns: 1fr 1fr; } }
+  .tband.many .tone { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 24px; }
+  .tband.many .tph { width: clamp(150px, 16vw, 220px); }
+  .tband.many .tline { font-size: clamp(24px, 2.4vw, 34px); }
+  @media (max-width: 760px) { .tone { grid-template-columns: minmax(0, 1fr); } .tone .tph { max-width: 340px; } }
+  .song + .tband { margin-top: clamp(8px, 2vw, 24px); }
+  .tband + .quote { padding-top: clamp(56px, 7vw, 96px); }
   .facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .studs .head .kick { display: block; margin-bottom: 8px; }
   .credits { margin: 22px 0 0; display: grid; gap: 7px; font-size: 15px; }
@@ -430,26 +435,27 @@
   var nls = st.nl || [], has = function (k) { return nls.indexOf(k) >= 0; };
   var songMore = has('the-song') ? xref(isTeacher ? 'What was hardest, and what ' + first + ' wanted the room to feel' : 'The hard part, and what ' + (a.teacher && !/[(,]| and /.test(a.teacher) ? a.teacher.split(' ')[0] : 'the teacher') + ' said', 'the-song') : '';
   var myTeachers = past && !isTeacher ? teachersOf(a) : [];
-  /* teachers sit beside the song details, divided by a rule (owner, 26 Dec 2026), each with an excerpt of their note on the learner */
-  var tHTML = !myTeachers.length ? '' : '<aside class="tcol" id="teacher">' + myTeachers.map(function (t) {
-    var tp = teacherPage(t.name), ti = U.teacherOf(t.name), tf = t.name.split(' ')[0];
-    var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
-    var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', said = ti && ti.on && ti.on[a.slug];
-    var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', (tp && /teacher/i.test(tp.role || '')) || (ti && !tp) ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
-    // the label runs across the top, level with "The song at unMute"; then a big photo with the name and the editor's paragraph beside it (owner, 26 Dec 2026)
-    var inner = '<p class="lab label kick">' + esc(first) + ' is a student of</p><div class="tg">' +
-      (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy">' : '') +
-      '<div class="th"><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') + '</div>' +
-      '<div class="tx">' + (said ? '<p class="tby">' + esc(tf) + ', on ' + esc(first) + '</p><p class="tq">' + esc(said) + '</p>' : '') +
-      (href ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div></div>';
-    var cls = 'tnote' + (pic ? '' : ' nopic');
-    return href ? '<a class="' + cls + '" href="' + href + '">' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
-  }).join('') + '</aside>';
+  /* teachers get their own dark band after the song (owner, 26 Dec 2026: a teacher column beside the song left a void, and the teacher should be
+     the main character): photo, their warmest line large, their note in their own voice, signed. Two teachers sit side by side. */
+  var tHTML = !myTeachers.length ? '' : (function () {
+    var many = myTeachers.length > 1;
+    return '<section class="tband' + (many ? ' many' : '') + '" id="teacher"><div class="wrap"><span class="label kick">' + (many ? 'From ' + esc(first) + '’s teachers' : 'From ' + esc(first) + '’s teacher') + '</span><div class="tgrid">' +
+      myTeachers.map(function (t) {
+        var tp = teacherPage(t.name), ti = U.teacherOf(t.name), tf = t.name.split(' ')[0];
+        var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
+        var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', note = ti && ti.on && ti.on[a.slug], line = ti && ti.lines && ti.lines[a.slug];
+        var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', (tp && /teacher/i.test(tp.role || '')) || (ti && !tp) ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
+        var sig = '<div class="tsig"><p class="lab">' + esc(first) + ' is a student of</p><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') +
+          (href ? '<a class="go" href="' + href + '">See ' + esc(tf) + '’s page →</a>' : '') + '</div>';
+        return '<article class="tone' + (pic ? '' : ' nopic') + '">' + (pic ? '<a class="tph"' + (href ? ' href="' + href + '"' : '') + ' aria-label="' + esc(t.name) + '"><img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy"></a>' : '') +
+          '<div class="tw">' + (line ? '<p class="tline"><span aria-hidden="true">“</span>' + esc(line) + '</p>' : '') + (note ? '<p class="tbody">' + esc(note) + '</p>' : '') + sig + '</div></article>';
+      }).join('') + '</div></div></section>';
+  })();
   // the song: title, credits and the link line on the left; the teacher on the right (or "Why this song" when there is no teacher)
   var why = st.meaning ? qa([['Why this song', st.meaning]]) : '';
-  if (song && (why || songMore || credits || tHTML)) storyA += '<section class="st song' + (tHTML || why ? ' two' : ' solo') + '" id="the-song"><div class="wrap"><div class="sl"><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + songMore + (tHTML ? why : '') + '</div>' +
-    (tHTML || (why ? '<div>' + why + '</div>' : '')) + '</div></section>';
-  else if (tHTML) storyA += '<section class="st tch"><div class="wrap">' + tHTML + '</div></section>';
+  if (song && (why || songMore || credits)) storyA += '<section class="st song' + (why ? ' two' : ' solo') + '" id="the-song"><div class="wrap"><div class="sl"><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + songMore + '</div>' +
+    (why ? '<div>' + why + '</div>' : '') + '</div></section>';
+  storyA += tHTML;
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
   var toc = [['The song, and the hard part', 'the-song'], ['How ' + first + ' prepared', 'the-practice'], ['The night', 'the-night'],
     ['What the family said', 'family'], ['Teacher and learners, on the night', 'teachers'], [first + '’s thank-yous', 'thanks']].filter(function (r) { return has(r[1]); });
