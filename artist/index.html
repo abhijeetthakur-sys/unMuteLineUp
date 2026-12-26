@@ -236,19 +236,22 @@
   .tsplit .tk { margin: 0 0 16px; padding-top: clamp(26px, 3vw, 40px); border-top: 1px solid var(--line); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
   .tlist { display: grid; gap: clamp(16px, 2vw, 24px); }
   @media (min-width: 980px) { .tlist.many { grid-template-columns: 1fr 1fr; } }
-  .qcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #0B0A09; color: #F3F1EC; min-height: clamp(340px, 30vw, 430px); max-width: 900px; overflow: hidden; }
+  .qcard { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #0B0A09; color: #F3F1EC; min-height: clamp(340px, 30vw, 440px); overflow: hidden; }
+  .tlist.many .qcard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .qcard.nopic { grid-template-columns: minmax(0, 1fr); }
   .qpic { position: relative; display: block; overflow: hidden; }
+  .qpic:focus-visible { outline: 2px solid var(--yellow); outline-offset: -6px; }   /* inside the card: the site's outline was clipped to a stray pink line */
   .qpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter .8s var(--ease), transform 1.4s var(--ease); }
   .qcard:hover .qpic img { filter: grayscale(0); transform: scale(1.03); }
   .qpanel { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: clamp(28px, 3.4vw, 52px) clamp(22px, 3vw, 44px); }
-  .qpanel blockquote { margin: 0; font-weight: 300; font-stretch: 100%; font-size: clamp(18px, 1.55vw, 23px); line-height: 1.42; letter-spacing: -.005em; text-wrap: balance; }
+  .qpanel blockquote { margin: 0; max-width: 34ch; font-weight: 300; font-stretch: 100%; font-size: clamp(18px, 1.55vw, 23px); line-height: 1.42; letter-spacing: -.005em; text-wrap: balance; }
   .tlist.many .qpanel blockquote { font-size: clamp(16px, 1.25vw, 19px); }
   .qby { margin: clamp(20px, 2.2vw, 30px) 0 0; font-weight: 700; font-size: 15px; letter-spacing: .01em; }
-  .qrole { margin: 4px 0 0; font-size: 13px; color: rgba(243,241,236,.55); }
-  .qst { margin: 16px 0 0; font-size: 12px; color: rgba(243,241,236,.55); }
-  .qst a { color: #F3F1EC; font-weight: 700; text-decoration: none; border-bottom: 1.5px solid var(--yellow); }
-  .qst a:hover { color: var(--yellow); }
+  .qrole { margin: 4px 0 0; font-size: 13px; color: rgba(243,241,236,.55); text-wrap: balance; }
+  .qst { margin: 18px 0 0; font-size: 12px; color: rgba(243,241,236,.55); }
+  .qgo { margin-top: 6px; font-size: 13px; color: #F3F1EC; font-weight: 700; text-decoration: none; border-bottom: 1.5px solid var(--yellow); }
+  .qgo:hover { color: var(--yellow); }
+  .qgo:focus-visible { outline-color: var(--yellow); }
   @media (max-width: 560px) { .qcard { grid-template-columns: minmax(0, 1fr); } .qpic { aspect-ratio: 4 / 3.4; } .qpanel { padding: 30px 24px 34px; } }
   .song + .tsplit { padding-top: 0; }
   .tsplit + .quote { padding-top: clamp(20px, 3vw, 40px); }
@@ -436,12 +439,12 @@
     var tp = teacherPage(t.name), ti = U.teacherOf(t.name), tf = t.name.split(' ')[0];
     var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
     var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', words = ti && ((ti.card && ti.card[a.slug]) || (ti.on && ti.on[a.slug]));
-    var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', (tp && /teacher/i.test(tp.role || '')) || (ti && !tp) ? 'Artium teacher' : ''].filter(Boolean).join(' · ');
+    var subj = t.what || (ti && ti.teaches) || '', role = subj ? subj.charAt(0).toUpperCase() + subj.slice(1) : '';   // just what they teach; "Artium teacher" goes without saying
     return '<article class="qcard' + (pic ? '' : ' nopic') + '">' +
       (pic ? '<a class="qpic"' + (href ? ' href="' + href + '"' : '') + ' aria-label="' + esc(t.name) + '"><img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy"></a>' : '') +
       '<div class="qpanel">' + (words ? '<blockquote>“' + esc(words) + '”</blockquote>' : '') +
         '<p class="qby">— ' + esc(t.name) + '</p>' + (role ? '<p class="qrole">' + esc(role) + '</p>' : '') +
-        '<p class="qst">' + esc(first) + ' is a student of ' + esc(tf) + (href ? ' · <a href="' + href + '">See ' + esc(tf) + '’s page</a>' : '') + '</p>' +
+        '<p class="qst">' + esc(first) + ' is a student of ' + esc(tf) + '</p>' + (href ? '<a class="qgo" href="' + href + '">See ' + esc(tf) + '’s page</a>' : '') +
       '</div></article>';
   }).join('') + '</div></div></section>';
   // the song: title, credits and the link line on the left; the teacher on the right (or "Why this song" when there is no teacher)
