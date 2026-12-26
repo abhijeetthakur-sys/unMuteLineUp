@@ -456,15 +456,15 @@ window.UNMUTE = {
      The full notes stay private (private/newsletter-fields.json) for the newsletters. Wording: "student of", never "taught by". */
   teachers: [
     { slug: 'abhishek-marotkar', name: 'Abhishek Marotkar', teaches: 'Hindi film music', photo: 'img/teachers/abhishek-marotkar.jpg', op: '56% 30%',
-      on: { 'apeksha-panchal': 'She is on one side of the screen and I am on the other, yet in class it truly feels as if we are sitting face to face.',
-            'radnyee-marotkar': 'She has a real desire to learn, a true hunger for it.',
-            'sarah-shinde': 'She learns with love and does everything I ask her to.' } },
+      on: { 'apeksha-panchal': 'When Apeksha first came to me, she was quite small, but even then, she sang in sur. Since then, her growth has been remarkable. Her voice has opened up and activated beautifully, and she can now bring every expression into her singing in a very natural way; it never feels forced. She is on one side of the screen and I am on the other, yet in class it truly feels as if we are sitting face to face.',
+            'radnyee-marotkar': 'In class, Radnyee is very disciplined. She sits with complete love and dedication. The whole atmosphere of the class is around her, and she has a real desire to learn, a true hunger for it. She is seven now, and there is a definite change in her voice: her sense of taal, her sense of sur, her song detailing, how she listens to a song, and her expressions.',
+            'sarah-shinde': 'When Sarah joined my class in 2024, she was small, but she already sang in sur. I taught her how to understand expressions and how to practise song detailing, step by step. Since then, the change in her has been remarkable: there is a clear difference in her voice and in her vocal mechanics. She learns with love, does her riyaz sincerely and always comes prepared.' } },
     { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', teaches: 'Hindustani classical', photo: 'img/teachers/kaustubh-bagchi.jpg', op: '52% 25%',
-      on: { 'apeksha-panchal': 'Sometimes, years of teaching give you an instinct to recognise something special in a learner. I felt that conviction with Apeksha.' } },
+      on: { 'apeksha-panchal': 'Apeksha was barely six, a tiny face peeping through the screen, doing everything possible to be noticed! Sometimes, years of teaching give you an instinct to recognise something special in a learner. I felt that conviction with Apeksha. She is among the sweetest, most loving, sincere, disciplined, hardworking and fun-loving learners I have had the privilege of teaching.' } },
     { slug: 'sohan-bhattacharjee', name: 'Sohan Bhattacharjee', teaches: 'Hindi film music', photo: 'img/teachers/sohan-bhattacharjee.jpg', op: '45% 30%',
-      on: { 'aadya-mohanty': 'Today, seeing her sing so freely, confidently, and joyfully is a beautiful reminder of how music can transform a person.' } },
+      on: { 'aadya-mohanty': 'When Aadya first came to my class in 2025, she was a shy, introverted girl who sang with a serious face. Today, seeing her sing so freely, confidently, and joyfully is a beautiful reminder of how music can transform a person. Her sincerity, daily practice, and unwavering dedication have made music a part of her everyday life.' } },
     { slug: 'sparsh-bajpai', name: 'Sparsh Bajpai', teaches: 'Western vocals', photo: 'img/teachers/sparsh-bajpai.jpg', op: '58% 35%',
-      on: { 'anay-pratapwar': 'I was very surprised to see how focused Anay was throughout the lessons, in every segment of the lesson.' } }
+      on: { 'anay-pratapwar': 'Anay joined me this year, and I noticed instantly he was very talented. Because kids under 10 can find it harder to concentrate, I was very surprised to see how focused Anay was throughout the lessons, in every segment of the lesson. He is very naturally gifted for music, and I am excited to see his voice and confidence grow in the upcoming years!' } }
   ]
 };
 
