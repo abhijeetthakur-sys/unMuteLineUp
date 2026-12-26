@@ -239,15 +239,17 @@
   .tnote { display: block; color: var(--ink); text-decoration: none; }
   .tnote + .tnote { margin-top: 38px; padding-top: 38px; border-top: 1px solid var(--line); }
   .tnote .lab { display: block; margin: 0 0 clamp(18px, 2vw, 26px); }
-  .tnote .tg { display: grid; grid-template-columns: clamp(110px, 14vw, 200px) minmax(0, 1fr); gap: clamp(18px, 2.2vw, 30px); align-items: start; }
-  .tnote.nopic .tg { grid-template-columns: minmax(0, 1fr); }
-  .tnote img { display: block; width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
+  /* the photo runs the full height of the note (owner, 26 Dec 2026: main character energy); the face stays centred */
+  .tnote .tg { display: grid; grid-template-columns: clamp(170px, 19vw, 260px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic body"; column-gap: clamp(20px, 2.4vw, 34px); }
+  .tnote.nopic .tg { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body"; }
+  .tnote img { grid-area: pic; display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
+  .tnote .th { grid-area: head; min-width: 0; } .tnote .tx { grid-area: body; min-width: 0; }
+  @media (max-width: 600px) { .tnote .tg { grid-template-columns: 120px minmax(0, 1fr); grid-template-areas: "pic head" "body body"; align-items: center; row-gap: 4px; } .tnote img { height: auto; min-height: 0; aspect-ratio: 4 / 5; } }
   a.tnote:hover img { filter: none; }
-  .tnote .tb { min-width: 0; }
-  .tnote .nm { margin: 0; font-size: clamp(20px, 2vw, 27px); line-height: .95; }
+  .tnote .nm { margin: 0; font-size: clamp(18px, 1.55vw, 24px); line-height: .98; }
   .tnote .role { margin: 8px 0 0; font-size: 14px; color: var(--soft); }
   .tnote .tby { margin: 22px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--pink); }
-  .tnote .tq { margin: 8px 0 0; font-size: 17px; line-height: 1.62; max-width: 56ch; }
+  .tnote .tq { margin: 8px 0 0; font-size: 18px; line-height: 1.6; max-width: 56ch; }
   .tnote .go { display: inline-block; margin-top: 18px; font-size: 14px; font-weight: 700; }
   a.tnote:hover .go { color: var(--pink); }
   .facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -437,8 +439,8 @@
     // the label runs across the top, level with "The song at unMute"; then a big photo with the name and the editor's paragraph beside it (owner, 26 Dec 2026)
     var inner = '<p class="lab label kick">' + esc(first) + ' is a student of</p><div class="tg">' +
       (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy">' : '') +
-      '<div class="tb"><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') +
-      (said ? '<p class="tby">' + esc(tf) + ', on ' + esc(first) + '</p><p class="tq">' + esc(said) + '</p>' : '') +
+      '<div class="th"><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') + '</div>' +
+      '<div class="tx">' + (said ? '<p class="tby">' + esc(tf) + ', on ' + esc(first) + '</p><p class="tq">' + esc(said) + '</p>' : '') +
       (href ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div></div>';
     var cls = 'tnote' + (pic ? '' : ' nopic');
     return href ? '<a class="' + cls + '" href="' + href + '">' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
