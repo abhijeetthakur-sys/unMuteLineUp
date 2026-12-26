@@ -236,15 +236,16 @@
   @media (min-width: 960px) { .song.two .tcol { border-left: 1px solid var(--line); padding-left: clamp(32px, 4vw, 64px); } }
   @media (max-width: 959px) { .song .tcol { border-top: 1px solid var(--line); padding-top: 30px; } }
   .tch .tcol { max-width: 640px; }
-  .tnote { display: block; color: var(--ink); text-decoration: none; }
+  .tnote { display: grid; grid-template-columns: clamp(104px, 13vw, 176px) minmax(0, 1fr); gap: clamp(16px, 2vw, 28px); align-items: start; color: var(--ink); text-decoration: none; }
+  .tnote.nopic { grid-template-columns: minmax(0, 1fr); }
   .tnote + .tnote { margin-top: 34px; padding-top: 34px; border-top: 1px solid var(--line); }
-  .tnote .th { display: flex; gap: 18px; align-items: center; }
-  .tnote img { flex: none; width: 84px; height: 105px; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
+  .tnote img { width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; filter: grayscale(1); transition: filter .5s var(--ease); }
+  .tnote .tb { min-width: 0; }
   a.tnote:hover img { filter: none; }
   .tnote .lab { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
   .tnote .nm { margin: 6px 0 0; font-size: clamp(20px, 2vw, 26px); line-height: 1; }
   .tnote .role { margin: 6px 0 0; font-size: 14px; color: var(--soft); }
-  .tnote .tq { margin: 24px 0 0; font-size: 18px; line-height: 1.6; max-width: 54ch; }
+  .tnote .tq { margin: 20px 0 0; font-size: 17px; line-height: 1.6; max-width: 54ch; }
   .tnote .tq::before { content: '“'; display: block; height: 44px; font-weight: 900; font-size: 72px; line-height: 1; color: var(--pink); }
   .tnote .tby { margin: 14px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--soft); }
   .tnote .go { display: inline-block; margin-top: 18px; font-size: 14px; font-weight: 700; }
@@ -433,11 +434,13 @@
     var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
     var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', said = ti && ti.on && ti.on[a.slug];
     var role = [t.what ? t.what.charAt(0).toUpperCase() + t.what.slice(1) : '', (tp && /teacher/i.test(tp.role || '')) || (ti && !tp) ? 'Artium teacher' : '', tp ? 'Performed at unMute ' + U.ed(tp.ed).city + ' ' + U.year(U.ed(tp.ed)) : ''].filter(Boolean).join(' · ');
-    var inner = '<div class="th">' + (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="" loading="lazy">' : '') +
-      '<div><p class="lab">' + esc(first) + ' is a student of</p><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') + '</div></div>' +
+    // a big photo on the left, everything the teacher says beside it (owner, 26 Dec 2026)
+    var inner = (pic ? '<img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy">' : '') +
+      '<div class="tb"><p class="lab">' + esc(first) + ' is a student of</p><p class="nm d">' + esc(t.name) + '</p>' + (role ? '<p class="role">' + esc(role) + '</p>' : '') +
       (said ? '<blockquote class="tq">' + esc(said) + '</blockquote><p class="tby">' + esc(tf) + ', on ' + esc(first) + '</p>' : '') +
-      (href ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '');
-    return href ? '<a class="tnote" href="' + href + '">' + inner + '</a>' : '<div class="tnote">' + inner + '</div>';
+      (href ? '<span class="go">See ' + esc(tf) + '’s page →</span>' : '') + '</div>';
+    var cls = 'tnote' + (pic ? '' : ' nopic');
+    return href ? '<a class="' + cls + '" href="' + href + '">' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
   }).join('') + '</aside>';
   // the song: title, credits and the link line on the left; the teacher on the right (or "Why this song" when there is no teacher)
   var why = st.meaning ? qa([['Why this song', st.meaning]]) : '';
