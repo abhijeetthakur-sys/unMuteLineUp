@@ -324,6 +324,32 @@
   .fam blockquote { margin: 14px 0 0; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.3; max-width: 32ch; }
   .fam cite { display: block; margin-top: 18px; font-style: normal; color: var(--soft); }
   .fam .thanks p { margin: 14px 0 0; font-size: 17px; line-height: 1.6; max-width: 46ch; }
+
+  /* ---------- colour and hierarchy (owner, 27 Dec 2026: the page read as black-and-white text everywhere) ----------
+     1. chapter markers: each part of the person's story opens with a pink number, the newsletter's "01 The song" system;
+        event furniture (Event information, Also at) gets no number. Counted by CSS in page order, so missing sections never leave gaps.
+     2. one size for section titles; only the song title is bigger.
+     3. the artist's own line is a pink band, the page's colour moment between the white sections (advice stays yellow). */
+  body { counter-reset: ch; }
+  .label.kick.ch { display: flex; align-items: center; gap: 0; margin: 0 0 16px; color: var(--ink); font-size: 12.5px; letter-spacing: .07em; }
+  .label.kick.ch::before { counter-increment: ch; content: counter(ch, decimal-leading-zero); flex: none; color: var(--pink); font-weight: 800; font-stretch: 125%; font-size: 13px; letter-spacing: .02em;
+    padding-right: 42px; margin-right: 12px; background: linear-gradient(currentColor, currentColor) right center / 30px 2px no-repeat; }
+  .cont .label.kick.ch, .apost.hl .label.kick.ch { color: rgba(251,250,248,.82); }
+  .cont .label.kick.ch::before, .apost.hl .label.kick.ch::before { color: var(--yellow); }
+  .advice .label.kick.ch::before { color: var(--ink); }
+  .tsplit .tk.ch { font-size: 12.5px; letter-spacing: .07em; color: var(--ink); }
+  .st h2.d, .agal h2, .apost h2, .info h2.d, .rail h2.d, .roots h2.d { font-size: clamp(30px, 3.8vw, 50px); }
+  .song h2.d { font-size: clamp(36px, 4.8vw, 68px); }
+  .facts dt { font-size: 11.5px; font-weight: 700; font-stretch: 115%; letter-spacing: .07em; text-transform: uppercase; }
+  .song .qa { border-top: 2px solid var(--ink); }
+  .song .qa dt { font-size: 12.5px; font-stretch: 115%; letter-spacing: .07em; text-transform: uppercase; color: var(--pink); }
+  .song .qa dd { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.5; }
+  .quote { background: var(--pink); color: #fff; padding: clamp(56px, 7vw, 104px) 0 !important; }
+  .quote figure { border-top: 0; padding-top: 0; }
+  .quote .qmark { color: var(--yellow); }
+  .quote blockquote { max-width: 26ch; }
+  .quote + .agal { padding-top: clamp(48px, 6vw, 84px); }
+  .quote ::selection { background: var(--yellow); color: var(--ink); }
 </style>
 </head>
 <body data-root="../">
@@ -435,7 +461,7 @@
   var myTeachers = past && !isTeacher ? teachersOf(a) : [];
   /* teachers: a quote card after the song (owner, 26 Dec 2026, from a Stevie Wonder quote card he liked): the teacher's black-and-white portrait
      on one side, a black panel with their words centred on the other, signed. No text on the photo. Two teachers sit side by side. */
-  var tHTML = !myTeachers.length ? '' : '<section class="tsplit" id="teacher"><div class="wrap"><p class="tk">' + (myTeachers.length > 1 ? 'From ' + esc(first) + '’s teachers' : 'From ' + esc(first) + '’s teacher') + '</p><div class="tlist' + (myTeachers.length > 1 ? ' many' : '') + '">' + myTeachers.map(function (t) {
+  var tHTML = !myTeachers.length ? '' : '<section class="tsplit" id="teacher"><div class="wrap"><p class="tk label kick ch">' + (myTeachers.length > 1 ? 'From ' + esc(first) + '’s teachers' : 'From ' + esc(first) + '’s teacher') + '</p><div class="tlist' + (myTeachers.length > 1 ? ' many' : '') + '">' + myTeachers.map(function (t) {
     var tp = teacherPage(t.name), ti = U.teacherOf(t.name), tf = t.name.split(' ')[0];
     var pic = ti && ti.photo ? { src: U.photo(ti.photo).src, op: ti.op || '50% 30%' } : tp && localPic(tp);   // the photo the teacher sent beats a stage photo
     var href = tp ? U.artistURL(tp.slug) : ti ? U.teacherURL(ti.slug) : '', words = ti && ((ti.card && ti.card[a.slug]) || (ti.on && ti.on[a.slug]));
@@ -449,13 +475,13 @@
   }).join('') + '</div></div></section>';
   // the song: title, credits and the link line on the left; the teacher on the right (or "Why this song" when there is no teacher)
   var why = st.meaning ? qa([['Why this song', st.meaning]]) : '';
-  if (song && (why || songMore || credits)) storyA += '<section class="st song' + (why ? ' two' : ' solo') + '" id="the-song"><div class="wrap"><div class="sl"><span class="label kick">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + songMore + '</div>' +
+  if (song && (why || songMore || credits)) storyA += '<section class="st song' + (why ? ' two' : ' solo') + '" id="the-song"><div class="wrap"><div class="sl"><span class="label kick ch">The song at unMute ' + esc(e.city) + '</span><h2 class="d">' + esc(song) + '</h2>' + credits + songMore + '</div>' +
     (why ? '<div>' + why + '</div>' : '') + '</div></section>';
   storyA += tHTML;
   // the night: only the set-up (story.hook) on the site; the rest is a contents list of their story
   var toc = [['The song, and the hard part', 'the-song'], ['How ' + first + ' prepared', 'the-practice'], ['The night', 'the-night'],
     ['What the family said', 'family'], ['Teacher and learners, on the night', 'teachers'], [first + '’s thank-yous', 'thanks']].filter(function (r) { return has(r[1]); });
-  var nightHTML = ''; if (st.hook || toc.length) nightHTML = '<section class="st cont" id="the-night"><div class="wrap"><div><span class="label kick">' + U.dateMed(e) + ', unMute ' + esc(e.city) + '</span><h2 class="d">The night</h2>' +
+  var nightHTML = ''; if (st.hook || toc.length) nightHTML = '<section class="st cont" id="the-night"><div class="wrap"><div><span class="label kick ch">' + U.dateMed(e) + ', unMute ' + esc(e.city) + '</span><h2 class="d">The night</h2>' +
     (st.hook ? '<p class="hook">' + esc(st.hook) + '</p>' : '') + '</div>' +
     (toc.length ? '<div class="nl"><div class="nlhead"><span class="nlbrand">unMute Live newsletter</span><em class="nlchip' + (nlOut ? ' out">Out now' : '">' + (a.out ? 'Out ' + esc(U.shortDay ? U.shortDay(a.out) : U.dayLabel(a.out)) : 'Coming soon')) + '</em></div>' +
       '<h3 class="d">' + esc(storyName) + '</h3><p class="nlsub">The story behind the performance. Inside:</p><ol>' + toc.map(function (r) {
@@ -470,16 +496,16 @@
     block('Also loves singing', st.also && st.also.length ? '<div class="chips">' + st.also.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
     block('On repeat', st.listens && st.listens.length ? '<div class="chips">' + st.listens.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
     block('Off stage', st.offstage ? '<p>' + esc(st.offstage) + '</p>' : '');
-  if (rootsL || rootsR) storyB += '<section class="st roots" id="where-it-started"><div class="wrap"><div class="story"><span class="label kick">' + esc(first) + '’s story</span><h2 class="d">Where it started</h2>' + (rootsL ? '<div class="tl">' + rootsL + '</div>' : '') + '</div>' + (rootsR ? '<div class="side"><div class="fhead">' + esc(first) + ', in brief</div>' + rootsR + '</div>' : '') + '</div></section>';
+  if (rootsL || rootsR) storyB += '<section class="st roots" id="where-it-started"><div class="wrap"><div class="story"><span class="label kick ch">' + esc(first) + '’s story</span><h2 class="d">Where it started</h2>' + (rootsL ? '<div class="tl">' + rootsL + '</div>' : '') + '</div>' + (rootsR ? '<div class="side"><div class="fhead">' + esc(first) + ', in brief</div>' + rootsR + '</div>' : '') + '</div></section>';
   storyB += nightHTML + (nightHTML ? '<div id="posts-at"></div>' : '');   // the newsletter and posts follow the night they tell
   if (st.teaching || st.learnt) storyB += '<section class="st teach" id="on-teaching"><div class="wrap">' +
-    (st.teaching ? '<div><span class="label kick">On teaching</span><blockquote>“' + esc(st.teaching) + '”</blockquote></div>' : '') +
+    (st.teaching ? '<div><span class="label kick ch">On teaching</span><blockquote>“' + esc(st.teaching) + '”</blockquote></div>' : '') +
     (st.learnt ? '<div><span class="label kick">What learners have taught ' + esc(first) + '</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
   var students = U.D.artists.filter(function (y) { return y.slug !== a.slug && U.released(y) && teachersOf(y).some(function (t) { return t.name === a.name; }); })
     .sort(function (x, y) { return U.ed(y.ed).date < U.ed(x.ed).date ? -1 : 1; });
-  if (students.length) storyB += '<section class="rail studs" id="students"><div class="wrap head"><div><span class="label kick">On the unMute stage</span><h2 class="d">' + esc(first) + '’s students</h2></div></div><div class="track">' +
+  if (students.length) storyB += '<section class="rail studs" id="students"><div class="wrap head"><div><span class="label kick ch">On the unMute stage</span><h2 class="d">' + esc(first) + '’s students</h2></div></div><div class="track">' +
     students.map(function (y) { var ye = U.ed(y.ed), ys = (y.songs || [])[0]; return U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }); }).join('') + '</div></section>';
-  if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick" style="color:var(--ink)">Advice for anyone about to go on stage</span><blockquote' + (st.advice.length > 140 ? ' class="long"' : '') + '>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
+  if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick ch">Advice for anyone about to go on stage</span><blockquote' + (st.advice.length > 140 ? ' class="long"' : '') + '>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
 
   page.innerHTML =
     '<section class="ahero' + (heroSrc ? '' : ' none') + '">' +
@@ -623,7 +649,7 @@
             at = +t.getAttribute('data-i'); show(); lb.hidden = false; document.addEventListener('keydown', key); lb.querySelector('.x').focus();
           });
         }
-        photoSec.innerHTML = '<div class="wrap ghead"><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2>' +
+        photoSec.innerHTML = '<div class="wrap ghead"><div><span class="label kick ch">Photos</span><h2 class="d" id="agal-h">' + esc(first) + ', on and off stage</h2></div>' +
           (pics.length > 2 ? '<div class="arrows"><button type="button" class="arr prev" aria-label="Previous photos">&larr;</button><button type="button" class="arr next" aria-label="Next photos">&rarr;</button></div>' : '') + '</div>' +
           '<div class="pstrip">' + pics.map(photoTile).join('') + '</div>';
         var strip = photoSec.querySelector('.pstrip'), pv = photoSec.querySelector('.prev'), nx = photoSec.querySelector('.next');
@@ -637,7 +663,7 @@
       if (links.length && !postSec) {
         postSec = document.createElement('section'); postSec.className = 'apost hl' + (links.length === 1 ? ' one' : ''); postSec.id = 'posts'; postSec.setAttribute('aria-labelledby', 'apost-h');
         var hasNL = links.some(function (x) { return x.cls === 'nl' && x.chip === 'Newsletter'; }), hasPosts = links.length > (hasNL ? 1 : 0);
-        postSec.innerHTML = '<div class="wrap"><div class="ghead"><div><span class="label kick">Read and watch</span><h2 class="d" id="apost-h">' + esc(first) + (hasNL && hasPosts ? '’s story and posts' : hasNL ? '’s story' : '’s posts') + '</h2></div>' +
+        postSec.innerHTML = '<div class="wrap"><div class="ghead"><div><span class="label kick ch">Read and watch</span><h2 class="d" id="apost-h">' + esc(first) + (hasNL && hasPosts ? '’s story and posts' : hasNL ? '’s story' : '’s posts') + '</h2></div>' +
           '<p>' + (hasNL && hasPosts ? 'The newsletter, and every post about ' + esc(first) + ', in one place.' : hasNL ? 'The full story of ' + esc(first) + '’s night, in The Stage.' : 'Every post about ' + esc(first) + ', in one place.') + '</p></div>' +
           '<div class="agrid">' + links.map(linkTile).join('') + '</div></div>';
         document.getElementById('posts-at').replaceWith(postSec);
