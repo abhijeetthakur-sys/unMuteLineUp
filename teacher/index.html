@@ -7,7 +7,7 @@
 <script>if (/[?&]via=/.test(location.search)) document.documentElement.style.background = '#16120F';</script>
 <script src="https://talent-at-artium.vercel.app/avenues.js" data-avenue="unmute" data-pill="mobile"></script>
 <title>An Artium teacher at unMute</title>
-<meta name="description" content="An Artium teacher, and their students who have performed on the unMute stage.">
+<meta name="description" content="An Artium teacher, and their learners who have performed on the unMute stage.">
 <meta name="theme-color" content="#E9E6DF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../site.css">
 <style>
   /* A teacher's page (owner, 26 Dec 2026): for teachers of unMute performers who have not performed themselves.
-     Their photo, name, what they teach, and their students on the unMute stage with one line each from the teacher. */
+     Their photo, name, what they teach, and their learners on the unMute stage with one line each from the teacher. */
   .thero { padding: clamp(32px, 6vw, 80px) 0 clamp(36px, 6vw, 70px); }
   .thero .wrap { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end; }
   .thero img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--line); }
@@ -63,16 +63,16 @@
 
   document.title = t.name + ', Artium teacher | unMute';
   var md = document.querySelector('meta[name="description"]');
-  if (md) md.content = t.name + ' teaches ' + (t.teaches || 'music') + ' at Artium Academy. ' + (students.length ? 'Their students on the unMute stage: ' + students.map(function (y) { return y.name.split(' ')[0]; }).join(', ') + '.' : '');
+  if (md) md.content = t.name + ' teaches ' + (t.teaches || 'music') + ' at Artium Academy. ' + (students.length ? 'Their learners on the unMute stage: ' + students.map(function (y) { return y.name.split(' ')[0]; }).join(', ') + '.' : '');
 
   page.innerHTML =
     '<section class="thero"><div class="wrap">' +
       (pic ? '<img src="' + pic + '" style="object-position:' + (t.op || '50% 30%') + '" alt="' + esc(t.name) + '">' : '<div></div>') +
       '<div><span class="label kick">Artium teacher</span><h1 class="d">' + esc(t.name) + '</h1>' +
         '<p class="role">' + esc(t.teaches ? t.teaches.charAt(0).toUpperCase() + t.teaches.slice(1) : 'Music') + ', Artium Academy</p>' +
-        (students.length ? '<p class="count">' + (students.length === 1 ? 'One student' : students.length + ' students') + ' on the unMute stage</p>' : '') +
+        (students.length ? '<p class="count">' + (students.length === 1 ? 'One learner' : students.length + ' learners') + ' on the unMute stage</p>' : '') +
       '</div></div></section>' +
-    (students.length ? '<section class="studs2"><div class="wrap"><h2 class="d">' + esc(first) + '’s students</h2>' +
+    (students.length ? '<section class="studs2"><div class="wrap"><h2 class="d">' + esc(first) + '’s learners</h2>' +
       students.map(function (y) {
         var ye = U.ed(y.ed), ys = (y.songs || [])[0], said = t.on && t.on[y.slug];
         return '<div class="srow">' + U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }) +

@@ -95,7 +95,7 @@ window.UNMUTE = {
       photos: ['cl:v1787978684/Screenshot_2026-08-29_at_9.45.38_AM_bxbgqk.jpg', 'cl:v1787978684/Akshita_Pola_jgxsyc.png'],
       songs: ['Govardhana Giridhara'], video: 'R2puVY3V-ZQ', ep: 'unmute-hyderabad-ep03-akshitap',
       quote: 'Most people enjoy other genres, as it is soothing and melodious to listen. I want to show them the power of Carnatic music.',
-      bio: 'Her teacher told her to perform like a maestro, not like a student. So she did, and then dedicated the song to her.' },
+      bio: 'Her teacher told her to perform like a maestro. So she did, and then dedicated the song to her.' },
     { slug: 'inaya-sharma', name: 'Inaya Sharma', ed: 'hyderabad-2026', does: 'Hindi film music', teacher: 'Abhishek Marotkar and Smriti Minocha',
       line: 'Vocalist and Artium learner',
       photos: ['cl:v1789020696/Screenshot_2026-09-10_at_11.40.30_AM_hxu07t.heic', 'cl:v1789020696/Screenshot_2026-09-10_at_11.36.40_AM_rycbz5.heic'],
@@ -202,8 +202,9 @@ window.UNMUTE = {
         "advice": "Don’t be nervous.",
         "album": [
           "Dressed in white and tricolour for a patriotic song.",
-          "On stage, with a tabla and keyboard behind her."
-        ]
+          ""
+        ],
+        "albumHide": [2]
       } },
     { slug: 'anvita-mohod', name: 'Anvita Mohod', ed: 'mumbai-2026', role: 'Artium teacher', line: 'Hindustani vocalist and Artium teacher', does: 'Hindustani classical and film music',
       songs: ['Sunya Sunya'],
@@ -236,7 +237,7 @@ window.UNMUTE = {
           "song": "Meri Awaaz Hi Pehchaan Hai",
           "why": "“Because music is what has given my life its identity, meaning and purpose.”"
         },
-        "teaching": "Teaching lets me spread an appreciation of music on a much larger scale. Seeing my students grow and develop their skills with sincerity is truly fulfilling.",
+        "teaching": "Teaching lets me spread an appreciation of music on a much larger scale. Seeing my learners grow and develop their skills with sincerity is truly fulfilling.",
         "learnt": "If you want to learn a new skill, neither age nor place should be a barrier.",
         "advice": "Prepare 100%, be confident, believe in yourself, and enjoy the moment rather than worrying about perfection."
       } },
@@ -358,9 +359,10 @@ window.UNMUTE = {
           "Mic in both hands, long before Dil Mein Jagi Dhadkan.",
           "An early stage, and a hand to hold on the way down.",
           "Voice of Powai 2026. She won the under-12 title.",
-          "Under the lights, mid-song.",
+          "",
           "Peace signs with her teacher, Sohan Bhattacharjee."
-        ]
+        ],
+        "albumHide": [4]
       } },
     { slug: 'ian-daniel', name: 'Ian Daniel', ed: 'mumbai-2026', line: 'Vocalist and Artium learner', does: 'Western vocals', teacher: 'Tamoghno Banerjee',
       songs: ['Listen'],
@@ -392,11 +394,12 @@ window.UNMUTE = {
         "offstage": "Dancing and painting.",
         "advice": "Take a breath, calm down, go on stage and give it your all.",
         "album": [
-          "Before any of the singing.",
-          "Lollipop in hand.",
+          "",
+          "",
           "Mid-step. He still loves to dance, and to paint.",
-          "A few years before his first song, a hymn at school."
-        ]
+          ""
+        ],
+        "albumHide": [1, 2, 4]
       } },
     { slug: 'kaustubh-bagchi', name: 'Kaustubh Bagchi', ed: 'mumbai-2026', role: 'Artium teacher', line: 'Hindustani vocalist and Artium teacher', does: 'Hindustani classical, ghazal and devotional',
       songs: ['Aao Twist Karein'],
@@ -428,7 +431,7 @@ window.UNMUTE = {
           "song": "Guru Bin Kaun Bataave Baat",
           "why": "Released on Artium Originals. “Music is not just learning notes; it is a lifelong journey of guidance, surrender and self-discovery. The song is my gratitude to my Guru.”"
         },
-        "teaching": "Sharing what I’ve learnt and watching my students grow, as musicians and as people: discovering their own musical identity, gaining confidence, and feeling the joy of music.",
+        "teaching": "Sharing what I’ve learnt and watching my learners grow, as musicians and as people: discovering their own musical identity, gaining confidence, and feeling the joy of music.",
         "learnt": "Every person learns, expresses and experiences music differently. My learners remind me to be patient, adaptable and open to learning myself. Teaching is a two-way journey.",
         "advice": "Don’t wait until you feel completely ready, because that moment may never come. Trust your preparation and embrace the nerves. The stage is not a place to prove yourself but a place to express yourself. Your first performance doesn’t have to be perfect; it just has to be yours.",
         "album": [
@@ -453,7 +456,7 @@ window.UNMUTE = {
   /* Teachers of unMute performers (owner, 26 Dec 2026). Each one's own photo (they sent it) and one approved line from
      their note on each learner, keyed by the learner's slug. A teacher who performed at unMute links to their artist page;
      everyone else gets a teacher page at teacher/?t=<slug>. Names must match the learners' `teacher` text exactly.
-     The full notes stay private (private/newsletter-fields.json) for the newsletters. Wording: "student of", never "taught by". */
+     The full notes stay private (private/newsletter-fields.json) for the newsletters. Wording: "<First> learns with <Teacher>"; never "student", "taught by" or "trained by" (owner, 27 Dec 2026: Artium says learners). */
   teachers: [
     { slug: 'abhishek-marotkar', name: 'Abhishek Marotkar', teaches: 'Hindi film music', photo: 'img/teachers/abhishek-marotkar.jpg', op: '58% 35%',
       card: { 'apeksha-panchal': 'Even when she was small, Apeksha sang in sur. She is in Doha and I am on the other side of the screen, yet in class it truly feels as if we are sitting face to face.', 'radnyee-marotkar': 'In class, Radnyee sits with complete love and dedication, and the whole atmosphere of the class is around her. She has a real hunger to learn. I believe she will make a big name for herself.', 'sarah-shinde': 'When Sarah joined my class she was small, but she already sang in sur. She learns with love, does her riyaz sincerely and always comes prepared. I truly believe she will become a wonderful performer.' },

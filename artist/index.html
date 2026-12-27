@@ -439,7 +439,7 @@
   var qa = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<dl class="qa">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; };
   var storyA = '', storyB = '';
   /* their teachers (a.teacher): "Abhishek Marotkar (film music) and Kaustubh Bagchi (Hindustani classical)".
-     A teacher with their own page here (they performed at unMute) gets a photo and a link; the wording is "student of", never "taught by" (owner, 25 Dec 2026) */
+     A teacher with their own page here (they performed at unMute) gets a photo and a link; the wording is "<First> learns with <Teacher>", never "student", "taught by" or "trained by" (owner, 27 Dec 2026) */
   var teachersOf = function (x) {
     var t = (x.teacher || '').trim(); if (!t) return [];
     if (/^[^()]+ and [^()]+\([^)]+\)$/.test(t)) return [{ name: t, what: '' }];   // a pair under one name: "Lalitha ji and Haripriya ji (Hyderabad Sisters)"
@@ -470,7 +470,7 @@
       (pic ? '<a class="qpic"' + (href ? ' href="' + href + '"' : '') + ' aria-label="' + esc(t.name) + '"><img src="' + pic.src + '" style="object-position:' + (pic.op || pic.pos + ' 25%') + '" alt="' + esc(t.name) + '" loading="lazy"></a>' : '') +
       '<div class="qpanel">' + (words ? '<blockquote>“' + esc(words) + '”</blockquote>' : '') +
         '<p class="qby">— ' + esc(t.name) + '</p>' + (role ? '<p class="qrole">' + esc(role) + '</p>' : '') +
-        '<p class="qst">' + esc(first) + ' is a student of ' + esc(tf) + '</p>' + (href ? '<a class="qgo" href="' + href + '">See ' + esc(tf) + '’s page</a>' : '') +
+        '<p class="qst">' + esc(first) + ' learns with ' + esc(tf) + '</p>' + (href ? '<a class="qgo" href="' + href + '">See ' + esc(tf) + '’s page</a>' : '') +
       '</div></article>';
   }).join('') + '</div></div></section>';
   // the song: title, credits and the link line on the left; the teacher on the right (or "Why this song" when there is no teacher)
@@ -503,7 +503,7 @@
     (st.learnt ? '<div><span class="label kick">What learners have taught ' + esc(first) + '</span><blockquote>“' + esc(st.learnt) + '”</blockquote></div>' : '') + '</div></section>';
   var students = U.D.artists.filter(function (y) { return y.slug !== a.slug && U.released(y) && teachersOf(y).some(function (t) { return t.name === a.name; }); })
     .sort(function (x, y) { return U.ed(y.ed).date < U.ed(x.ed).date ? -1 : 1; });
-  if (students.length) storyB += '<section class="rail studs" id="students"><div class="wrap head"><div><span class="label kick ch">On the unMute stage</span><h2 class="d">' + esc(first) + '’s students</h2></div></div><div class="track">' +
+  if (students.length) storyB += '<section class="rail studs" id="students"><div class="wrap head"><div><span class="label kick ch">On the unMute stage</span><h2 class="d">' + esc(first) + '’s learners</h2></div></div><div class="track">' +
     students.map(function (y) { var ye = U.ed(y.ed), ys = (y.songs || [])[0]; return U.card(y, { sub: (ys ? ys + ', ' : '') + 'unMute ' + ye.city + ' ' + U.year(ye) }); }).join('') + '</div></section>';
   if (st.advice) storyB += '<section class="st advice" id="advice"><div class="wrap"><span class="label kick ch">Advice for anyone about to go on stage</span><blockquote' + (st.advice.length > 140 ? ' class="long"' : '') + '>“' + esc(st.advice) + '”</blockquote><cite>' + esc(a.name) + '</cite></div></section>';
 
@@ -605,7 +605,7 @@
      2. their newsletter and posts (Instagram, YouTube) in one highlighted section (#posts; the site's post cards link here) */
   var gal = (function () {
     var lb = null, at = 0, pics = [], seen = {}, photoSec = null, postSec = null;
-    var groups = [{ label: 'unMute ' + e.city + ', ' + U.dateMed(e), items: [] }, { label: isTeacher ? 'Their own photo' : 'Family album', items: [] }, { label: 'Artium Originals', items: [] }];
+    var groups = [{ label: 'unMute ' + e.city + ', ' + U.dateMed(e), items: [] }, { label: '', items: [] }, { label: 'Artium Originals', items: [] }];
     var links = [];
     var pool = ph.filter(function (p) { return !/^(yt|cl|clw):/.test(p); });
     if (nlURL && (!a.out || U.reached(a.out))) {
@@ -620,10 +620,10 @@
     function addPhoto(g, src, op, cap) { if (!src || seen[src]) return; seen[src] = 1; groups[g].items.push({ src: src, op: op, cap: cap || '', g: g }); }
     // their unMute photos after the card pair (raw video frames carry logos, so they stay out)
     ph.slice(2).forEach(function (p) { if (!/^(cl|clw|yt):/.test(p)) { var q = U.photo(p, 1600, 0, true); addPhoto(0, q.src, q.op, ''); } });
-    (a.albumPhotos || []).forEach(function (p, i) { var q = U.photo(p, 1600, 0, true); addPhoto(1, q.src, q.op, (st.album || [])[i] || ''); });
+    (a.albumPhotos || []).forEach(function (p, i) { if ((st.albumHide || []).indexOf(i + 1) >= 0) return; var q = U.photo(p, 1600, 0, true); addPhoto(1, q.src, q.op, (st.album || [])[i] || ''); });
     function photoTile(x) {
       var pic = '<img src="' + esc(x.src) + '"' + (x.op ? ' style="object-position:' + x.op + '"' : '') + ' alt="' + esc(x.cap) + '" loading="lazy">';
-      return '<figure class="aph"><button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + '</button><figcaption><span>' + esc(groups[x.g].label) + '</span>' + (x.cap ? esc(x.cap) : '') + '</figcaption></figure>';
+      return '<figure class="aph"><button type="button" class="atile" data-i="' + pics.indexOf(x) + '" aria-label="View photo' + (x.cap ? ': ' + esc(x.cap) : '') + '">' + pic + '</button><figcaption>' + (groups[x.g].label ? '<span>' + esc(groups[x.g].label) + '</span>' : '') + (x.cap ? esc(x.cap) : '') + '</figcaption></figure>';
     }
     function linkTile(x) {
       if (x.chip === 'Newsletter') return '<a class="feat" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + (x.img && x.img.src ? '<span class="fimg"><img src="' + esc(x.img.src) + '"' + (x.img.op ? ' style="object-position:' + x.img.op + '"' : '') + ' alt="" loading="lazy"></span>' : '') +
