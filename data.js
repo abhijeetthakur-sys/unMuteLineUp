@@ -58,11 +58,11 @@ window.UNMUTE = {
       page: 'mumbai/dec-2026/', postcard: 'cl:v1794481164/unMute_Postcard_Mumbai_hl37xm.png',
       postcardCrop: 'c_crop,x_44,y_42,w_1652,h_1150',
       note: 'Nine performers.' },
-    { id: 'kolkata-2027', n: 7, season: 2, city: 'Kolkata', date: '2027-01-22', venue: '', count: 10,
+    { id: 'kolkata-2027', n: 7, season: 2, city: 'Kolkata', date: '2027-01-22', venue: '', count: 8,
       page: 'kolkata/jan-2027/', postcard: 'cl:v1794481163/unMute_Postcard_Kolkata-2_llrej4.png',
       postcardCrop: 'c_crop,x_40,y_40,w_1666,h_1158',
-      note: 'Ten performers, including three Bengali songs produced for the evening.' },
-    { id: 'bangalore-2027', n: 8, season: 2, city: 'Bangalore', date: '2027-02-15', dateLabel: 'February 2027', tba: true, venue: '',
+      note: 'Eight performers, including three Bengali songs produced for the evening.' },
+    { id: 'bangalore-2027', n: 8, season: 2, city: 'Bangalore', date: '2027-03-01', dateLabel: 'March 2027', tba: true, venue: '',
       note: '' }
   ],
 
@@ -443,13 +443,11 @@ window.UNMUTE = {
     /* ---- Kolkata, 22 Jan 2027 (source: Kolkata lineup page) ---- */
     { slug: 'subhankar-banerjee', name: 'Subhankar Banerjee', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729065/Subhankar_qjyrba.png'] },
     { slug: 'drohan-chakroborty', name: 'Drohan Chakroborty', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729059/Drohan_eutehn.png'] },
-    { slug: 'anik-thakurta', name: 'Anik Thakurta', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_crop,x_0.033,y_0.0923,w_0.785,h_0.562,fl_relative/c_fill,w_600,h_750,q_auto,f_auto/v1789729068/Anik_eviii6.jpg'] },
     { slug: 'romi-roy-chowdhury', name: 'Romi Roy Chowdhury', ed: 'kolkata-2027', with: 'duet with Suparno Bhowmick', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729062/Romi_upqh0a.png'] },
     { slug: 'suparno-bhowmick', name: 'Suparno Bhowmick', ed: 'kolkata-2027', with: 'duet with Romi Roy Chowdhury', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729062/Suparno_lke83v.jpg'] },
     { slug: 'sreshtha-haldar', name: 'Sreshtha Haldar', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_crop,x_0.2879,y_0.0720,w_0.4046,h_0.4115,fl_relative/c_fill,w_600,h_750,q_auto,f_auto/v1789729059/Sreshtha_chczii.png'] },
     { slug: 'tanula-chakroborty', name: 'Tanula Chakroborty', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729059/Tanula_ychd8d.png'] },
     { slug: 'sohini-chandra', name: 'Sohini Chandra', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789747254/Sohini_edmlco.png'] },
-    { slug: 'rahul-mishra', name: 'Rahul Mishra', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729059/Rahul_a9groy.png'] },
     { slug: 'aindrila-chakraborty', name: 'Aindrila Chakraborty', ed: 'kolkata-2027', photos: ['https://res.cloudinary.com/dd7s6bb58/image/upload/c_fill,g_face,w_600,h_750,q_auto,f_auto/v1789729063/Aindrila_pdfa7r.jpg'] }
   ],
 
