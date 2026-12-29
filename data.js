@@ -102,7 +102,7 @@ window.UNMUTE = {
       songs: ['Ye Ishq Hai'], video: 'xJ1EzqtsKFw', ep: 'unmute-hyderabad-ep04-inayas',
       quote: 'A song looks very easy, but if you dive deep into the song, then you will know that the song is hard.',
       bio: 'One voice, one microphone, and a 2007 film song rebuilt into something closer to rock. She walked on thinking “those who keep trying never truly fail.” She walked off looking for her parents’ faces.' },
-    { slug: 'anvitha-gantasala', name: 'Anvitha Gantasala', ed: 'hyderabad-2026', does: 'Telugu film music',
+    { slug: 'anvitha-gantasala', name: 'Anvitha Ghantasala', ed: 'hyderabad-2026', does: 'Telugu film music',
       line: 'Vocalist and Artium learner',
       photos: ['yt:mA_tKjFTiiQ:1 @36%', 'yt:mA_tKjFTiiQ:2 @38%'],
       songs: ['Shakkalaka Baby'], video: 'mA_tKjFTiiQ', ep: 'unmute-hyderabad-ag',
